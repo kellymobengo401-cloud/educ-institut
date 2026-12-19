@@ -338,23 +338,24 @@ model Cours {
 // ----------------------------------------------------------------------------
 
 model Utilisateur {
-  id             String         @id @default(uuid())
-  role           Role
-  statut         StatutCompte   @default(DEMANDE)
-  motifStatut    String?
-  numeroDemande  String?        @unique // ex. DEM-2026-004812, pour « Suivre ma demande »
-  origine        OrigineDemande @default(INSCRIPTION_EN_LIGNE)
-  creeParId      String? // compte de la Section / du Secrétariat ayant créé la demande
-  activeLe       DateTime?
-  email          String         @unique // identifiant de connexion (D7)
-  telephone      String?
-  nom            String
-  postnom        String?
-  prenom         String
-  motDePasseHash String? // Argon2id ; nul tant que l'activation personnelle n'est pas faite
-  langue         String         @default("fr")
-  creeLe         DateTime       @default(now())
-  archiveLe      DateTime? // suppression contrôlée : archivage, jamais d'effacement des historiques
+  id                   String         @id @default(uuid())
+  role                 Role
+  statut               StatutCompte   @default(DEMANDE)
+  motifStatut          String?
+  numeroDemande        String?        @unique // ex. DEM-2026-004812, pour « Suivre ma demande »
+  origine              OrigineDemande @default(INSCRIPTION_EN_LIGNE)
+  creeParId            String? // compte de la Section / du Secrétariat ayant créé la demande
+  activeLe             DateTime?
+  email                String         @unique // identifiant de connexion (D7)
+  telephone            String?
+  nom                  String
+  postnom              String?
+  prenom               String
+  motDePasseHash       String? // Argon2id ; nul tant que l'activation personnelle n'est pas faite
+  motDePasseTemporaire Boolean        @default(false) // compte d'administration installé : changement obligatoire à la 1re connexion
+  langue               String         @default("fr")
+  creeLe               DateTime       @default(now())
+  archiveLe            DateTime? // suppression contrôlée : archivage, jamais d'effacement des historiques
 
   sessions         Session[]
   jetons           JetonUtilisateur[]

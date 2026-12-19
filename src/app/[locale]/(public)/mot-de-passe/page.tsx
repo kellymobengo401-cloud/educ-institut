@@ -27,7 +27,7 @@ export default async function Page({ params }: PageProps<"/[locale]/mot-de-passe
     );
   }
   return (
-    <PageCompte titre={tp("password")} intro={t(info.aDejaUnMotDePasse ? "motDePasse.introRenouvellement" : "motDePasse.intro", { prenom: info.prenom })}>
+    <PageCompte titre={tp("password")} intro={t(info.temporaire ? "motDePasse.introTemporaire" : info.aDejaUnMotDePasse ? "motDePasse.introRenouvellement" : "motDePasse.intro", { prenom: info.prenom })}>
       <FormMotDePasse action={actionMotDePasse.bind(null, locale)} renouvellement={info.aDejaUnMotDePasse} />
     </PageCompte>
   );

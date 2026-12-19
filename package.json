@@ -17,7 +17,8 @@
     "taches": "tsx --conditions=react-server scripts/taches.ts",
     "brevo:verifier": "tsx --conditions=react-server scripts/verifier-brevo.ts",
     "demo:comptes": "tsx --conditions=react-server scripts/demo-comptes.ts",
-    "email:tester": "tsx --conditions=react-server scripts/tester-email.ts"
+    "email:tester": "tsx --conditions=react-server scripts/tester-email.ts",
+    "comptes:administration": "tsx --conditions=react-server scripts/installer-administration.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

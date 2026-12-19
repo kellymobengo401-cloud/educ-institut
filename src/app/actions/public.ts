@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { authentifier, definirMotDePasse, renvoyerCode, verifierCode } from "@/lib/comptes/activation";
+import { authentifier, definirMotDePasse, ouvrirChangementObligatoire, renvoyerCode, verifierCode } from "@/lib/comptes/activation";
 import { ErreurMetier } from "@/lib/comptes/commun";
 import { corrigerDemande, deposerDemande } from "@/lib/comptes/demandes";
 import { demanderRenouvellement } from "@/lib/comptes/renouvellement";
@@ -20,6 +20,11 @@ const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 export async function actionConnexion(locale: string, _p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const r = await authentifier(texte(fd, "email"), texte(fd, "motDePasse"), await adresseIp());
   if (!r.ok) return { erreur: r.raison === "trop_de_tentatives" ? "trop_de_tentatives" : "connexion_invalide", valeurs: { email: texte(fd, "email") } };
+  if (r.temporaire) {
+    // Mot de passe temporaire : aucun accès à l'espace avant d'avoir choisi son propre mot de passe.
+    (await cookies()).set(COOKIE_MDP, await ouvrirChangementObligatoire(r.utilisateurId), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 });
+    redirect(`/${langue(locale)}/mot-de-passe`);
+  }
   await ouvrirSession(r.utilisateurId);
   const s = await lireSession();
   redirect(`/${langue(locale)}${s ? destination(s) : "/connexion"}`);

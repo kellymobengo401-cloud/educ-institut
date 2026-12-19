@@ -263,6 +263,7 @@
     "mdp_trop_courant": "This password is too common. Choose another one.",
     "mdp_differents": "The two passwords do not match.",
     "mdp_actuel_incorrect": "Current password is incorrect.",
+    "mdp_identique_temporaire": "Choose a password different from the temporary one.",
     "envoi_non_renvoyable": "This email cannot be resent.",
     "adresse_non_modifiable": "The address of an active account cannot be changed here.",
     "connexion_invalide": "Incorrect email or password, or account not activated yet.",
@@ -360,6 +361,7 @@
     "motDePasse": {
       "intro": "Hello {prenom}, choose your account password.",
       "introRenouvellement": "Hello {prenom}, confirm your current password to reactivate your access.",
+      "introTemporaire": "Hello {prenom}, for security reasons, replace the temporary password you were given with your own password before accessing your space.",
       "nouveau": "New password",
       "confirmation": "Confirm password",
       "actuel": "Current password",

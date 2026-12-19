@@ -263,6 +263,7 @@
     "mdp_trop_courant": "Ce mot de passe est trop courant. Choisissez-en un autre.",
     "mdp_differents": "Les deux mots de passe ne sont pas identiques.",
     "mdp_actuel_incorrect": "Mot de passe actuel incorrect.",
+    "mdp_identique_temporaire": "Choisissez un mot de passe différent du mot de passe temporaire.",
     "envoi_non_renvoyable": "Cet e-mail ne peut pas être renvoyé.",
     "adresse_non_modifiable": "L'adresse d'un compte déjà actif ne peut pas être modifiée ici.",
     "connexion_invalide": "Adresse e-mail ou mot de passe incorrect, ou compte pas encore activé.",
@@ -360,6 +361,7 @@
     "motDePasse": {
       "intro": "Bonjour {prenom}, choisissez le mot de passe de votre compte.",
       "introRenouvellement": "Bonjour {prenom}, confirmez votre mot de passe actuel pour réactiver votre accès.",
+      "introTemporaire": "Bonjour {prenom}, par sécurité, remplacez le mot de passe temporaire qui vous a été remis par votre propre mot de passe avant d’accéder à votre espace.",
       "nouveau": "Nouveau mot de passe",
       "confirmation": "Confirmer le mot de passe",
       "actuel": "Mot de passe actuel",

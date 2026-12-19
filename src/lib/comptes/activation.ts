@@ -104,7 +104,11 @@ export async function definirMotDePasse(jeton: string, choix: ChoixMotDePasse, m
   if ("nouveau" in choix) {
     const err = verifierPolitique(choix.nouveau, u);
     if (err) throw new ErreurMetier(`mdp_${err}`);
+    // Le mot de passe temporaire remis à l'installation ne peut pas être conservé.
+    if (u.motDePasseTemporaire && (await verifierMotDePasse(u.motDePasseHash, choix.nouveau))) throw new ErreurMetier("mdp_identique_temporaire");
     empreinte = await hacherMotDePasse(choix.nouveau);
+  } else if (u.motDePasseTemporaire) {
+    throw new ErreurMetier("mdp_identique_temporaire");
   } else if (!(await verifierMotDePasse(u.motDePasseHash, choix.actuel))) {
     throw new ErreurMetier("mdp_actuel_incorrect");
   }
@@ -112,7 +116,7 @@ export async function definirMotDePasse(jeton: string, choix: ChoixMotDePasse, m
   return db.$transaction(async (tx) => {
     const pris = await tx.jetonUtilisateur.updateMany({ where: { id: j.id, utiliseLe: null }, data: { utiliseLe: maintenant } });
     if (pris.count !== 1) throw new ErreurMetier("lien_invalide");
-    await tx.utilisateur.update({ where: { id: u.id }, data: { motDePasseHash: empreinte, statut: "ACTIF", activeLe: u.activeLe ?? maintenant } });
+    await tx.utilisateur.update({ where: { id: u.id }, data: { motDePasseHash: empreinte, motDePasseTemporaire: false, statut: "ACTIF", activeLe: u.activeLe ?? maintenant } });
 
     const approuves = await tx.rattachementSection.findMany({ where: { utilisateurId: u.id, statut: "APPROUVE" } });
     const annuel = u.role === "ETUDIANT" || u.role === "ENSEIGNANT";
@@ -130,9 +134,24 @@ export async function definirMotDePasse(jeton: string, choix: ChoixMotDePasse, m
 
 /** Lit le jeton de création de mot de passe (page « Créer mon mot de passe »). */
 export async function lireJetonMotDePasse(jeton: string, maintenant = new Date()) {
-  const j = await db.jetonUtilisateur.findUnique({ where: { jetonHash: empreinteJeton(jeton) }, include: { utilisateur: { select: { prenom: true, motDePasseHash: true } } } });
+  const j = await db.jetonUtilisateur.findUnique({ where: { jetonHash: empreinteJeton(jeton) }, include: { utilisateur: { select: { prenom: true, motDePasseHash: true, motDePasseTemporaire: true } } } });
   if (!j || j.objet !== "CREATION_MOT_DE_PASSE" || j.utiliseLe || j.expireLe <= maintenant) return null;
-  return { prenom: j.utilisateur.prenom, aDejaUnMotDePasse: !!j.utilisateur.motDePasseHash };
+  const temporaire = j.utilisateur.motDePasseTemporaire;
+  return { prenom: j.utilisateur.prenom, aDejaUnMotDePasse: !!j.utilisateur.motDePasseHash && !temporaire, temporaire };
+}
+
+/**
+ * Compte d'administration installé avec un mot de passe temporaire : la connexion n'ouvre PAS
+ * l'espace, elle donne un jeton de 10 minutes pour choisir son propre mot de passe.
+ */
+export async function ouvrirChangementObligatoire(utilisateurId: string, maintenant = new Date()): Promise<string> {
+  return db.$transaction(async (tx) => {
+    await tx.jetonUtilisateur.updateMany({ where: { utilisateurId, objet: "CREATION_MOT_DE_PASSE", utiliseLe: null }, data: { utiliseLe: maintenant } });
+    const jeton = jetonAleatoire();
+    await tx.jetonUtilisateur.create({ data: { utilisateurId, objet: "CREATION_MOT_DE_PASSE", jetonHash: empreinteJeton(jeton), expireLe: new Date(maintenant.getTime() + JETON_MDP_MINUTES * 60_000), creeLe: maintenant } });
+    await journal(tx, { acteurId: utilisateurId, action: "CHANGEMENT_MOT_DE_PASSE_EXIGE", entite: "Utilisateur", entiteId: utilisateurId });
+    return jeton;
+  });
 }
 
 /** Connexion par e-mail et mot de passe, avec limites anti-devinette (par IP et par compte). */
@@ -150,5 +169,5 @@ export async function authentifier(email: string, motDePasse: string, ip: string
     await enregistrer(cleCompte, db, maintenant);
     return { ok: false as const, raison: "invalide" as const };
   }
-  return { ok: true as const, utilisateurId: u.id };
+  return { ok: true as const, utilisateurId: u.id, temporaire: u.motDePasseTemporaire };
 }
