@@ -27,6 +27,11 @@ const schema = z
     CODE_RESEND_PER_DAY: entier(5),
     CODE_RESEND_COOLDOWN_SECONDS: entier(60),
     RENEWAL_PERIOD_MONTHS: entier(12),
+    // Fichiers pédagogiques stockés en base (Vercel limite le corps d'une requête à 4,5 Mo).
+    FICHIER_MAX_MO: entier(4),
+    // Proposition de questions par IA (facultatif) : sans clé, la fonction s'affiche « non configurée ».
+    ANTHROPIC_API_KEY: z.string().optional().default(""),
+    IA_MODELE: z.string().default("claude-opus-5-5"),
     RENEWAL_REMINDER_DAYS: z
       .string()
       .default("30,7,0")

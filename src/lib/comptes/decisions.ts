@@ -1,4 +1,5 @@
 import "server-only";
+import { notifier } from "@/lib/pedagogie/notifications";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { enfiler } from "@/lib/email/file-envoi";
@@ -55,12 +56,14 @@ export async function approuverDansTx(tx: Tx, acteur: Acteur, rattachementId: st
     await tx.rattachementSection.update({ where: { id: r.id }, data: { ...base, statut: "ACTIF", valideDepuis: maintenant, valideJusquau: fin } });
     await tx.decisionRattachement.create({ data: { rattachementId: r.id, type, decision: "APPROUVE", acteurId: acteur.id, periodeDebut: maintenant, periodeFin: fin, creeLe: maintenant } });
     envois.push(await enfiler(tx, { parametres: { modele: "RATTACHEMENT_APPROUVE", nom: u.prenom, section: r.section.nom }, destinataire: u.email, nomDestinataire: nomComplet(u), langue: u.langue, utilisateurId: u.id, sectionId: r.sectionId, cleUnicite: `rattachement:${r.id}:${maintenant.getTime()}` }));
+    await notifier(tx, [u.id], "rattachement_valide", { section: r.section.nom }, "/enseignant/mes-sections", maintenant);
   } else {
     const debut = debutNouvellePeriode(r.valideJusquau, maintenant);
     const fin = ajouterMois(debut, e.RENEWAL_PERIOD_MONTHS);
     await tx.rattachementSection.update({ where: { id: r.id }, data: { ...base, statut: "ACTIF", valideDepuis: r.valideDepuis ?? maintenant, valideJusquau: fin } });
     await tx.decisionRattachement.create({ data: { rattachementId: r.id, type, decision: "APPROUVE", acteurId: acteur.id, periodeDebut: debut, periodeFin: fin, creeLe: maintenant } });
     envois.push(await enfiler(tx, { parametres: { modele: "RENOUVELLEMENT_CONFIRME", nom: u.prenom, section: r.section.nom, echeance: formaterDate(fin, u.langue) }, destinataire: u.email, nomDestinataire: nomComplet(u), langue: u.langue, utilisateurId: u.id, sectionId: r.sectionId, cleUnicite: `renouvele:${r.id}:${fin.getTime()}` }));
+    await notifier(tx, [u.id], "rattachement_valide", { section: r.section.nom }, null, maintenant);
   }
   await journal(tx, { acteurId: acteur.id, sectionId: r.sectionId, action: renouvellement ? "RENOUVELLEMENT_APPROUVE" : "DEMANDE_APPROUVEE", entite: "RattachementSection", entiteId: r.id, avant: { statut: r.statut } });
   return envois;

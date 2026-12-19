@@ -9,7 +9,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Award, BookOpen, CheckCheck, ClipboardCheck, ClipboardList, FolderOpen, GraduationCap, LayoutDashboard,
   Layers, MailWarning, Megaphone, Network, Presentation, Receipt, RefreshCw, ScrollText, Send, Settings,
-  ShieldCheck, SquarePen, Timer, TrendingUp, User, UserCheck, UserCog, UserPlus,
+  ShieldCheck, SquarePen, Timer, TrendingUp, User, UserCheck, UserCog, UserPlus, Bell, CalendarDays, Users, Library,
 } from "lucide-react";
 
 export const SPACES = ["secretariat", "section", "enseignant", "etudiant"] as const;
@@ -28,7 +28,8 @@ export type NavItemKey =
   | "settings" | "requests" | "students" | "teachers" | "delegates" | "newAccount" | "emailFailures"
   | "promotions" | "subjects" | "gradeValidation" | "receipts" | "materials" | "sectionAnnouncements"
   | "auditLog" | "myCourses" | "exercises" | "quizzes" | "corrections" | "officialGrades"
-  | "announcements" | "profile" | "activities" | "myGrades" | "progress" | "myReceipts" | "renewal";
+  | "announcements" | "profile" | "activities" | "myGrades" | "progress" | "myReceipts" | "renewal"
+  | "mySections" | "myStudents" | "timetable" | "notifications" | "courses";
 
 export interface NavItem {
   key: NavItemKey;
@@ -77,6 +78,8 @@ export const NAVIGATION: Record<Space, NavGroup[]> = {
     { group: "academic", items: [
       { key: "promotions", icon: Layers, segment: "promotions", lot: "L3" },
       { key: "subjects", icon: BookOpen, segment: "matieres", lot: "L3" },
+      { key: "courses", icon: Library, segment: "cours", lot: "L3" },
+      { key: "timetable", icon: CalendarDays, segment: "emploi-du-temps", lot: "L3" },
       { key: "gradeValidation", icon: ClipboardCheck, segment: "notes", lot: "L6" },
       { key: "receipts", icon: Receipt, segment: "bordereaux", lot: "L4-bis" },
     ] },
@@ -92,6 +95,7 @@ export const NAVIGATION: Record<Space, NavGroup[]> = {
   enseignant: [
     { group: "pilotage", items: [
       { key: "dashboard", icon: LayoutDashboard, segment: "", lot: "L2" },
+      { key: "mySections", icon: Network, segment: "mes-sections", lot: "L3" },
     ] },
     { group: "teaching", items: [
       { key: "myCourses", icon: BookOpen, segment: "cours", lot: "L3" },
@@ -100,7 +104,12 @@ export const NAVIGATION: Record<Space, NavGroup[]> = {
       { key: "quizzes", icon: Timer, segment: "interrogations", lot: "L5" },
       { key: "corrections", icon: CheckCheck, segment: "corrections", lot: "L5" },
       { key: "officialGrades", icon: ClipboardList, segment: "notes", lot: "L6" },
+      { key: "myStudents", icon: Users, segment: "etudiants", lot: "L3" },
+      { key: "timetable", icon: CalendarDays, segment: "emploi-du-temps", lot: "L3" },
+    ] },
+    { group: "communication", items: [
       { key: "announcements", icon: Megaphone, segment: "annonces", lot: "L2" },
+      { key: "notifications", icon: Bell, segment: "notifications", lot: "L3" },
     ] },
     { group: "account", items: [
       { key: "renewal", icon: RefreshCw, segment: "renouvellement", lot: "L2" },
@@ -118,7 +127,11 @@ export const NAVIGATION: Record<Space, NavGroup[]> = {
       { key: "activities", icon: SquarePen, segment: "activites", lot: "L5" },
       { key: "myGrades", icon: Award, segment: "notes", lot: "L6" },
       { key: "progress", icon: TrendingUp, segment: "progression", lot: "L8" },
+      { key: "timetable", icon: CalendarDays, segment: "emploi-du-temps", lot: "L3" },
+    ] },
+    { group: "communication", items: [
       { key: "announcements", icon: Megaphone, segment: "annonces", lot: "L2" },
+      { key: "notifications", icon: Bell, segment: "notifications", lot: "L3" },
     ] },
     { group: "account", items: [
       { key: "renewal", icon: RefreshCw, segment: "renouvellement", lot: "L2" },

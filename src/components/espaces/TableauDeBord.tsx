@@ -4,12 +4,12 @@ import { getTranslations } from "next-intl/server";
 import { Alerte } from "@/components/comptes/Formulaire";
 import { EnTete } from "@/components/ui/EnTete";
 import { Icon } from "@/components/ui/Icon";
+import { TableauEnseignant, TableauEtudiant } from "@/components/pedagogie/Tableaux";
 import type { Space } from "@/config/navigation";
 import { Link } from "@/i18n/navigation";
 import type { SessionLue } from "@/lib/auth/session";
 import { statsSecretariat, statsSection } from "@/lib/comptes/vues";
 import { env } from "@/lib/env";
-import { dateCourte, tonStatut } from "@/lib/format";
 
 function Stat({ icone, teinte, label, valeur, lien, voir }: { icone: LucideIcon; teinte: string; label: string; valeur: number; lien?: string; voir: string }) {
   return (
@@ -81,24 +81,7 @@ export async function TableauDeBord({ espace, session, locale }: { espace: Space
     );
   }
 
-  // Enseignant et Étudiant : sections ouvertes et échéances.
-  const r = session.utilisateur.rattachements.filter((x) => x.valideDepuis);
-  return (
-    <>
-      <EnTete titre={t(`spaces.${espace}.dashboardTitle`)} />
-      <div className="card table-wrap">
-        <table className="table">
-          <thead><tr><th>{g("colonnes.section")}</th><th>{g("colonnes.statut")}</th><th>{g("colonnes.echeance")}</th></tr></thead>
-          <tbody>
-            {r.map((x) => (
-              <tr key={x.id}><td><strong>{x.section.nom}</strong></td><td><span className={`badge badge--${tonStatut(x.statut)}`}>{g(`statuts.${x.statut}`)}</span></td><td>{dateCourte(x.valideJusquau, locale)}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {session.acces.renouvelables.length > 0 && (
-        <div style={{ marginTop: 16 }}><Alerte type="warning">{t("compte.renouveler.intro")} <Link href={`/${espace}/renouvellement`}>{t("navItems.renewal")}</Link></Alerte></div>
-      )}
-    </>
-  );
+  // Enseignant et Étudiant : tableaux de bord pédagogiques (données réelles uniquement).
+  if (espace === "enseignant") return <TableauEnseignant session={session} locale={locale} />;
+  return <TableauEtudiant session={session} locale={locale} />;
 }

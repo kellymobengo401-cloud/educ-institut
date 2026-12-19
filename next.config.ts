@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: hoteDev,
   serverExternalPackages: ["@node-rs/argon2"],
+  // Dépôt des supports de cours (4 Mo par défaut, FICHIER_MAX_MO) : Vercel plafonne une requête à 4,5 Mo.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   turbopack: {
     rules: {
       "*.css": {

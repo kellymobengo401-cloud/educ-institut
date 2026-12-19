@@ -1,4 +1,5 @@
 import "server-only";
+import { notifier } from "@/lib/pedagogie/notifications";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { enfiler } from "@/lib/email/file-envoi";
@@ -59,6 +60,7 @@ export async function executerEcheances(maintenant = new Date()) {
         destinataire: u.email, nomDestinataire: nomComplet(u), langue: u.langue, utilisateurId: u.id, sectionId: r.sectionId,
         cleUnicite: `rappel:${r.id}:${echeance.getTime()}:${envoyer}`,
       }));
+      await notifier(tx, [u.id], "renouvellement_proche", { section: r.section.nom, echeance: formaterDate(echeance, u.langue), jours: String(jours) }, null, maintenant);
       bilan.rappels++;
     });
   }

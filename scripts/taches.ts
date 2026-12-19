@@ -8,13 +8,15 @@ import { db } from "@/lib/db";
 import { executerEcheances } from "@/lib/comptes/renouvellement";
 import { traiterFile } from "@/lib/email/file-envoi";
 import { publierProgrammees } from "@/lib/publications/circuit";
+import { rappelsCloture } from "@/lib/pedagogie/activites";
 
 async function principal() {
   const fileSeule = process.argv.includes("--file");
   const echeances = fileSeule ? null : await executerEcheances();
   const publications = await publierProgrammees();
+  const clotures = fileSeule ? 0 : await rappelsCloture();
   const file = await traiterFile();
-  console.log(JSON.stringify({ echeances: echeances && { rappels: echeances.rappels, expires: echeances.expires }, file, publications }));
+  console.log(JSON.stringify({ echeances: echeances && { rappels: echeances.rappels, expires: echeances.expires }, file, publications, clotures }));
 }
 
 principal()

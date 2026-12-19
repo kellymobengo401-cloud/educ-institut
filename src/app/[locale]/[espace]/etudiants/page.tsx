@@ -2,12 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { EnTete, Vide } from "@/components/ui/EnTete";
 import { Link } from "@/i18n/navigation";
 import { pageEspace } from "@/lib/auth/page";
+import { ListeEtudiantsEnseignant } from "@/components/pedagogie/Etudiants";
 import { nomComplet } from "@/lib/comptes/commun";
 import { listeMembres } from "@/lib/comptes/vues";
 import { dateCourte, tonStatut } from "@/lib/format";
 
-export default async function Page({ params }: PageProps<"/[locale]/[espace]/etudiants">) {
-  const { locale, session } = await pageEspace(params, ["section"] as const);
+export default async function Page({ params, searchParams }: PageProps<"/[locale]/[espace]/etudiants">) {
+  const { locale, session, espace } = await pageEspace(params, ["section", "enseignant"] as const);
+  if (espace === "enseignant") return <ListeEtudiantsEnseignant session={session} cours={String((await searchParams).cours ?? "")} />;
   const [t, tn, lignes] = await Promise.all([getTranslations("gestion"), getTranslations("navItems"), listeMembres(session.gerees, "ETUDIANT")]);
   return (
     <>

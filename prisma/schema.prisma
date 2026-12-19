@@ -134,7 +134,8 @@ enum StatutActivite {
 }
 
 enum TypeQuestion {
-  QCM
+  QCM // choix multiples (plusieurs bonnes réponses possibles)
+  CHOIX_UNIQUE // une seule bonne réponse
   VRAI_FAUX
   COURTE
   DEVELOPPEE
@@ -314,12 +315,16 @@ model Matiere {
 
 /// Une matière enseignée dans une promotion, pour une année et un semestre.
 model Cours {
-  id          String @id @default(uuid())
-  sectionId   String
-  matiereId   String
-  promotionId String
-  anneeId     String
-  semestre    Int
+  id            String    @id @default(uuid())
+  sectionId     String
+  matiereId     String
+  promotionId   String
+  anneeId       String
+  semestre      Int
+  description   String? // informations pédagogiques modifiables par l'enseignant attribué
+  objectifs     String?
+  volumeHoraire Int?
+  majLe         DateTime?
 
   section       Section                 @relation(fields: [sectionId], references: [id])
   matiere       Matiere                 @relation(fields: [matiereId], references: [id])
@@ -329,6 +334,9 @@ model Cours {
   supports      Support[]
   activites     Activite[]
   feuillesNotes FeuilleNotes[]
+  chapitres     ChapitreCours[]
+  informations  InformationCours[]
+  creneaux      CreneauCours[]
 
   @@unique([matiereId, promotionId, anneeId, semestre])
   @@index([sectionId])
@@ -355,6 +363,7 @@ model Utilisateur {
   motDePasseHash       String? // Argon2id ; nul tant que l'activation personnelle n'est pas faite
   motDePasseTemporaire Boolean        @default(false) // compte d'administration installé : changement obligatoire à la 1re connexion
   langue               String         @default("fr")
+  prefsNotifications   Json? // catégories désactivées par l'utilisateur (les notifications obligatoires restent)
   creeLe               DateTime       @default(now())
   archiveLe            DateTime? // suppression contrôlée : archivage, jamais d'effacement des historiques
 
@@ -529,11 +538,13 @@ model DemandeAffectation {
 }
 
 model AffectationEnseignant {
-  id            String   @id @default(uuid())
+  id            String    @id @default(uuid())
   coursId       String
   enseignantId  String
   confirmeParId String
-  confirmeLe    DateTime @default(now())
+  confirmeLe    DateTime  @default(now())
+  retireLe      DateTime? // fin d'attribution : la ligne est conservée (historique)
+  retireParId   String?
 
   cours Cours @relation(fields: [coursId], references: [id])
 
@@ -568,25 +579,104 @@ model Fichier {
   televerseLe     DateTime @default(now())
 
   supports          Support[]
+  versionsSupport   SupportVersion[]
+  contenu           FichierContenu?
   versionsBordereau BordereauVersion[]
   imagesPublication PublicationImage[]
+}
+
+/// Contenu binaire d'un fichier (stockage en base : servi uniquement après contrôle des droits).
+model FichierContenu {
+  fichierId String @id
+  donnees   Bytes
+
+  fichier Fichier @relation(fields: [fichierId], references: [id])
 }
 
 model Support {
   id          String    @id @default(uuid())
   sectionId   String
   coursId     String
+  chapitreId  String?
   titre       String
   description String?
   fichierId   String
   auteurId    String
+  version     Int       @default(1)
   publieLe    DateTime  @default(now())
-  archiveLe   DateTime?
+  majLe       DateTime?
+  archiveLe   DateTime? // retiré pour les étudiants, jamais effacé
 
-  cours   Cours   @relation(fields: [coursId], references: [id])
-  fichier Fichier @relation(fields: [fichierId], references: [id])
+  cours    Cours            @relation(fields: [coursId], references: [id])
+  chapitre ChapitreCours?   @relation(fields: [chapitreId], references: [id])
+  fichier  Fichier          @relation(fields: [fichierId], references: [id])
+  versions SupportVersion[]
 
   @@index([sectionId, coursId])
+}
+
+/// Chaque fichier remplacé reste conservé (historique du support).
+model SupportVersion {
+  id        String   @id @default(uuid())
+  supportId String
+  version   Int
+  fichierId String
+  auteurId  String
+  creeLe    DateTime @default(now())
+
+  support Support @relation(fields: [supportId], references: [id])
+  fichier Fichier @relation(fields: [fichierId], references: [id])
+
+  @@unique([supportId, version])
+}
+
+/// Organisation du cours par chapitres ou modules.
+model ChapitreCours {
+  id          String    @id @default(uuid())
+  coursId     String
+  titre       String
+  description String?
+  ordre       Int
+  creeLe      DateTime  @default(now())
+  archiveLe   DateTime?
+
+  cours    Cours     @relation(fields: [coursId], references: [id])
+  supports Support[]
+
+  @@index([coursId])
+}
+
+/// Information pédagogique publiée par l'enseignant pour les étudiants du cours
+/// (distincte des communications institutionnelles, soumises au circuit du Secrétariat).
+model InformationCours {
+  id        String    @id @default(uuid())
+  coursId   String
+  auteurId  String
+  titre     String
+  contenu   String
+  publieLe  DateTime  @default(now())
+  archiveLe DateTime?
+
+  cours Cours @relation(fields: [coursId], references: [id])
+
+  @@index([coursId, publieLe])
+}
+
+/// Créneau hebdomadaire de l'emploi du temps, saisi par la Section.
+model CreneauCours {
+  id         String    @id @default(uuid())
+  coursId    String
+  jour       Int // 1 = lundi … 7 = dimanche
+  heureDebut String // « 08:00 »
+  heureFin   String
+  salle      String?
+  creeParId  String
+  creeLe     DateTime  @default(now())
+  archiveLe  DateTime?
+
+  cours Cours @relation(fields: [coursId], references: [id])
+
+  @@index([coursId])
 }
 
 // ----------------------------------------------------------------------------
@@ -594,19 +684,25 @@ model Support {
 // ----------------------------------------------------------------------------
 
 model Activite {
-  id              String         @id @default(uuid())
-  sectionId       String
-  coursId         String
-  type            TypeActivite
-  titre           String
-  description     String?
-  dureeMinutes    Int?
-  ouvreLe         DateTime?
-  fermeLe         DateTime?
-  regleResultats  RegleResultats @default(IMMEDIAT)
-  statut          StatutActivite @default(BROUILLON)
-  supportSourceId String? // PDF de référence éventuel (aucune publication sans validation de l'enseignant)
-  auteurId        String
+  id                 String         @id @default(uuid())
+  sectionId          String
+  coursId            String
+  type               TypeActivite
+  titre              String
+  description        String?
+  dureeMinutes       Int?
+  ouvreLe            DateTime?
+  fermeLe            DateTime?
+  regleResultats     RegleResultats @default(IMMEDIAT)
+  statut             StatutActivite @default(BROUILLON)
+  supportSourceId    String? // PDF de référence éventuel (aucune publication sans validation de l'enseignant)
+  auteurId           String
+  baremeMax          Decimal?       @db.Decimal(6, 2) // note sur… (sinon total des points)
+  nombreQuestions    Int? // nombre de questions prévu
+  creeLe             DateTime       @default(now())
+  publieeLe          DateTime?
+  clotureeLe         DateTime?
+  resultatsPubliesLe DateTime? // résultats visibles des étudiants seulement à partir de cette date
 
   cours      Cours       @relation(fields: [coursId], references: [id])
   questions  Question[]
@@ -616,12 +712,15 @@ model Activite {
 }
 
 model Question {
-  id         String       @id @default(uuid())
-  activiteId String
-  type       TypeQuestion
-  enonce     String
-  points     Decimal      @db.Decimal(6, 2)
-  ordre      Int
+  id          String       @id @default(uuid())
+  activiteId  String
+  type        TypeQuestion
+  enonce      String
+  points      Decimal      @db.Decimal(6, 2)
+  ordre       Int
+  explication String?
+  origineIA   Boolean      @default(false) // proposée par l'IA : jamais publiée sans validation
+  valideeLe   DateTime? // validation de l'enseignant (obligatoire pour une question proposée par l'IA)
 
   activite          Activite          @relation(fields: [activiteId], references: [id], onDelete: Cascade)
   choix             ChoixReponse[]
@@ -658,6 +757,9 @@ model Tentative {
   scoreAuto        Decimal?         @db.Decimal(6, 2)
   scoreFinal       Decimal?         @db.Decimal(6, 2)
   statutCorrection StatutCorrection @default(AUTOMATIQUE)
+  observation      String?
+  corrigeeLe       DateTime?
+  corrigeeParId    String?
 
   activite Activite          @relation(fields: [activiteId], references: [id])
   reponses ReponseEtudiant[]
@@ -673,6 +775,7 @@ model ReponseEtudiant {
   pointsAuto    Decimal? @db.Decimal(6, 2)
   pointsManuels Decimal? @db.Decimal(6, 2)
   corrigeParId  String?
+  observation   String?
 
   tentative Tentative @relation(fields: [tentativeId], references: [id], onDelete: Cascade)
   question  Question  @relation(fields: [questionId], references: [id])
@@ -692,7 +795,12 @@ model FeuilleNotes {
   baremeMax         Decimal       @db.Decimal(6, 2)
   statut            StatutFeuille @default(BROUILLON)
   enseignantId      String
+  activiteId        String? // évaluation d'origine (notes préremplies depuis les résultats)
   creeLe            DateTime      @default(now())
+  soumiseLe         DateTime?
+  valideeLe         DateTime?
+  valideeParId      String?
+  motifRetour       String?
 
   section        Section                  @relation(fields: [sectionId], references: [id])
   cours          Cours                    @relation(fields: [coursId], references: [id])
@@ -704,11 +812,14 @@ model FeuilleNotes {
 }
 
 model Note {
-  id          String   @id @default(uuid())
-  feuilleId   String
-  etudiantId  String
-  valeur      Decimal? @db.Decimal(6, 2) // nul = absence (avec observation)
-  observation String?
+  id                 String    @id @default(uuid())
+  feuilleId          String
+  etudiantId         String
+  valeur             Decimal?  @db.Decimal(6, 2) // nul = absence (avec observation)
+  observation        String?
+  valeurValidee      Decimal?  @db.Decimal(6, 2) // note OFFICIELLE (seule visible des étudiants)
+  observationValidee String?
+  valideeLe          DateTime?
 
   feuille  FeuilleNotes  @relation(fields: [feuilleId], references: [id])
   versions NoteVersion[]
