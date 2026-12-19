@@ -23,17 +23,87 @@ datasource db {
 // ----------------------------------------------------------------------------
 
 enum Role {
+  SECRETARIAT_ACADEMIQUE // structure centrale au-dessus des 8 sections (docs/07 §7)
   SECTION_RESPONSABLE // responsable d'une section (compte personnel, D31)
   SECTION_DELEGUE // délégué d'une section (D21)
   ENSEIGNANT
   ETUDIANT
 }
 
+/// État du COMPTE (identité, mot de passe). L'autorisation d'accès dépend des rattachements (docs/06 §B.2).
 enum StatutCompte {
+  DEMANDE // demande envoyée, mot de passe pas encore créé
+  ACTIF // mot de passe créé après vérification du code
+  SUSPENDU // suspendu par une décision administrative
+  ARCHIVE // archivé : jamais d'effacement des historiques
+}
+
+/// Autorisation d'accès à UNE section (étudiant : sa section principale ; enseignant : chaque section).
+enum StatutRattachement {
   EN_ATTENTE
+  EN_VERIFICATION
+  CORRECTION_DEMANDEE
+  APPROUVE // approuvé, en attente de l'activation personnelle (code + mot de passe)
   ACTIF
-  REFUSE
+  REJETE
+  RENOUVELLEMENT_DEMANDE
+  EXPIRE
   SUSPENDU
+}
+
+enum OrigineDemande {
+  INSCRIPTION_EN_LIGNE
+  CREEE_PAR_SECTION
+  CREEE_PAR_SECRETARIAT
+}
+
+enum TypeDemande {
+  INSCRIPTION
+  RENOUVELLEMENT
+}
+
+enum DecisionRattachementType {
+  PRISE_EN_CHARGE
+  APPROUVE
+  REJETE
+  CORRECTION_DEMANDEE
+  CORRIGEE_PAR_DEMANDEUR
+  ACTIVE
+  EXPIRE
+  SUSPENDU
+  REACTIVE
+}
+
+enum ObjetCode {
+  ACTIVATION
+  RENOUVELLEMENT
+}
+
+enum ObjetJeton {
+  CREATION_MOT_DE_PASSE
+  REINITIALISATION_MOT_DE_PASSE
+  CORRECTION_DEMANDE
+}
+
+enum StatutEnvoiEmail {
+  EN_ATTENTE
+  ACCEPTE // accepté par Brevo (pas encore la preuve de réception)
+  DELIVRE // livraison confirmée par Brevo
+  A_REESSAYER
+  ECHEC
+  DEV_FICHIER // mode développement : écrit dans un fichier local, AUCUN envoi réel
+}
+
+enum ModeleEmail {
+  ACCUSE_RECEPTION
+  ACTIVATION
+  REJET
+  CORRECTION_DEMANDEE
+  RATTACHEMENT_APPROUVE
+  RAPPEL_RENOUVELLEMENT
+  RENOUVELLEMENT_CONFIRME
+  REINITIALISATION_MOT_DE_PASSE
+  ANNONCE_URGENTE // prévu, développé plus tard (P3)
 }
 
 enum GroupePermission {
@@ -98,10 +168,52 @@ enum TypePublication {
   AVIS
 }
 
-enum PorteePublication {
-  ETABLISSEMENT
+/// Circuit des publications (docs/07 §7) : l'approbation ne publie JAMAIS automatiquement.
+enum StatutPublication {
+  BROUILLON
+  SOUMISE
+  EN_EXAMEN
+  CORRECTIONS_DEMANDEES
+  APPROUVEE_A_PUBLIER // « Approuvée – en attente de publication » (P1)
+  PROGRAMMEE // publication programmée d'une version approuvée (P4) ou du Secrétariat
+  REJETEE
+  PUBLIEE
+  RETIREE
+}
+
+enum OriginePublication {
+  SECRETARIAT
   SECTION
-  PROMOTION
+}
+
+enum CategoriePublication {
+  CALENDRIER_ACADEMIQUE
+  INSCRIPTIONS
+  DIRECTIVE
+  PROGRAMME_OFFICIEL
+  EXAMENS
+  RESULTATS
+  ADMINISTRATIF
+  AUTRE
+}
+
+enum PublicCible {
+  TOUS
+  ETUDIANTS
+  ENSEIGNANTS
+  RESPONSABLES
+}
+
+enum DecisionPublicationType {
+  SOUMISE
+  PRISE_EN_EXAMEN
+  APPROUVEE
+  REJETEE
+  CORRECTIONS_DEMANDEES
+  PROGRAMMEE
+  PROGRAMMATION_ANNULEE
+  PUBLIEE
+  RETIREE
 }
 
 enum StatutBordereau {
@@ -226,23 +338,28 @@ model Cours {
 // ----------------------------------------------------------------------------
 
 model Utilisateur {
-  id             String       @id @default(uuid())
+  id             String         @id @default(uuid())
   role           Role
-  statut         StatutCompte @default(EN_ATTENTE)
+  statut         StatutCompte   @default(DEMANDE)
   motifStatut    String?
-  email          String       @unique // identifiant de connexion (D7)
+  numeroDemande  String?        @unique // ex. DEM-2026-004812, pour « Suivre ma demande »
+  origine        OrigineDemande @default(INSCRIPTION_EN_LIGNE)
+  creeParId      String? // compte de la Section / du Secrétariat ayant créé la demande
+  activeLe       DateTime?
+  email          String         @unique // identifiant de connexion (D7)
   telephone      String?
   nom            String
   postnom        String?
   prenom         String
-  motDePasseHash String? // Argon2id ; nul tant qu'une invitation n'est pas activée
-  langue         String       @default("fr")
-  creeLe         DateTime     @default(now())
+  motDePasseHash String? // Argon2id ; nul tant que l'activation personnelle n'est pas faite
+  langue         String         @default("fr")
+  creeLe         DateTime       @default(now())
   archiveLe      DateTime? // suppression contrôlée : archivage, jamais d'effacement des historiques
 
   sessions         Session[]
-  jetons           JetonReinitialisation[]
-  invitations      Invitation[]
+  jetons           JetonUtilisateur[]
+  codes            CodeActivation[]
+  envois           EnvoiEmail[]
   permissions      PermissionDelegue[]
   profilEtudiant   ProfilEtudiant?
   profilEnseignant ProfilEnseignant?
@@ -264,25 +381,41 @@ model Session {
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
 }
 
-model JetonReinitialisation {
-  id            String    @id @default(uuid())
+/// Jeton à usage unique : création du mot de passe après le code (10 min), réinitialisation,
+/// ou lien de correction d'une demande (7 jours). Seule l'empreinte est stockée.
+model JetonUtilisateur {
+  id            String     @id @default(uuid())
   utilisateurId String
-  jetonHash     String    @unique
+  objet         ObjetJeton
+  jetonHash     String     @unique
   expireLe      DateTime
   utiliseLe     DateTime?
+  creeLe        DateTime   @default(now())
 
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@index([utilisateurId, objet])
 }
 
-/// Invitation d'un administrateur d'établissement ou d'un responsable de section.
-model Invitation {
+/// Code d'activation à 6 chiffres (docs/06 §B.3) : empreinte HMAC uniquement, jamais en clair.
+/// `actifPour` = identifiant de l'utilisateur tant que le code est utilisable, sinon nul :
+/// l'unicité garantit UN SEUL code actif par compte.
+model CodeActivation {
   id            String    @id @default(uuid())
   utilisateurId String
-  jetonHash     String    @unique
+  objet         ObjetCode
+  codeHmac      String
   expireLe      DateTime
-  accepteeLe    DateTime?
+  essais        Int       @default(0)
+  utiliseLe     DateTime?
+  invalideLe    DateTime?
+  actifPour     String?   @unique
+  creeLe        DateTime  @default(now())
 
-  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur  @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  envois      EnvoiEmail[]
+
+  @@index([utilisateurId, creeLe])
 }
 
 /// Groupes de droits d'un compte de section (responsable implicite, délégués explicites).
@@ -321,20 +454,63 @@ model ProfilEnseignant {
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
 }
 
-/// Rattachement d'un utilisateur (enseignant, responsable, délégué) à une section, validé par celle-ci (D32).
+/// Autorisation d'accès d'un utilisateur à une section, validée PAR CETTE SECTION (D32, docs/06 §B.2).
+/// Étudiant : un seul rattachement, principal (`principalPour` unique). Enseignant : un par section,
+/// chacun validé et renouvelé indépendamment. Responsables : sans échéance (valideJusquau nul).
 model RattachementSection {
-  id                     String         @id @default(uuid())
+  id                     String             @id @default(uuid())
   utilisateurId          String
   sectionId              String
-  statut                 StatutDecision @default(EN_ATTENTE)
-  peutPublierCommuniques Boolean        @default(false) // autorisation de publication (sans image)
+  statut                 StatutRattachement @default(EN_ATTENTE)
+  principal              Boolean            @default(false)
+  principalPour          String?            @unique // = utilisateurId si rattachement principal d'un étudiant
+  origine                OrigineDemande     @default(INSCRIPTION_EN_LIGNE)
+  peutPublierCommuniques Boolean            @default(false) // autorisation de publication (sans image)
+  demandeLe              DateTime           @default(now())
+  motif                  String? // dernier motif de rejet ou de correction
   decideParId            String?
   decideLe               DateTime?
+  valideDepuis           DateTime?
+  valideJusquau          DateTime? // échéance annuelle (12 mois après activation ou renouvellement)
 
-  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
-  section     Section     @relation(fields: [sectionId], references: [id])
+  utilisateur Utilisateur            @relation(fields: [utilisateurId], references: [id])
+  section     Section                @relation(fields: [sectionId], references: [id])
+  decisions   DecisionRattachement[]
+  rappels     RappelEnvoye[]
 
   @@unique([utilisateurId, sectionId])
+  @@index([sectionId, statut])
+  @@index([statut, valideJusquau])
+}
+
+/// Historique des décisions sur un rattachement (jamais modifié ni supprimé).
+model DecisionRattachement {
+  id             String                   @id @default(uuid())
+  rattachementId String
+  type           TypeDemande
+  decision       DecisionRattachementType
+  motif          String?
+  acteurId       String? // nul = système (échéance automatique)
+  periodeDebut   DateTime?
+  periodeFin     DateTime?
+  creeLe         DateTime                 @default(now())
+
+  rattachement RattachementSection @relation(fields: [rattachementId], references: [id])
+
+  @@index([rattachementId, creeLe])
+}
+
+/// Rappel de renouvellement déjà envoyé : un seul envoi par (rattachement, échéance, palier).
+model RappelEnvoye {
+  id             String   @id @default(uuid())
+  rattachementId String
+  echeance       DateTime
+  palierJours    Int // 30, 7, 0…
+  envoyeLe       DateTime @default(now())
+
+  rattachement RattachementSection @relation(fields: [rattachementId], references: [id])
+
+  @@unique([rattachementId, echeance, palierJours])
 }
 
 /// Matières et promotions déclarées par un enseignant : de simples demandes (D4).
@@ -582,19 +758,78 @@ model DemandeRectification {
 // Publications et notifications
 // ----------------------------------------------------------------------------
 
+/// Une publication est enregistrée UNE SEULE FOIS ; ses destinataires sont dans PublicationCible.
 model Publication {
-  id          String            @id @default(uuid())
-  sectionId   String? // nul pour un communiqué d'établissement (D38)
-  promotionId String?
-  portee      PorteePublication
-  type        TypePublication
-  titre       String
-  contenu     String
-  auteurId    String
-  publieLe    DateTime          @default(now())
+  id               String               @id @default(uuid())
+  origine          OriginePublication
+  sectionId        String? // section auteure ; nul pour le Secrétariat académique
+  type             TypePublication
+  categorie        CategoriePublication @default(AUTRE)
+  titre            String
+  contenu          String
+  urgente          Boolean              @default(false)
+  statut           StatutPublication    @default(BROUILLON)
+  auteurId         String
+  versionCourante  Int                  @default(1)
+  versionApprouvee Int? // version verrouillée par l'approbation du Secrétariat (P2)
+  soumiseLe        DateTime?
+  approuveeLe      DateTime?
+  programmeeLe     DateTime?
+  publieeLe        DateTime? // date de publication EFFECTIVE uniquement
+  creeLe           DateTime             @default(now())
+  majLe            DateTime             @default(now()) @updatedAt
 
-  section Section?           @relation(fields: [sectionId], references: [id])
-  images  PublicationImage[] // réservé à la section / à l'établissement, jamais aux enseignants
+  section   Section?              @relation(fields: [sectionId], references: [id])
+  images    PublicationImage[] // réservé à la section / au Secrétariat, jamais aux enseignants
+  cibles    PublicationCible[]
+  versions  PublicationVersion[]
+  decisions DecisionPublication[]
+
+  @@index([statut, programmeeLe])
+  @@index([sectionId, statut])
+}
+
+/// Destinataires : sectionId nul = tout l'ISS/KIN ; promotionId pour cibler une promotion.
+model PublicationCible {
+  id            String      @id @default(uuid())
+  publicationId String
+  sectionId     String?
+  promotionId   String?
+  public        PublicCible @default(TOUS)
+
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId, public])
+}
+
+/// Chaque version soumise est conservée (le Secrétariat voit ce qui a changé).
+model PublicationVersion {
+  id            String   @id @default(uuid())
+  publicationId String
+  version       Int
+  titre         String
+  contenu       String
+  soumiseParId  String
+  soumiseLe     DateTime @default(now())
+
+  publication Publication @relation(fields: [publicationId], references: [id])
+
+  @@unique([publicationId, version])
+}
+
+/// Historique des décisions : auteur, dates, décideur, motif (jamais modifié).
+model DecisionPublication {
+  id            String                  @id @default(uuid())
+  publicationId String
+  version       Int?
+  decision      DecisionPublicationType
+  motif         String?
+  acteurId      String
+  creeLe        DateTime                @default(now())
+
+  publication Publication @relation(fields: [publicationId], references: [id])
+
+  @@index([publicationId, creeLe])
 }
 
 model PublicationImage {
@@ -679,6 +914,65 @@ model BordereauVersion {
   fichier   Fichier   @relation(fields: [fichierId], references: [id])
 
   @@unique([bordereauId, version])
+}
+
+// ----------------------------------------------------------------------------
+// E-mails transactionnels (Brevo, docs/06 §B.6) et limites anti-abus
+// ----------------------------------------------------------------------------
+
+/// File d'envoi : chaque e-mail est enregistré avant d'être transmis à Brevo.
+/// `contenuChiffre` (AES-256-GCM) contient les paramètres du modèle (dont un code éventuel) ;
+/// il est effacé dès que l'envoi aboutit, échoue définitivement ou que le code expire.
+model EnvoiEmail {
+  id               String           @id @default(uuid())
+  modele           ModeleEmail
+  langue           String           @default("fr")
+  destinataire     String
+  nomDestinataire  String?
+  utilisateurId    String?
+  sectionId        String? // périmètre : la Section ne voit que les envois de sa section
+  codeActivationId String?
+  contenuChiffre   String?
+  statut           StatutEnvoiEmail @default(EN_ATTENTE)
+  essais           Int              @default(0)
+  prochainEssaiLe  DateTime?
+  brevoMessageId   String?          @unique
+  derniereErreur   String?
+  cleUnicite       String           @unique // empêche un double envoi (double clic, double traitement)
+  creeLe           DateTime         @default(now())
+  accepteLe        DateTime?
+  delivreLe        DateTime?
+  echecLe          DateTime?
+
+  utilisateur    Utilisateur?     @relation(fields: [utilisateurId], references: [id])
+  codeActivation CodeActivation?  @relation(fields: [codeActivationId], references: [id])
+  evenements     EvenementEmail[]
+
+  @@index([statut, prochainEssaiLe])
+  @@index([sectionId, statut])
+}
+
+/// Événements reçus de Brevo (livré, rejet, blocage…).
+model EvenementEmail {
+  id             String   @id @default(uuid())
+  envoiId        String?
+  brevoMessageId String?
+  evenement      String
+  details        Json?
+  recuLe         DateTime @default(now())
+
+  envoi EnvoiEmail? @relation(fields: [envoiId], references: [id])
+
+  @@index([brevoMessageId])
+}
+
+/// Compteur anti-abus : une ligne par tentative (essai de code, renvoi, connexion…).
+model TentativeLimitee {
+  id     String   @id @default(uuid())
+  cle    String // ex. « code:utilisateur:<id> », « renvoi:ip:<ip> »
+  creeLe DateTime @default(now())
+
+  @@index([cle, creeLe])
 }
 
 // ----------------------------------------------------------------------------
