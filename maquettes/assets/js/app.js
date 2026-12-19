@@ -51,7 +51,7 @@
     },
     section: {
       label: "Section Statistique",
-      org: "ISS/KIN · code ISSKIN-STAT",
+      org: "ISS/KIN · code STAT",
       user: { name: "Bonjour, Responsable", role: "Section Statistique · ISS/KIN", initials: "RS" },
       nav: [
         { label: "Pilotage" },

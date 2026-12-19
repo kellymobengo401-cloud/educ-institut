@@ -242,3 +242,88 @@ Ces changements entrent dans une migration **M4 : publications**.
   - La tâche automatique vérifie à nouveau ces deux conditions au moment de publier.
 - **Table des publications** : elle est complétée et non recréée. Les données et les relations existantes sont préservées. La table ne contient actuellement aucune ligne.
 - **Comptes** : les décisions du doc 06 §E sont confirmées.
+
+---
+
+## 9. Résultat de l'étape R0 (19/12/2026, 19 h 13)
+
+| Sauvegarde | Détail | Vérification |
+|---|---|---|
+| **Commit Git local** | `4ecf2cd`, étiquette `r0-sauvegarde-avant-reorientation`, 91 fichiers | Aucun dépôt distant configuré, rien n'est envoyé. Avant le commit, vérification qu'aucun secret n'est inclus : `.env`, `.secrets/` et `src/generated/` sont exclus, et le mot de passe de la base n'apparaît dans aucun fichier versionné. |
+| **Base complète** | `.secrets/sauvegardes/educ_institut-R0-20261219-191348.dump` (format PostgreSQL) et `.sql` (texte lisible), avec empreintes SHA-256 | **Test de restauration réel** dans une base temporaire. Les 40 tables ont été comparées une à une (nombre de lignes et empreinte du contenu) : **identiques**. La base temporaire a ensuite été supprimée. |
+| **Maquettes** | `.secrets/sauvegardes/maquettes-R0-20261219.zip` (33 fichiers) | Extraites du commit R0 |
+| **Projet complet** | `.secrets/sauvegardes/projet-R0-20261219.zip` | Extrait du commit R0 |
+
+**État vérifié au moment de la sauvegarde :**
+- 10 sections (9 ISS/KIN et 1 DEMO-B), 47 promotions, 2 établissements, 2 années, 7 modèles, 8 types de frais ;
+- 0 utilisateur ;
+- 1 migration appliquée (`l1_socle`), schéma à jour ;
+- tests : 4/4 au vert, contrôle des types sans erreur.
+
+**Revenir en arrière** : `git checkout r0-sauvegarde-avant-reorientation` pour le code, `pg_restore --clean` du fichier `.dump` pour la base.
+
+**Conseil** : copiez le dossier `.secrets/sauvegardes/` sur un second support (clé USB ou disque externe), car le disque C: est rempli à 96 %.
+
+**Étape suivante, après votre accord** : M1 (sections officielles), puis M2 (établissement unique et suppression de DEMO-B), puis M3 (comptes et activation), avec un contrôle présenté après chacune.
+
+---
+
+## 10. Rapport de la migration M1 (19/12/2026, 19 h 21)
+
+### 10.1 Modifications effectuées
+
+| Fichier | Changement |
+|---|---|
+| `prisma/migrations/20261219200000_m1_sections_officielles/migration.sql` | **Nouvelle migration, données uniquement.** Elle ne modifie aucune structure. 8 intitulés et codes sont appliqués **par identifiant**. GCA et ses 5 promotions sont désactivées, sans suppression. 14 lignes sont inscrites au journal. Rejouer la migration n'a aucun effet. |
+| `src/config/sections-officielles.ts` | **Nouveau.** Liste unique des 8 sections officielles, des codes réservés (`ISSKIN-GCA`) et des promotions L1 à M2. |
+| `prisma/seed.ts` | Les 8 sections officielles proviennent de cette liste. Le script ne modifie jamais le champ « actif », donc il ne réactive rien, et refuse tout code réservé. Le bilan affiché indique le nombre de sections et de promotions actives. |
+| `src/lib/section-code.ts` | Le générateur fonctionne sans préfixe (règle P1 inchangée). Il ne réattribue jamais un code existant ou réservé. |
+| `src/lib/section-code.test.ts` | 7 tests au lieu de 4 : les codes officiels sont retrouvés à partir des intitulés, l'unicité est vérifiée, un code réservé n'est jamais réattribué. |
+| Maquettes : `referentiel-test.js`, `section.html`, `section-bordereaux.html`, `connexion.html`, `index.html`, `app.js`, `etablissement.html`, `plateforme.html` | Intitulés et codes officiels. GCA est rangée dans « sections désactivées », jamais proposée. Les mentions « 9 sections » deviennent « 8 sections officielles ». Les pages `etablissement.html` et `plateforme.html` seront retirées à l'étape R1. |
+
+**Non modifié**, comme prévu : la structure de la base, l'établissement DEMO-B (réservé à M2), les comptes (M3), et les écrans de l'application, dont aucun ne liste encore les sections.
+
+### 10.2 Démarche de sécurité suivie
+1. **Sauvegarde avant M1** : `educ_institut-avant-M1-20261219-191631.dump`.
+2. **Essai sur une copie restaurée** de cette sauvegarde, avec deux passages : le premier applique les changements, le second ne fait rien (0 ligne touchée). La copie a été supprimée ensuite.
+3. **Essai sur une base vide** (installation neuve) : migrations, puis remplissage lancé deux fois. Résultat : 8 sections officielles L1–M2, aucune trace de GCA. Base supprimée ensuite.
+4. **Application sur la vraie base** avec `prisma migrate deploy`. Le schéma est à jour, avec 2 migrations appliquées.
+5. **Sauvegarde après M1** : `educ_institut-apres-M1-20261219-192119.dump`.
+
+### 10.3 Intégrité de la base (vérifiée après M1)
+
+| Contrôle | Résultat |
+|---|---|
+| Identifiants des 10 sections | **Identiques** à la sauvegarde d'avant M1 |
+| Tables modifiées par rapport à R0 (comparaison de l'empreinte de chaque table) | **Seulement** `Section` (intitulés, codes, `actif` de GCA), `Promotion` (`actif` des 5 promotions GCA), `JournalAudit` (+14 lignes) et `_prisma_migrations` (+1). Les 36 autres tables sont **inchangées**. |
+| Nombre de lignes | Aucune ligne supprimée : 10 sections, 47 promotions, 2 établissements, 8 types de frais |
+| Sections actives ISS/KIN | **8** (IAGE, GEOT, SCF, HSTE, RTM, STAT, ST, STD), chacune avec **L1, L2, L3, M1, M2** actives |
+| Section GCA | `actif = false`, identifiant `8f3fafa8-…` et code `ISSKIN-GCA` conservés, 5 promotions conservées et désactivées |
+| Promotions orphelines | 0 |
+| Promotion active dans une section inactive | 0 |
+| Journal | 8 × `SECTION_INTITULE_CODE_OFFICIELS` (ancien et nouveau intitulé et code), 1 × `SECTION_DESACTIVEE`, 5 × `PROMOTION_DESACTIVEE`, chacune avec son motif |
+| Script de remplissage relancé deux fois sur la vraie base | Base **strictement identique** avant et après : rien n'est recréé ni réactivé |
+
+### 10.4 Vérification des formulaires et espaces (navigateur réel, Edge)
+- **Inscription étudiant** : 8 sections proposées, les officielles, dans l'ordre. Promotions L1 à M2.
+- **Inscription enseignant** : 8 cases à cocher, les officielles.
+- **Espace Section** : les 8 espaces affichent le bon intitulé et le bon code. Une adresse vers l'ancienne section GCA (`?s=gca`) ne donne accès à aucun espace GCA.
+- **Connexion (démonstration)** : intitulés mis à jour.
+- **Erreurs JavaScript** : aucune.
+
+### 10.5 Tests et contrôles
+- Tests automatiques : **7/7** réussis.
+- Contrôle des types (TypeScript) : sans erreur.
+- Analyse du code (ESLint) : sans erreur.
+- Validation du schéma Prisma : valide.
+
+### 10.6 Erreurs rencontrées
+Aucune erreur d'exécution. Un seul faux écart est apparu pendant la vérification : la comparaison des identifiants signalait une différence, due uniquement aux fins de ligne Windows du fichier exporté. Une nouvelle comparaison sans tenir compte des fins de ligne confirme que les identifiants sont identiques.
+
+### 10.7 Revenir en arrière si nécessaire
+Restaurer `educ_institut-avant-M1-20261219-191631.dump` (`pg_restore --clean`) et revenir au commit `r0-sauvegarde-avant-reorientation`.
+
+### 10.8 En attente
+- Votre retour sur M1.
+- L'autorisation d'un **commit Git local « M1 »**. Les fichiers sont modifiés mais **non commités** : le commit autorisé ne concernait que R0.
+- L'autorisation de lancer **M2**.

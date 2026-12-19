@@ -1,26 +1,25 @@
 /**
- * Données de TEST du lot L1 : organisation uniquement (aucun compte utilisateur — lot L2).
- * Sections de l'ISS/KIN : base de travail validée (D37), noms et codes à confirmer avec l'ISS/KIN.
+ * Données de départ : organisation uniquement (aucun compte utilisateur — lot L2).
  * Réexécutable sans doublon (upsert).
+ *
+ * Sections de l'ISS/KIN : les 8 sections OFFICIELLES (src/config/sections-officielles.ts),
+ * repérées par leur code. Le script crée une section manquante ou remet son intitulé
+ * officiel, mais il ne modifie jamais le champ « actif » : il ne réactive donc jamais
+ * une section désactivée. Il ne crée jamais l'ancienne section « Gestion commerciale
+ * et administrative » (doublon désactivé par la migration M1, code réservé).
  */
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { CODES_RESERVES, PROMOTIONS_OFFICIELLES, SECTIONS_OFFICIELLES } from "../src/config/sections-officielles";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
-const PROMOTIONS = ["L1", "L2", "L3", "M1", "M2"];
-const SECTIONS_ISSKIN: [string, string][] = [
-  ["Informatique appliquée à la gestion d'entreprise", "ISSKIN-IAGE"],
-  ["Gestion des entreprises", "ISSKIN-GE"],
-  ["Sciences commerciales", "ISSKIN-SC"],
-  ["Hygiène, sécurité au travail et environnement", "ISSKIN-HSE"],
-  ["Réseau technique de maintenance", "ISSKIN-RTM"],
-  ["Statistique", "ISSKIN-STAT"],
-  ["Gestion commerciale et administrative", "ISSKIN-GCA"],
-  ["Sciences de transport", "ISSKIN-ST"],
-  ["Sciences techniques documentaires", "ISSKIN-STD"],
-];
+const PROMOTIONS = [...PROMOTIONS_OFFICIELLES];
+const SECTIONS_ISSKIN: [string, string][] = SECTIONS_OFFICIELLES.map((s) => [s.nom, s.code]);
+for (const [, code] of SECTIONS_ISSKIN) {
+  if (CODES_RESERVES.includes(code)) throw new Error(`Code réservé interdit dans le remplissage : ${code}`);
+}
 const TYPES_FRAIS = ["Frais académiques", "Frais d'enrôlement", "Frais de stage", "Autres frais"];
 
 async function seedEtablissement(e: { nom: string; sigle: string; prefixe: string; ville: string; sections: [string, string][]; promotions: string[] }) {
@@ -88,8 +87,11 @@ async function main() {
     promotions: ["L1", "L2"],
   });
 
-  const [e, s, p, f] = await Promise.all([db.etablissement.count(), db.section.count(), db.promotion.count(), db.typeFrais.count()]);
-  console.log(`Données de test prêtes : ${e} établissements, ${s} sections, ${p} promotions, ${f} types de frais.`);
+  const [e, s, sa, p, pa, f] = await Promise.all([
+    db.etablissement.count(), db.section.count(), db.section.count({ where: { actif: true } }),
+    db.promotion.count(), db.promotion.count({ where: { actif: true } }), db.typeFrais.count(),
+  ]);
+  console.log(`Données prêtes : ${e} établissements, ${s} sections (${sa} actives), ${p} promotions (${pa} actives), ${f} types de frais.`);
 }
 
 main()

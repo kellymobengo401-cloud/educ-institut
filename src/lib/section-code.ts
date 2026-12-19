@@ -1,11 +1,14 @@
 /**
  * Génération du code unique d'une section (décision P1).
- * Code = préfixe de l'établissement + initiales des mots significatifs du nom,
- * suivi d'un numéro si ce code existe déjà. Le code n'est jamais saisi à la main.
+ * Code = initiales des mots significatifs du nom, suivi d'un numéro si ce code existe
+ * déjà. Le code n'est jamais saisi à la main. Depuis le 19/12/2026 (docs/07), les codes
+ * de l'ISS/KIN n'ont plus de préfixe : on passe un préfixe vide.
  *
- *   sectionCode("ISSKIN", "Gestion des entreprises", [])          → "ISSKIN-GE"
- *   sectionCode("ISSKIN", "Gestion des entreprises", ["ISSKIN-GE"]) → "ISSKIN-GE2"
- *   sectionCode("ISSKIN", "Statistique", [])                       → "ISSKIN-STAT"
+ *   sectionCode("", "Gestion des entreprises et organisation du travail", [])  → "GEOT"
+ *   sectionCode("", "Statistique", ["STAT"])                                   → "STAT2"
+ *
+ * Les codes existants doivent inclure ceux des sections désactivées et les codes
+ * réservés : un code n'est jamais réattribué.
  */
 const MOTS_VIDES = new Set(["de", "des", "du", "la", "le", "les", "et", "au", "aux", "en", "a", "d", "l"]);
 
@@ -23,7 +26,7 @@ export function sectionInitials(nom: string): string {
 export function sectionCode(prefixe: string, nom: string, codesExistants: Iterable<string>): string {
   const initiales = sectionInitials(nom);
   if (!initiales) throw new Error("Nom de section invalide : impossible de générer un code.");
-  const base = `${prefixe.toUpperCase()}-${initiales}`;
+  const base = prefixe.trim() ? `${prefixe.trim().toUpperCase()}-${initiales}` : initiales;
   const pris = new Set([...codesExistants].map((c) => c.toUpperCase()));
   if (!pris.has(base)) return base;
   let n = 2;

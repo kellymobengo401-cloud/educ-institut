@@ -1,21 +1,25 @@
 /* Référentiel académique FICTIF (données de test) utilisé par les formulaires d'inscription.
    En production, ces listes proviendront de la base de données de chaque établissement. */
-/* Sections de l'ISS/KIN : base de travail validée (D37), liste définitive et codes à confirmer avec l'ISS/KIN.
+/* Sections de l'ISS/KIN : les 8 sections OFFICIELLES et leurs codes (décision du 19/12/2026, docs/07).
+   Les clés (iage, ge, sc…) sont des identifiants internes de la maquette : elles ne changent pas.
    Les matières sont des EXEMPLES FICTIFS. */
 const PROMOS_LMD = ["L1", "L2", "L3", "M1", "M2"];
 window.REFERENTIEL_TEST = {
   "iss-kin": {
     nom: "ISS/KIN — Institut Supérieur de Statistique de Kinshasa",
     sections: {
-      iage: { nom: "Informatique appliquée à la gestion d'entreprise", code: "ISSKIN-IAGE", promotions: PROMOS_LMD, matieres: ["Algorithmique", "Bases de données", "Programmation web", "Systèmes d'information"] },
-      ge:   { nom: "Gestion des entreprises", code: "ISSKIN-GE", promotions: PROMOS_LMD, matieres: ["Management", "Comptabilité générale", "Statistique appliquée", "Gestion des ressources humaines"] },
-      sc:   { nom: "Sciences commerciales", code: "ISSKIN-SC", promotions: PROMOS_LMD, matieres: ["Marketing", "Droit commercial", "Mathématiques financières"] },
-      hse:  { nom: "Hygiène, sécurité au travail et environnement", code: "ISSKIN-HSE", promotions: PROMOS_LMD, matieres: ["Prévention des risques", "Droit de l'environnement", "Ergonomie"] },
-      rtm:  { nom: "Réseau technique de maintenance", code: "ISSKIN-RTM", promotions: PROMOS_LMD, matieres: ["Électronique", "Réseaux informatiques", "Maintenance industrielle"] },
-      stat: { nom: "Statistique", code: "ISSKIN-STAT", promotions: PROMOS_LMD, matieres: ["Statistique descriptive", "Probabilités", "Algèbre linéaire", "Échantillonnage", "Économétrie"] },
-      gca:  { nom: "Gestion commerciale et administrative", code: "ISSKIN-GCA", promotions: PROMOS_LMD, matieres: ["Gestion administrative", "Techniques commerciales", "Comptabilité"] },
-      st:   { nom: "Sciences de transport", code: "ISSKIN-ST", promotions: PROMOS_LMD, matieres: ["Logistique", "Économie des transports", "Géographie des transports"] },
-      std:  { nom: "Sciences techniques documentaires", code: "ISSKIN-STD", promotions: PROMOS_LMD, matieres: ["Archivistique", "Bibliothéconomie", "Documentation numérique"] },
+      iage: { nom: "Informatique appliquée à la gestion d'entreprise", code: "IAGE", promotions: PROMOS_LMD, matieres: ["Algorithmique", "Bases de données", "Programmation web", "Systèmes d'information"] },
+      ge:   { nom: "Gestion des entreprises et organisation du travail", code: "GEOT", promotions: PROMOS_LMD, matieres: ["Management", "Comptabilité générale", "Statistique appliquée", "Gestion des ressources humaines"] },
+      sc:   { nom: "Sciences commerciales et financières", code: "SCF", promotions: PROMOS_LMD, matieres: ["Marketing", "Droit commercial", "Mathématiques financières"] },
+      hse:  { nom: "Hygiène et sécurité au travail et environnement", code: "HSTE", promotions: PROMOS_LMD, matieres: ["Prévention des risques", "Droit de l'environnement", "Ergonomie"] },
+      rtm:  { nom: "Réseau et techniques de maintenance", code: "RTM", promotions: PROMOS_LMD, matieres: ["Électronique", "Réseaux informatiques", "Maintenance industrielle"] },
+      stat: { nom: "Statistique", code: "STAT", promotions: PROMOS_LMD, matieres: ["Statistique descriptive", "Probabilités", "Algèbre linéaire", "Échantillonnage", "Économétrie"] },
+      st:   { nom: "Sciences de transport", code: "ST", promotions: PROMOS_LMD, matieres: ["Logistique", "Économie des transports", "Géographie des transports"] },
+      std:  { nom: "Sciences techniques documentaires", code: "STD", promotions: PROMOS_LMD, matieres: ["Archivistique", "Bibliothéconomie", "Documentation numérique"] },
+    },
+    /* Section désactivée (doublon) : jamais proposée dans les formulaires ni les espaces, conservée pour l'historique. */
+    sectionsDesactivees: {
+      gca:  { nom: "Gestion commerciale et administrative", code: "ISSKIN-GCA", actif: false, promotions: PROMOS_LMD, matieres: ["Gestion administrative", "Techniques commerciales", "Comptabilité"] },
     },
   },
   "demo-b": {

@@ -129,8 +129,8 @@
         const initials = name.normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[\s',-]+/)
           .filter((w) => w.length > 2).map((w) => w[0].toUpperCase()).join("").slice(0, 5);
         if (!initials) return "";
-        const used = usedCodes(); let c = "ISSKIN-" + initials, n = 2;
-        while (used.has(c)) c = "ISSKIN-" + initials + n++;
+        const used = usedCodes(); let c = initials, n = 2;
+        while (used.has(c)) c = initials + n++;
         return c;
       };
       nom.addEventListener("input", () => { code.value = generateCode(nom.value); });
