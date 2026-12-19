@@ -13,3 +13,6 @@ export async function POST(req: Request) {
   const file = await traiterFile();
   return Response.json({ echeances: echeances && { rappels: echeances.rappels, expires: echeances.expires }, file, publications });
 }
+
+/** Vercel Cron appelle la route en GET, avec « Authorization: Bearer CRON_SECRET ». */
+export const GET = POST;
