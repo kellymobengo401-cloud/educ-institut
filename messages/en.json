@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "title": "EDUC_INSTITUT",
+    "description": "Multi-institution academic platform: courses, learning materials, exercises, grades and announcements."
+  },
+  "brand": {
+    "name": "EDUC_INSTITUT",
+    "emblemAlt": "EDUC_INSTITUT emblem"
+  },
+  "common": {
+    "login": "Log in",
+    "signIn": "Sign in",
+    "signUp": "Create an account",
+    "continue": "Continue",
+    "seeAll": "See all",
+    "back": "Back",
+    "close": "Close",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "home": "Back to home page",
+    "search": "Search…",
+    "logout": "Log out",
+    "testData": "TEST DATA",
+    "testDataHint": "All displayed data is fictitious",
+    "languageSwitch": "Language selection",
+    "comingInLot": "Screen planned for lot {lot}."
+  },
+  "publicNav": {
+    "home": "Home",
+    "about": "About",
+    "features": "Features",
+    "institutions": "Institutions",
+    "contact": "Contact",
+    "label": "Site navigation"
+  },
+  "home": {
+    "eyebrow": "Multi-institution academic platform",
+    "lead": "An academic platform dedicated to your success",
+    "text": "Access your courses, manage your learning activities and stay connected with your institution, securely, on computer and phone alike.",
+    "heroAlt": "Smiling student in a university library",
+    "badgeTitle": "Access approved by your institution",
+    "badgeText": "Every account is verified by the section",
+    "featuresLabel": "Main features",
+    "features": {
+      "courses": {
+        "title": "Courses and materials",
+        "text": "PDF, Word, PowerPoint or Excel documents published for your class."
+      },
+      "exercises": {
+        "title": "Exercises and assessments",
+        "text": "Multiple choice, true/false and written answers, with automatic grading."
+      },
+      "grades": {
+        "title": "Grade consultation",
+        "text": "Your official grades, visible as soon as the section validates them."
+      },
+      "news": {
+        "title": "Real-time announcements",
+        "text": "Notices from your institution and your class."
+      }
+    },
+    "spacesTitle": "Three spaces, one structured academic environment",
+    "spacesText": "Each user has their own space, tailored to their role and permissions.",
+    "spaces": {
+      "student": {
+        "title": "Student space",
+        "a": "Courses and materials for their class",
+        "b": "Online exercises and quizzes",
+        "c": "Official grades and progress"
+      },
+      "teacher": {
+        "title": "Teacher space",
+        "a": "Publishing course materials",
+        "b": "Creating exercises and quizzes",
+        "c": "Entering and submitting grades"
+      },
+      "section": {
+        "title": "Section space",
+        "a": "Approval of accounts and grades",
+        "b": "Management of classes and subjects",
+        "c": "Official announcements and publications"
+      }
+    },
+    "pilotTitle": "Pilot institution: ISS/KIN",
+    "pilotText": "Higher Institute of Statistics of Kinshasa, the first institution hosted on EDUC_INSTITUT. Other institutions can join the platform, each in an independent environment.",
+    "pilotCta": "Join ISS/KIN"
+  },
+  "footer": {
+    "credits": "Design and development: Groupe KEDO · Free access, no payment"
+  },
+  "profiles": {
+    "title": "Choose your profile",
+    "subtitle": "Select your account type to access your space.",
+    "student": {
+      "title": "Student space",
+      "text": "Courses, exercises, results and progress.",
+      "alt": "Student working on a laptop at university",
+      "note": "Registration subject to approval"
+    },
+    "teacher": {
+      "title": "Teacher space",
+      "text": "Materials, exercises, quizzes and grades.",
+      "alt": "Teacher giving a lesson in front of a whiteboard",
+      "note": "Registration subject to approval"
+    },
+    "section": {
+      "title": "Section space",
+      "text": "Administration and academic management.",
+      "alt": "Administrative officer in their office",
+      "note": "Restricted access: account created by the institution"
+    }
+  },
+  "placeholder": {
+    "title": "Screen in preparation",
+    "text": "This screen will be delivered in lot {lot}, as per the approved development plan.",
+    "authNotice": "Authentication and access control arrive in lot L2. Until then, this space only shows its navigation structure."
+  },
+  "shell": {
+    "mainNav": "Main navigation",
+    "notifications": "Notifications",
+    "markAllRead": "Mark all as read",
+    "noNotifications": "No notifications yet.",
+    "accountMenu": "Account menu",
+    "myProfile": "My profile",
+    "settings": "Settings",
+    "publicSite": "Public site",
+    "notifSoon": "The notification centre is delivered in lot L7."
+  },
+  "spaces": {
+    "plateforme": {
+      "label": "Platform administration",
+      "org": "Groupe KEDO",
+      "dashboardTitle": "Platform administration"
+    },
+    "etablissement": {
+      "label": "Institution space",
+      "dashboardTitle": "Dashboard, Institution"
+    },
+    "section": {
+      "label": "Section space",
+      "dashboardTitle": "Dashboard, Section"
+    },
+    "enseignant": {
+      "label": "Teacher space",
+      "dashboardTitle": "Dashboard, Teacher"
+    },
+    "etudiant": {
+      "label": "Student space",
+      "dashboardTitle": "Dashboard, Student"
+    }
+  },
+  "navGroups": {
+    "pilotage": "Overview",
+    "system": "System",
+    "accounts": "Accounts",
+    "academic": "Academic",
+    "content": "Content",
+    "administration": "Administration",
+    "teaching": "Teaching",
+    "studies": "My studies",
+    "account": "Account",
+    "organisation": "Organisation",
+    "communication": "Communication"
+  },
+  "navItems": {
+    "dashboard": "Dashboard",
+    "institutions": "Institutions",
+    "platformLog": "Platform log",
+    "settings": "Settings",
+    "requests": "Registration requests",
+    "students": "Students",
+    "teachers": "Teachers",
+    "delegates": "Delegates",
+    "promotions": "Classes",
+    "subjects": "Subjects and courses",
+    "gradeValidation": "Grade validation",
+    "materials": "Materials",
+    "auditLog": "Audit log",
+    "myCourses": "My courses",
+    "exercises": "Exercises",
+    "quizzes": "Quizzes",
+    "corrections": "Grading",
+    "officialGrades": "Official grades",
+    "announcements": "Announcements",
+    "profile": "Profile",
+    "activities": "Exercises and quizzes",
+    "myGrades": "My grades",
+    "progress": "Progress",
+    "institutionAdmins": "Institution administrators",
+    "sections": "Sections",
+    "promotionModels": "Class templates",
+    "academicYears": "Academic years",
+    "feeTypes": "Fee types",
+    "institutionAnnouncements": "Institution announcements",
+    "institutionLog": "Institution log",
+    "receipts": "Payment slips",
+    "sectionAnnouncements": "Section announcements",
+    "myReceipts": "My payment slips"
+  },
+  "status": {
+    "account": {
+      "EN_ATTENTE": "Pending",
+      "ACTIF": "Active",
+      "REFUSE": "Rejected",
+      "SUSPENDU": "Suspended"
+    },
+    "gradeSheet": {
+      "BROUILLON": "Draft",
+      "EN_ATTENTE_VALIDATION": "Pending validation",
+      "A_CORRIGER": "To be corrected",
+      "VALIDEE": "Validated",
+      "RECTIFICATION_DEMANDEE": "Correction requested",
+      "EN_RECTIFICATION": "Correction in progress"
+    },
+    "receipt": {
+      "DEPOSE": "Awaiting verification",
+      "VERIFIE": "Verified by the section",
+      "NON_CONFORME": "Non-compliant"
+    }
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The requested page does not exist or has been moved.",
+    "genericTitle": "An error occurred",
+    "genericText": "Please try again. If the problem persists, contact your institution's section.",
+    "retry": "Try again"
+  },
+  "pages": {
+    "login": "Log in",
+    "signupStudent": "Student registration",
+    "signupTeacher": "Teacher registration"
+  }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Choisissez votre profil</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="mock-bar">Maquette L0, à valider par le Groupe KEDO · <a href="index.html">← Sommaire des maquettes</a></div>
+
+  <header class="auth-header">
+    <div class="container auth-header__inner">
+      <a class="brand" href="accueil.html">
+        <img class="brand__emblem" src="assets/brand/emblem.png" alt="Emblème EDUC_INSTITUT">
+        <span class="brand__name">EDUC_INSTITUT</span>
+      </a>
+      <div class="auth-header__actions">
+        <div class="lang"><button aria-pressed="true" data-lang-btn="fr">FR</button><span>|</span><button aria-pressed="false" data-lang-btn="en">EN</button></div>
+        <a class="icon-btn" href="accueil.html" aria-label="Retour à l'accueil"><i data-lucide="home" class="icon"></i></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-title">
+      <h1>Choisissez votre profil</h1>
+      <p>Sélectionnez le type de compte pour accéder à votre espace.</p>
+    </div>
+
+    <div class="profiles">
+      <article class="card profile-card">
+        <img class="profile-card__photo" src="assets/photos/profil-etudiant.jpg" alt="Étudiant travaillant sur un ordinateur portable à l'université">
+        <div class="profile-card__body">
+          <div class="profile-card__ico"><i data-lucide="graduation-cap" class="icon"></i></div>
+          <h2>Espace Étudiant</h2>
+          <p>Cours, exercices, résultats et progression.</p>
+          <a class="btn btn--primary btn--block" href="inscription-etudiant.html">Continuer <i data-lucide="arrow-right" class="icon"></i></a>
+          <span class="profile-card__note">Inscription soumise à validation</span>
+        </div>
+      </article>
+
+      <article class="card profile-card">
+        <img class="profile-card__photo" src="assets/photos/profil-enseignant.jpg" alt="Enseignante donnant un cours devant un tableau blanc">
+        <div class="profile-card__body">
+          <div class="profile-card__ico"><i data-lucide="presentation" class="icon"></i></div>
+          <h2>Espace Enseignant</h2>
+          <p>Supports, exercices, interrogations et notes.</p>
+          <a class="btn btn--primary btn--block" href="inscription-enseignant.html">Continuer <i data-lucide="arrow-right" class="icon"></i></a>
+          <span class="profile-card__note">Inscription soumise à validation</span>
+        </div>
+      </article>
+
+      <article class="card profile-card">
+        <img class="profile-card__photo" src="assets/photos/profil-section.jpg" alt="Responsable administratif dans son bureau">
+        <div class="profile-card__body">
+          <div class="profile-card__ico"><i data-lucide="settings" class="icon"></i></div>
+          <h2>Espace Section</h2>
+          <p>Administration et gestion académique.</p>
+          <a class="btn btn--primary btn--block" href="connexion.html">Continuer <i data-lucide="arrow-right" class="icon"></i></a>
+          <span class="profile-card__note">Accès réservé : compte créé par l'établissement</span>
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

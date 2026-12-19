@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="Arial, Helvetica, sans-serif">
+  <rect width="900" height="560" fill="#F7F4EC"/>
+  <rect x="24" y="24" width="852" height="512" fill="#FFFFFF" stroke="#B9B2A0" stroke-width="2"/>
+  <rect x="24" y="24" width="852" height="70" fill="#E9E4D6"/>
+  <text x="48" y="68" font-size="26" font-weight="bold" fill="#3D3A33">BORDEREAU DE VERSEMENT</text>
+  <text x="852" y="68" font-size="18" text-anchor="end" fill="#6B6556">Banque fictive · Agence de test</text>
+  <g font-size="19" fill="#3D3A33">
+    <text x="48" y="140">Date :</text><text x="260" y="140" font-weight="bold">14/10/2026</text>
+    <text x="48" y="185">Référence :</text><text x="260" y="185" font-weight="bold">BV-2026-104587</text>
+    <text x="48" y="230">Bénéficiaire :</text><text x="260" y="230" font-weight="bold">ISS/KIN — Frais académiques</text>
+    <text x="48" y="275">Déposant :</text><text x="260" y="275" font-weight="bold">LUKUSA Grâce — L2 Statistique</text>
+    <text x="48" y="320">Montant :</text><text x="260" y="320" font-weight="bold">XXX (montant masqué)</text>
+  </g>
+  <line x1="48" y1="360" x2="852" y2="360" stroke="#D5CFBF" stroke-dasharray="6 6"/>
+  <text x="48" y="400" font-size="16" fill="#6B6556">Cachet et signature de l'agent</text>
+  <circle cx="720" cy="440" r="58" fill="none" stroke="#7C8DB0" stroke-width="4" opacity=".7"/>
+  <text x="720" y="446" font-size="16" text-anchor="middle" fill="#7C8DB0" opacity=".8">PAYÉ</text>
+  <g transform="rotate(-18 450 280)">
+    <rect x="170" y="235" width="560" height="74" fill="#C83C3C" opacity=".12"/>
+    <text x="450" y="287" font-size="44" font-weight="bold" text-anchor="middle" fill="#C83C3C" opacity=".65">EXEMPLE FICTIF</text>
+  </g>
+  <text x="450" y="520" font-size="14" text-anchor="middle" fill="#8A8372">Document de démonstration · données de test EDUC_INSTITUT</text>
+</svg>

@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "title": "EDUC_INSTITUT",
+    "description": "Plateforme académique multiétablissements : cours, supports, exercices, notes et communiqués."
+  },
+  "brand": {
+    "name": "EDUC_INSTITUT",
+    "emblemAlt": "Emblème EDUC_INSTITUT"
+  },
+  "common": {
+    "login": "Connexion",
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "continue": "Continuer",
+    "seeAll": "Voir tout",
+    "back": "Retour",
+    "close": "Fermer",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "menu": "Menu",
+    "home": "Retour à l'accueil",
+    "search": "Rechercher…",
+    "logout": "Déconnexion",
+    "testData": "DONNÉES DE TEST",
+    "testDataHint": "Toutes les données affichées sont fictives",
+    "languageSwitch": "Choix de la langue",
+    "comingInLot": "Écran prévu au lot {lot}."
+  },
+  "publicNav": {
+    "home": "Accueil",
+    "about": "À propos",
+    "features": "Fonctionnalités",
+    "institutions": "Établissements",
+    "contact": "Contact",
+    "label": "Navigation du site"
+  },
+  "home": {
+    "eyebrow": "Plateforme académique multiétablissements",
+    "lead": "Une plateforme académique au service de votre réussite",
+    "text": "Accédez à vos cours, gérez vos activités pédagogiques et restez connecté avec votre établissement, en toute sécurité, sur ordinateur comme sur téléphone.",
+    "heroAlt": "Étudiante souriante dans une bibliothèque universitaire",
+    "badgeTitle": "Accès validé par votre établissement",
+    "badgeText": "Chaque compte est vérifié par la section",
+    "featuresLabel": "Fonctionnalités principales",
+    "features": {
+      "courses": {
+        "title": "Accès aux cours et supports",
+        "text": "Documents PDF, Word, PowerPoint ou Excel publiés pour votre promotion."
+      },
+      "exercises": {
+        "title": "Exercices et évaluations",
+        "text": "QCM, vrai/faux et réponses rédigées, avec correction automatique."
+      },
+      "grades": {
+        "title": "Consultation des notes",
+        "text": "Vos notes officielles, visibles dès leur validation par la section."
+      },
+      "news": {
+        "title": "Communiqués en temps réel",
+        "text": "Annonces et avis de votre établissement et de votre promotion."
+      }
+    },
+    "spacesTitle": "Trois espaces, un environnement académique structuré",
+    "spacesText": "Chaque utilisateur dispose de son propre espace, adapté à son rôle et à ses autorisations.",
+    "spaces": {
+      "student": {
+        "title": "Espace Étudiant",
+        "a": "Cours et supports de sa promotion",
+        "b": "Exercices et interrogations en ligne",
+        "c": "Notes officielles et progression"
+      },
+      "teacher": {
+        "title": "Espace Enseignant",
+        "a": "Publication des supports de cours",
+        "b": "Création d'exercices et d'interrogations",
+        "c": "Saisie et transmission des notes"
+      },
+      "section": {
+        "title": "Espace Section",
+        "a": "Validation des comptes et des notes",
+        "b": "Gestion des promotions et des matières",
+        "c": "Communiqués et publications officielles"
+      }
+    },
+    "pilotTitle": "Établissement pilote : ISS/KIN",
+    "pilotText": "Institut Supérieur de Statistique de Kinshasa, premier établissement accueilli sur EDUC_INSTITUT. D'autres établissements pourront rejoindre la plateforme, chacun dans un environnement indépendant.",
+    "pilotCta": "Rejoindre l'ISS/KIN"
+  },
+  "footer": {
+    "credits": "Conception et développement : Groupe KEDO · Accès gratuit, sans paiement"
+  },
+  "profiles": {
+    "title": "Choisissez votre profil",
+    "subtitle": "Sélectionnez le type de compte pour accéder à votre espace.",
+    "student": {
+      "title": "Espace Étudiant",
+      "text": "Cours, exercices, résultats et progression.",
+      "alt": "Étudiant travaillant sur un ordinateur portable à l'université",
+      "note": "Inscription soumise à validation"
+    },
+    "teacher": {
+      "title": "Espace Enseignant",
+      "text": "Supports, exercices, interrogations et notes.",
+      "alt": "Enseignante donnant un cours devant un tableau blanc",
+      "note": "Inscription soumise à validation"
+    },
+    "section": {
+      "title": "Espace Section",
+      "text": "Administration et gestion académique.",
+      "alt": "Responsable administratif dans son bureau",
+      "note": "Accès réservé : compte créé par l'établissement"
+    }
+  },
+  "placeholder": {
+    "title": "Écran en préparation",
+    "text": "Cet écran sera livré au lot {lot}, conformément au plan de développement validé.",
+    "authNotice": "L'authentification et le contrôle des accès arrivent au lot L2. En attendant, cet espace n'affiche que sa structure de navigation."
+  },
+  "shell": {
+    "mainNav": "Navigation principale",
+    "notifications": "Notifications",
+    "markAllRead": "Tout marquer comme lu",
+    "noNotifications": "Aucune notification pour le moment.",
+    "accountMenu": "Menu du compte",
+    "myProfile": "Mon profil",
+    "settings": "Paramètres",
+    "publicSite": "Site public",
+    "notifSoon": "Le centre de notifications est livré au lot L7."
+  },
+  "spaces": {
+    "plateforme": {
+      "label": "Administration plateforme",
+      "org": "Groupe KEDO",
+      "dashboardTitle": "Administration plateforme"
+    },
+    "etablissement": {
+      "label": "Espace Établissement",
+      "dashboardTitle": "Tableau de bord, Établissement"
+    },
+    "section": {
+      "label": "Espace Section",
+      "dashboardTitle": "Tableau de bord, Section"
+    },
+    "enseignant": {
+      "label": "Espace Enseignant",
+      "dashboardTitle": "Tableau de bord, Enseignant"
+    },
+    "etudiant": {
+      "label": "Espace Étudiant",
+      "dashboardTitle": "Tableau de bord, Étudiant"
+    }
+  },
+  "navGroups": {
+    "pilotage": "Pilotage",
+    "system": "Système",
+    "accounts": "Comptes",
+    "academic": "Académique",
+    "content": "Contenus",
+    "administration": "Administration",
+    "teaching": "Enseignement",
+    "studies": "Mes études",
+    "account": "Compte",
+    "organisation": "Organisation",
+    "communication": "Communication"
+  },
+  "navItems": {
+    "dashboard": "Tableau de bord",
+    "institutions": "Établissements",
+    "platformLog": "Journal plateforme",
+    "settings": "Paramètres",
+    "requests": "Demandes d'inscription",
+    "students": "Étudiants",
+    "teachers": "Enseignants",
+    "delegates": "Délégués",
+    "promotions": "Promotions",
+    "subjects": "Matières et cours",
+    "gradeValidation": "Validation des notes",
+    "materials": "Supports",
+    "auditLog": "Journal d'audit",
+    "myCourses": "Mes cours",
+    "exercises": "Exercices",
+    "quizzes": "Interrogations",
+    "corrections": "Corrections",
+    "officialGrades": "Notes officielles",
+    "announcements": "Communiqués",
+    "profile": "Profil",
+    "activities": "Exercices et interrogations",
+    "myGrades": "Mes notes",
+    "progress": "Progression",
+    "institutionAdmins": "Administrateurs d’établissement",
+    "sections": "Sections",
+    "promotionModels": "Modèles de promotions",
+    "academicYears": "Années académiques",
+    "feeTypes": "Types de frais",
+    "institutionAnnouncements": "Communiqués d’établissement",
+    "institutionLog": "Journal d’établissement",
+    "receipts": "Bordereaux",
+    "sectionAnnouncements": "Communiqués de section",
+    "myReceipts": "Mes bordereaux"
+  },
+  "status": {
+    "account": {
+      "EN_ATTENTE": "En attente",
+      "ACTIF": "Actif",
+      "REFUSE": "Refusé",
+      "SUSPENDU": "Suspendu"
+    },
+    "gradeSheet": {
+      "BROUILLON": "Brouillon",
+      "EN_ATTENTE_VALIDATION": "En attente de validation",
+      "A_CORRIGER": "À corriger",
+      "VALIDEE": "Validée",
+      "RECTIFICATION_DEMANDEE": "Rectification demandée",
+      "EN_RECTIFICATION": "En cours de rectification"
+    },
+    "receipt": {
+      "DEPOSE": "En attente de vérification",
+      "VERIFIE": "Vérifié par la section",
+      "NON_CONFORME": "Non conforme"
+    }
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "La page demandée n'existe pas ou a été déplacée.",
+    "genericTitle": "Une erreur est survenue",
+    "genericText": "Veuillez réessayer. Si le problème persiste, contactez la section de votre établissement.",
+    "retry": "Réessayer"
+  },
+  "pages": {
+    "login": "Connexion",
+    "signupStudent": "Inscription étudiant",
+    "signupTeacher": "Inscription enseignant"
+  }
+}

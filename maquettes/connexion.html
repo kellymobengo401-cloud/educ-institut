@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Connexion</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="mock-bar">Maquette L0, à valider par le Groupe KEDO · <a href="index.html">← Sommaire des maquettes</a></div>
+
+  <header class="auth-header">
+    <div class="container auth-header__inner">
+      <a class="brand" href="accueil.html">
+        <img class="brand__emblem" src="assets/brand/emblem.png" alt="Emblème EDUC_INSTITUT">
+        <span class="brand__name">EDUC_INSTITUT</span>
+      </a>
+      <div class="auth-header__actions">
+        <div class="lang"><button aria-pressed="true" data-lang-btn="fr">FR</button><span>|</span><button aria-pressed="false" data-lang-btn="en">EN</button></div>
+        <a class="icon-btn" href="accueil.html" aria-label="Retour à l'accueil"><i data-lucide="home" class="icon"></i></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-wrap">
+    <div class="login-media">
+      <img src="assets/photos/accueil-etudiante.jpg" alt="">
+      <div class="login-media__text">
+        <h2>Bienvenue sur votre espace académique</h2>
+        <p>Une seule connexion pour vos cours, vos activités et les communications de votre établissement.</p>
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-box">
+        <div id="login-view">
+          <h1>Connexion</h1>
+          <p>Connectez-vous avec l'adresse e-mail de votre compte.</p>
+
+          <div class="alert alert--warning" id="login-error" hidden style="margin-bottom:16px"><i data-lucide="alert-triangle" class="icon"></i><div id="login-error-text"></div></div>
+
+          <form id="login-form" novalidate style="display:grid;gap:16px">
+            <div class="field">
+              <label for="email">Adresse e-mail</label>
+              <input class="input" id="email" type="email" required autocomplete="email" placeholder="prenom.nom@exemple.cd">
+              <span class="error"></span>
+            </div>
+            <div class="field">
+              <label for="password" style="display:flex;justify-content:space-between">Mot de passe <a href="#" data-modal="forgot" style="font-weight:500;font-size:13px">Mot de passe oublié ?</a></label>
+              <div class="input-wrap"><input class="input" id="password" type="password" required autocomplete="current-password"><button type="button" class="icon-btn" data-action="toggle-password" aria-label="Afficher le mot de passe"><i data-lucide="eye" class="icon"></i></button></div>
+              <span class="error"></span>
+            </div>
+            <button class="btn btn--primary btn--lg btn--block" type="submit">Se connecter</button>
+            <p style="text-align:center;font-size:14px;color:var(--text-2)">Pas encore de compte ? <a href="profils.html">Créer un compte</a></p>
+          </form>
+
+          <div class="demo-switch">
+            <strong style="color:var(--navy)">Simulation de maquette</strong>, choisissez le compte de test à ouvrir :
+            <div class="chips" id="demo-accounts">
+              <label class="chip"><input type="radio" name="demo" value="etablissement.html">Établissement (admin)</label><label class="chip"><input type="radio" name="demo" value="section.html" checked>Section Statistique (responsable)</label><label class="chip"><input type="radio" name="demo" value="section.html?s=ge">Section Gestion des entreprises (responsable)</label>
+              <label class="chip"><input type="radio" name="demo" value="enseignant.html">Enseignant</label>
+              <label class="chip"><input type="radio" name="demo" value="etudiant.html">Étudiant</label>
+              <label class="chip"><input type="radio" name="demo" value="plateforme.html">Plateforme (KEDO)</label>
+              <label class="chip"><input type="radio" name="demo" value="pending">Compte en attente</label>
+              <label class="chip"><input type="radio" name="demo" value="suspended">Compte suspendu</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="pending-view" hidden style="text-align:center">
+          <span class="stat__ico tint-orange" style="margin:0 auto 14px;width:64px;height:64px;border-radius:50%"><i data-lucide="hourglass" class="icon" style="width:28px;height:28px"></i></span>
+          <h1 style="font-size:24px">Compte en attente de validation</h1>
+          <p style="color:var(--text-2);margin:10px 0 18px">Votre demande a bien été reçue par la section de <strong>ISS/KIN</strong>. Vous pourrez accéder à votre espace dès que votre compte sera validé.</p>
+          <ul class="timeline" style="text-align:left;margin:0 auto 20px;max-width:320px">
+            <li class="done"><b>Demande envoyée</b><small>08/12/2026 · 14:32</small></li>
+            <li class="warn"><b>Examen par la section</b><small>En cours</small></li>
+            <li><b>Décision notifiée</b><small>Par notification et par e-mail</small></li>
+          </ul>
+          <button class="btn btn--outline" data-action="back-login" id="back-login">Retour</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="forgot">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="forgot-title">
+      <div class="modal__head"><h2 id="forgot-title">Mot de passe oublié</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <div class="modal__body">
+        <p>Saisissez l'adresse e-mail de votre compte. Si elle existe, vous recevrez un lien de réinitialisation valable 30 minutes.</p>
+        <div class="field"><label for="forgot-email">Adresse e-mail</label><input class="input" id="forgot-email" type="email"></div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--ghost" data-action="close-modal">Annuler</button>
+        <button class="btn btn--primary" id="forgot-send">Envoyer le lien</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const err = document.getElementById("login-error"), errText = document.getElementById("login-error-text");
+      document.getElementById("login-form").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        err.hidden = true;
+        if (!validateForm(ev.target)) return;
+        const target = document.querySelector('input[name="demo"]:checked').value;
+        if (target === "pending") {
+          document.getElementById("login-view").hidden = true;
+          document.getElementById("pending-view").hidden = false;
+        } else if (target === "suspended") {
+          errText.innerHTML = "<strong class=\"alert__title\">Accès suspendu</strong>Votre compte a été suspendu par la section de votre établissement. Contactez-la pour plus d'informations.";
+          err.hidden = false;
+        } else {
+          window.location.href = target;
+        }
+      });
+      document.getElementById("back-login").addEventListener("click", () => {
+        document.getElementById("pending-view").hidden = true;
+        document.getElementById("login-view").hidden = false;
+      });
+      document.getElementById("forgot-send").addEventListener("click", () => {
+        document.getElementById("forgot").classList.remove("is-open");
+        EDUC.toast("Si cette adresse correspond à un compte, un lien de réinitialisation vient d'être envoyé.", "mail-check");
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Mes bordereaux</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <!-- Maquette : lecture du bordereau (OCR) dans le navigateur et génération PDF -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="assets/js/bordereau-outils.js" defer></script>
+  <style>
+    /* Caméra intégrée à EDUC_INSTITUT */
+    .camera { position: fixed; inset: 0; z-index: 140; background: #0B1626; display: none; flex-direction: column; }
+    .camera.is-open { display: flex; }
+    .camera__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; color: #fff; }
+    .camera__bar strong { font-family: var(--font-title); font-size: 16px; }
+    .camera__bar .icon-btn { color: #fff; }
+    .camera__bar .icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+    .camera__view { position: relative; flex: 1; overflow: hidden; display: grid; place-items: center; }
+    .camera__view video, .camera__view img { width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .camera__frame { position: absolute; inset: 12% 7%; border: 2px solid rgba(255,255,255,.9); border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0,0,0,.35); pointer-events: none; }
+    .camera__frame span { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); color: #fff; font-size: 13px; white-space: nowrap; background: rgba(20,43,74,.85); padding: 4px 10px; border-radius: 999px; }
+    .camera__msg { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; color: #DCE6F4; }
+    .camera__msg.is-on { display: grid; }
+    .camera__msg div { max-width: 420px; display: grid; gap: 14px; justify-items: center; }
+    .camera__actions { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 18px 14px 26px; }
+    .shutter { width: 72px; height: 72px; border-radius: 50%; border: 5px solid #fff; background: var(--blue); cursor: pointer; }
+    .shutter:disabled { opacity: .4; cursor: not-allowed; }
+    .camera__actions .btn { min-width: 130px; }
+    .camera__actions[hidden], .camera [hidden] { display: none !important; }
+    .camera__side { width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    /* Lecture automatique */
+    .ocr { display: none; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--blue-100); background: var(--blue-50); font-size: 13.5px; color: var(--navy); }
+    .ocr.is-on { display: grid; }
+    .ocr__head { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .ocr .progress { height: 6px; }
+    .ocr dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+    .ocr dt { color: var(--muted); } .ocr dd { margin: 0; font-weight: 600; }
+    .detected { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--success); background: var(--success-bg); border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+    .input.is-detected { border-color: #8FD0B0; background: #F6FCF9; }
+    .receipts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .receipt { display: flex; flex-direction: column; overflow: hidden; }
+    .receipt__thumb { aspect-ratio: 16 / 9; background: var(--surface); border-bottom: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; cursor: zoom-in; border-top: 0; border-left: 0; border-right: 0; padding: 0; width: 100%; }
+    .receipt__thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .receipt__thumb .icon { width: 40px; height: 40px; color: var(--danger); }
+    .receipt__body { padding: 14px 16px 16px; display: grid; gap: 8px; flex: 1; align-content: start; }
+    .receipt__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .receipt__title { font-weight: 700; color: var(--navy); }
+    .receipt dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; }
+    .receipt dt { color: var(--muted); } .receipt dd { margin: 0; color: var(--text); text-align: right; }
+    .receipt__motif { font-size: 13px; background: var(--danger-bg); color: #8E2A2A; border-radius: 8px; padding: 8px 10px; }
+    .receipt__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .capture { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .capture label { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; border: 1.5px dashed var(--border-strong); border-radius: 12px; cursor: pointer; text-align: center; font-weight: 600; color: var(--navy); font-size: 14px; }
+    .capture label:hover { border-color: var(--blue); background: var(--blue-50); }
+    .capture label .icon { width: 28px; height: 28px; color: var(--blue); }
+    .capture label small { font-weight: 400; color: var(--muted); font-size: 12px; }
+    .capture input { display: none; }
+    .preview { display: none; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .preview.is-on { display: flex; }
+    .preview img { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
+    .preview__info { font-size: 13px; color: var(--text-2); flex: 1; min-width: 0; }
+    .preview__info strong { color: var(--navy); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history { border-top: 1px solid var(--border); padding-top: 8px; font-size: 13px; }
+    .history summary { cursor: pointer; color: var(--blue); font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }
+    .history summary::-webkit-details-marker { display: none; }
+    .history ol { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .history li { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: grid; gap: 4px; }
+    .history li .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .history li .acts { display: flex; gap: 6px; }
+    .viewer img, .viewer embed { width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    @media (max-width: 760px) { .capture { grid-template-columns: 1fr 1fr; } .receipts { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-space="etudiant" data-page="receipts">
+  <div class="app">
+    <div class="main">
+      <div class="mock-bar">Maquette L0-bis, à valider · <a href="index.html">← Sommaire des maquettes</a></div>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <h1>Mes bordereaux</h1>
+            <p>Conservez vos justificatifs de paiement et retrouvez-les à tout moment.</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn btn--primary btn--lg" data-modal="add" id="open-add"><i data-lucide="camera" class="icon"></i>Ajouter un bordereau</button>
+          </div>
+        </div>
+
+        <div class="alert alert--info">
+          <i data-lucide="info" class="icon"></i>
+          <div>Votre section vérifie chaque justificatif. <strong>Le dépôt d'un bordereau ne vaut pas validation du paiement</strong>, et son état n'a <strong>aucun effet sur l'accès</strong> à vos cours, supports et notes. Vos bordereaux ne sont visibles que par vous et par votre section.</div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Année académique">
+          <button role="tab" aria-selected="true" data-year="2026-2027">2026-2027</button>
+          <button role="tab" aria-selected="false" data-year="2025-2026">2025-2026</button>
+        </div>
+
+        <div class="receipts" id="receipts"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Ajout d'un bordereau -->
+  <div class="modal-backdrop" id="add">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-title" style="width:min(560px,100%)">
+      <div class="modal__head"><h2 id="add-title">Ajouter un bordereau</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <form class="modal__body" id="add-form" novalidate style="max-height:68vh;overflow:auto">
+        <div class="field" id="file-field">
+          <span style="font-size:13.5px;font-weight:600;color:var(--navy)">Justificatif <span class="req">*</span></span>
+          <div class="capture">
+            <label id="open-camera" role="button" tabindex="0"><i data-lucide="camera" class="icon"></i>Photographier<small>avec la caméra d'EDUC_INSTITUT</small></label>
+            <label><input type="file" accept="image/*,application/pdf" data-file><i data-lucide="upload" class="icon"></i>Importer un fichier<small>photo ou PDF · 10 Mo max.</small></label>
+          </div>
+          <div class="preview" id="preview"><img id="preview-img" alt="Aperçu du bordereau"><div class="preview__info"><strong id="preview-name"></strong><span id="preview-size"></span></div><button type="button" class="icon-btn" id="preview-clear" aria-label="Retirer le fichier"><i data-lucide="trash-2" class="icon"></i></button></div>
+          <span class="error">Ajoutez une photo ou un fichier.</span>
+        </div>
+        <div class="ocr" id="ocr" aria-live="polite">
+          <div class="ocr__head" id="ocr-head"><i data-lucide="scan-text" class="icon"></i><span id="ocr-title">Lecture du bordereau…</span></div>
+          <div class="progress" id="ocr-progress"><span style="width:0%"></span></div>
+          <dl id="ocr-data" hidden></dl>
+          <p id="ocr-note" class="person__meta" hidden></p>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="b-type">Type de frais <span class="req">*</span></label><select class="input" id="b-type" required><option value="">Sélectionner</option><option>Frais académiques</option><option>Frais d'enrôlement</option><option>Frais de stage</option><option>Autres frais</option></select><span class="error"></span></div>
+          <div class="field"><label for="b-year">Année académique <span class="req">*</span></label><select class="input" id="b-year" required><option>2026-2027</option><option>2025-2026</option></select><span class="error"></span></div>
+          <div class="field span-2" id="other-field" hidden><label for="b-other">Précisez le type de frais <span class="req">*</span></label><input class="input" id="b-other"><span class="error"></span></div>
+          <div class="field"><label for="b-date">Date de paiement <span class="req">*</span></label><input class="input" id="b-date" type="date" required><span class="error"></span></div>
+          <div class="field"><label for="b-ref">Référence du bordereau</label><input class="input" id="b-ref" placeholder="Facultatif"></div>
+          <div class="field"><label for="b-montant">Montant</label><input class="input" id="b-montant" placeholder="Facultatif, ex. 150 USD"></div>
+          <div class="field"><label for="b-banque">Banque</label><input class="input" id="b-banque" placeholder="Facultatif"></div>
+        </div>
+      </form>
+      <div class="modal__foot"><button class="btn btn--ghost" data-action="close-modal">Annuler</button><button class="btn btn--primary" id="do-add">Enregistrer le bordereau</button></div>
+    </div>
+  </div>
+
+  <!-- Consultation -->
+  <div class="modal-backdrop" id="view">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="view-title" style="width:min(760px,100%)">
+      <div class="modal__head"><h2 id="view-title">Bordereau</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <div class="modal__body viewer" id="viewer"></div>
+      <div class="modal__foot"><button class="btn btn--outline" id="view-pdf"><i data-lucide="file-down" class="icon"></i>Conserver en PDF</button><a class="btn btn--primary" id="view-download" download><i data-lucide="download" class="icon"></i>Télécharger l'original</a></div>
+    </div>
+  </div>
+
+  <!-- Caméra intégrée à EDUC_INSTITUT -->
+  <div class="camera" id="camera" role="dialog" aria-modal="true" aria-label="Photographier le bordereau">
+    <div class="camera__bar">
+      <button class="icon-btn" id="cam-close" aria-label="Fermer la caméra"><i data-lucide="x" class="icon"></i></button>
+      <strong>Photographier le bordereau</strong>
+      <button class="icon-btn" id="cam-switch" aria-label="Changer de caméra"><i data-lucide="switch-camera" class="icon"></i></button>
+    </div>
+    <div class="camera__view">
+      <video id="cam-video" playsinline muted></video>
+      <img id="cam-shot" alt="Photo prise" hidden>
+      <div class="camera__frame" id="cam-frame"><span>Placez le bordereau dans le cadre, bien à plat et éclairé</span></div>
+      <div class="camera__msg" id="cam-msg"><div>
+        <i data-lucide="camera-off" class="icon" style="width:40px;height:40px"></i>
+        <p id="cam-msg-text">La caméra n'est pas disponible sur cet appareil ou l'accès a été refusé.</p>
+        <button class="btn btn--blue" id="cam-sample"><i data-lucide="flask-conical" class="icon"></i>Essayer avec le bordereau d'exemple</button>
+        <p class="person__meta" style="color:#9FB3D1">Vous pouvez aussi fermer et choisir « Importer un fichier ».</p>
+      </div></div>
+    </div>
+    <div class="camera__actions" id="cam-live">
+      <button class="camera__side" id="cam-sample-live" title="Utiliser le bordereau d'exemple (démonstration)" aria-label="Utiliser le bordereau d'exemple"><i data-lucide="flask-conical" class="icon"></i></button>
+      <button class="shutter" id="cam-shutter" aria-label="Prendre la photo"></button>
+      <span style="width:48px"></span>
+    </div>
+    <div class="camera__actions" id="cam-review" hidden>
+      <button class="btn btn--outline" id="cam-retake"><i data-lucide="rotate-ccw" class="icon"></i>Reprendre</button>
+      <button class="btn btn--blue" id="cam-use"><i data-lucide="check" class="icon"></i>Utiliser cette photo</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const esc = (s) => String(s ?? "").replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+      const fmtSize = (b) => b > 1048576 ? (b / 1048576).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " Mo" : Math.round(b / 1024) + " Ko";
+      const fmtDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("fr-FR") : "—";
+      const B = window.BORDEREAU;
+      const SAMPLE = B.SAMPLE_URL;
+      const STUDENT = "LUKUSA Grâce · Statistique L2 · ISS-2025-0142";
+      const STATES = {
+        depose: ["badge--warning", "En attente de vérification"],
+        verifie: ["badge--success", "Vérifié par la section"],
+        non_conforme: ["badge--danger", "Non conforme"],
+      };
+      const sampleDoc = (name) => ({ url: SAMPLE, name, mime: "image/svg+xml" });
+      let items = [
+        { id: 1, type: "Frais académiques", year: "2026-2027", date: "2026-10-14", ref: "BV-2026-104587", banque: "Banque fictive", deposited: "15/10/2026", state: "verifie", ...sampleDoc("bordereau-frais-academiques.svg"), history: [] },
+        { id: 2, type: "Frais d'enrôlement", year: "2026-2027", date: "2026-11-28", ref: "", deposited: "08/12/2026", state: "non_conforme", motif: "Photo illisible : la référence et le cachet ne sont pas visibles. Merci de déposer une nouvelle photo.", verifiedOn: "08/12/2026", ...sampleDoc("bordereau-enrolement.svg"), history: [] },
+        { id: 3, type: "Frais de stage", year: "2026-2027", date: "2026-12-02", ref: "BV-2026-118230", deposited: "03/12/2026", state: "depose", ...sampleDoc("bordereau-stage-v2.svg"),
+          history: [{ version: 1, deposited: "01/12/2026", date: "2026-12-02", ref: "", state: "non_conforme", motif: "Le document ne correspond pas au type de frais indiqué.", verifiedBy: "Section Statistique", verifiedOn: "02/12/2026", ...sampleDoc("bordereau-stage-v1.svg") }] },
+        { id: 4, type: "Frais académiques", year: "2025-2026", date: "2025-10-09", ref: "BV-2025-087741", deposited: "10/10/2025", state: "verifie", ...sampleDoc("bordereau-2025.svg"), history: [] },
+      ];
+      let year = "2026-2027", replacing = null, file = null, ocrData = {};
+      const box = document.getElementById("receipts");
+      const $ = (id) => document.getElementById(id);
+
+      /* ---------- Liste des bordereaux ---------- */
+      const historyHtml = (i) => !i.history.length ? "" : `
+        <details class="history"><summary><i data-lucide="history" class="icon" style="width:15px;height:15px"></i>Historique : ${i.history.length} version${i.history.length > 1 ? "s" : ""} précédente${i.history.length > 1 ? "s" : ""} conservée${i.history.length > 1 ? "s" : ""}</summary>
+          <ol>${i.history.slice().reverse().map((h, k) => `<li>
+            <div class="row"><strong>Version ${h.version} · déposée le ${h.deposited}</strong><span class="badge ${STATES[h.state][0]} badge--plain">${STATES[h.state][1]}</span></div>
+            <div>${h.verifiedBy ? `Vérifiée par ${esc(h.verifiedBy)} le ${h.verifiedOn}` : ""}${h.motif ? ` · motif : ${esc(h.motif)}` : ""}</div>
+            <div class="acts"><button class="btn btn--ghost btn--sm" data-hview="${i.id}:${i.history.length - 1 - k}"><i data-lucide="eye" class="icon"></i>Consulter</button><a class="btn btn--ghost btn--sm" href="${h.url}" download="${esc(h.name)}"><i data-lucide="download" class="icon"></i>Télécharger</a></div>
+          </li>`).join("")}</ol></details>`;
+
+      const render = () => {
+        const list = items.filter((i) => i.year === year);
+        if (!list.length) { box.innerHTML = '<div class="card empty" style="grid-column:1/-1"><i data-lucide="receipt" class="icon"></i><p>Aucun bordereau pour cette année académique.</p></div>'; EDUC.refreshIcons(); return; }
+        box.innerHTML = list.map((i) => {
+          const [cls, label] = STATES[i.state];
+          const thumb = i.mime === "application/pdf" ? '<i data-lucide="file-text" class="icon"></i>' : `<img src="${i.url}" alt="">`;
+          const version = i.history.length ? ` <span class="badge badge--neutral badge--plain">version ${i.history.length + 1}</span>` : "";
+          return `<article class="card receipt">
+            <button class="receipt__thumb" data-view="${i.id}" aria-label="Consulter le bordereau">${thumb}</button>
+            <div class="receipt__body">
+              <div class="receipt__head"><span class="receipt__title">${esc(i.type)}${version}</span><span class="badge ${cls}">${label}</span></div>
+              <dl><dt>Année</dt><dd>${i.year}</dd><dt>Payé le</dt><dd>${fmtDate(i.date)}</dd><dt>Référence</dt><dd>${esc(i.ref || "—")}</dd>${i.montant ? `<dt>Montant</dt><dd>${esc(i.montant)}</dd>` : ""}${i.banque ? `<dt>Banque</dt><dd>${esc(i.banque)}</dd>` : ""}<dt>Déposé le</dt><dd>${i.deposited}</dd></dl>
+              ${i.state === "non_conforme" ? `<div class="receipt__motif"><strong>Motif de la section :</strong> ${esc(i.motif)}</div>` : ""}
+              <div class="receipt__actions">
+                <button class="btn btn--outline btn--sm" data-view="${i.id}"><i data-lucide="eye" class="icon"></i>Consulter</button>
+                <a class="btn btn--outline btn--sm" href="${i.url}" download="${esc(i.name)}"><i data-lucide="download" class="icon"></i>Original</a>
+                <button class="btn btn--outline btn--sm" data-pdf="${i.id}"><i data-lucide="file-down" class="icon"></i>PDF</button>
+                ${i.state !== "verifie" ? `<button class="btn btn--outline-blue btn--sm" data-replace="${i.id}"><i data-lucide="refresh-cw" class="icon"></i>Remplacer</button>` : ""}
+              </div>
+              ${historyHtml(i)}
+            </div></article>`;
+        }).join("");
+        EDUC.refreshIcons();
+      };
+
+      document.querySelectorAll("[data-year]").forEach((t) => t.addEventListener("click", () => {
+        document.querySelectorAll("[data-year]").forEach((x) => x.setAttribute("aria-selected", "false"));
+        t.setAttribute("aria-selected", "true"); year = t.dataset.year; render();
+      }));
+
+      let viewing = null;
+      const openViewer = (doc, title) => {
+        viewing = doc;
+        $("view-title").textContent = title;
+        $("viewer").innerHTML = doc.mime === "application/pdf" ? `<embed src="${doc.url}" type="application/pdf" style="height:60vh">` : `<img src="${doc.url}" alt="Bordereau">`;
+        const dl = $("view-download"); dl.href = doc.url; dl.setAttribute("download", doc.name);
+        $("view-pdf").hidden = doc.mime === "application/pdf";
+        $("view").classList.add("is-open");
+      };
+      const pdf = async (doc) => {
+        if (doc.mime === "application/pdf") { EDUC.toast("Ce bordereau est déjà un PDF : utilisez « Original ».", "info"); return; }
+        try { await B.makePdf({ ...doc, stateLabel: STATES[doc.state][1] }, STUDENT); EDUC.toast("Copie PDF générée et téléchargée.", "file-check"); }
+        catch (e) { EDUC.toast("Génération PDF indisponible (connexion requise pour la maquette).", "alert-circle"); }
+      };
+      $("view-pdf").addEventListener("click", () => viewing && pdf(viewing));
+
+      box.addEventListener("click", (e) => {
+        const v = e.target.closest("[data-view]"), r = e.target.closest("[data-replace]"), p = e.target.closest("[data-pdf]"), hv = e.target.closest("[data-hview]");
+        if (v) { const i = items.find((x) => x.id == v.dataset.view); openViewer(i, `${i.type} · ${i.year}`); }
+        if (p) pdf(items.find((x) => x.id == p.dataset.pdf));
+        if (hv) {
+          const [id, k] = hv.dataset.hview.split(":"); const i = items.find((x) => x.id == id); const h = i.history[k];
+          openViewer({ ...h, type: i.type, year: i.year }, `${i.type} · version ${h.version} (archivée)`);
+        }
+        if (r) {
+          replacing = items.find((x) => x.id == r.dataset.replace);
+          resetForm();
+          $("add-title").textContent = "Remplacer le bordereau";
+          $("b-type").value = replacing.type; $("b-year").value = replacing.year;
+          $("b-date").value = replacing.date; $("b-ref").value = replacing.ref; $("b-montant").value = replacing.montant || ""; $("b-banque").value = replacing.banque || "";
+          $("add").classList.add("is-open");
+        }
+      });
+      $("open-add").addEventListener("click", () => { replacing = null; resetForm(); $("add-title").textContent = "Ajouter un bordereau"; });
+
+      /* ---------- Fichier : compression avant envoi (réseau lent) ---------- */
+      const preview = $("preview");
+      const compress = (f) => new Promise((resolve) => {
+        if (!f.type.startsWith("image/") || f.type === "image/svg+xml") return resolve(f);
+        const img = new Image();
+        img.onload = () => {
+          const max = 1600, scale = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob((b) => resolve(b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.75);
+          URL.revokeObjectURL(img.src);
+        };
+        img.onerror = () => resolve(f);
+        img.src = URL.createObjectURL(f);
+      });
+
+      async function useFile(f, sourceUrl) {
+        const ff = $("file-field"), err = ff.querySelector(".error");
+        ff.classList.remove("is-invalid");
+        if (!/^image\//.test(f.type) && f.type !== "application/pdf") { ff.classList.add("is-invalid"); err.textContent = "Format non accepté : photo (JPG, PNG…) ou PDF."; return; }
+        if (f.size > 10 * 1048576) { ff.classList.add("is-invalid"); err.textContent = "Fichier trop volumineux (10 Mo maximum)."; return; }
+        file = await compress(f);
+        file.url = sourceUrl || URL.createObjectURL(file);
+        $("preview-img").src = file.type === "application/pdf" ? "assets/brand/emblem.png" : file.url;
+        $("preview-name").textContent = file.name;
+        $("preview-size").textContent = file === f ? fmtSize(f.size) : `${fmtSize(f.size)} → ${fmtSize(file.size)} après compression`;
+        preview.classList.add("is-on");
+        if (file.type.startsWith("image/")) runOcr(file.url);
+        else showOcrNote("Lecture automatique réservée aux photos : complétez les informations ci-dessous.");
+      }
+      document.querySelectorAll("[data-file]").forEach((input) => input.addEventListener("change", async () => {
+        const f = input.files[0]; input.value = ""; if (f) useFile(f);
+      }));
+      $("preview-clear").addEventListener("click", () => { file = null; preview.classList.remove("is-on"); $("ocr").classList.remove("is-on"); });
+      const type = $("b-type"), other = $("other-field");
+      type.addEventListener("change", () => { other.hidden = type.value !== "Autres frais"; $("b-other").required = !other.hidden; });
+
+      /* ---------- Lecture automatique des informations ---------- */
+      const ocrBox = $("ocr"), bar = $("ocr-progress").firstElementChild;
+      const STEPS = { "loading tesseract core": "Préparation de la lecture…", "initializing tesseract": "Préparation de la lecture…", "loading language traineddata": "Chargement du français…", "initializing api": "Préparation de la lecture…", "recognizing text": "Lecture du bordereau…" };
+      function showOcrNote(msg) {
+        ocrBox.classList.add("is-on"); $("ocr-progress").hidden = true; $("ocr-data").hidden = true;
+        $("ocr-title").textContent = "Lecture automatique"; $("ocr-note").hidden = false; $("ocr-note").textContent = msg;
+      }
+      function markDetected(input, value) {
+        if (!value) return;
+        input.value = value; input.classList.add("is-detected");
+        const label = input.closest(".field").querySelector("label");
+        if (!label.querySelector(".detected")) label.insertAdjacentHTML("beforeend", '<span class="detected">lu automatiquement</span>');
+      }
+      async function runOcr(url) {
+        ocrData = {};
+        ocrBox.classList.add("is-on"); $("ocr-progress").hidden = false; $("ocr-data").hidden = true; $("ocr-note").hidden = true;
+        $("ocr-title").textContent = "Lecture du bordereau…"; bar.style.width = "3%";
+        try {
+          const { fields } = await B.readReceipt(url, (status, p) => {
+            $("ocr-title").textContent = STEPS[status] || "Lecture du bordereau…";
+            if (status === "recognizing text") bar.style.width = Math.round(20 + p * 80) + "%";
+          });
+          ocrData = fields;
+          bar.style.width = "100%";
+          const found = [["Date de paiement", fields.date && fmtDate(fields.date)], ["Référence", fields.reference], ["Montant", fields.montant], ["Bénéficiaire", fields.beneficiaire], ["Déposant", fields.deposant], ["Banque", fields.banque], ["Type de frais (déduit)", fields.type]].filter(([, v]) => v);
+          $("ocr-progress").hidden = true;
+          if (!found.length) { showOcrNote("Aucune information n'a pu être lue. Vérifiez la netteté de la photo ou complétez les champs vous-même."); return; }
+          $("ocr-title").textContent = `Informations lues sur le bordereau (${found.length})`;
+          $("ocr-data").innerHTML = found.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+          $("ocr-data").hidden = false;
+          $("ocr-note").hidden = false;
+          $("ocr-note").textContent = "Lecture assistée : les champs correspondants ont été remplis et restent modifiables. Vérifiez-les avant d'enregistrer. Votre section les contrôlera aussi. Cette lecture ne valide pas le paiement.";
+          markDetected($("b-date"), fields.date); markDetected($("b-ref"), fields.reference); markDetected($("b-montant"), fields.montant); markDetected($("b-banque"), fields.banque);
+          if (fields.type && !replacing) markDetected(type, fields.type);
+          EDUC.refreshIcons();
+        } catch (e) {
+          $("ocr-progress").hidden = true;
+          showOcrNote("Lecture automatique indisponible pour le moment (connexion requise pour la maquette). Complétez les informations vous-même.");
+        }
+      }
+
+      /* ---------- Caméra intégrée ---------- */
+      const cam = $("camera"), video = $("cam-video"), shot = $("cam-shot");
+      let captured = null;
+      const camMode = (mode) => {
+        $("cam-live").hidden = mode !== "live"; $("cam-review").hidden = mode !== "review";
+        video.hidden = mode === "review"; shot.hidden = mode !== "review"; $("cam-frame").hidden = mode !== "live";
+        $("cam-msg").classList.toggle("is-on", mode === "error");
+      };
+      async function openCamera() {
+        cam.classList.add("is-open"); camMode("live"); $("cam-shutter").disabled = true;
+        try { await B.Camera.start(video); $("cam-shutter").disabled = false; }
+        catch (e) {
+          camMode("error");
+          $("cam-msg-text").textContent = e && e.name === "NotAllowedError" ? "L'accès à la caméra a été refusé. Autorisez-le dans votre navigateur pour photographier vos bordereaux." : "La caméra n'est pas disponible sur cet appareil.";
+        }
+        EDUC.refreshIcons();
+      }
+      const closeCamera = () => { B.Camera.stop(); cam.classList.remove("is-open"); };
+      $("open-camera").addEventListener("click", openCamera);
+      $("open-camera").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCamera(); } });
+      $("cam-close").addEventListener("click", closeCamera);
+      $("cam-switch").addEventListener("click", async () => { try { await B.Camera.switch(video); } catch (e) { EDUC.toast("Une seule caméra disponible.", "info"); } });
+      $("cam-shutter").addEventListener("click", async () => {
+        captured = await B.Camera.capture(video); B.Camera.stop();
+        shot.src = URL.createObjectURL(captured); camMode("review");
+      });
+      $("cam-retake").addEventListener("click", () => { captured = null; openCamera(); });
+      $("cam-use").addEventListener("click", () => { const f = captured; closeCamera(); if (f) useFile(f, f.dataUrl); });
+      const useSample = async () => {
+        const c = await B.toCanvas(SAMPLE);
+        c.toBlob((b) => { captured = new File([b], "photo-bordereau-exemple.jpg", { type: "image/jpeg" }); shot.src = URL.createObjectURL(captured); B.Camera.stop(); camMode("review"); }, "image/jpeg", 0.9);
+      };
+      $("cam-sample").addEventListener("click", useSample);
+      $("cam-sample-live").addEventListener("click", useSample);
+
+      /* ---------- Enregistrement (avec conservation de l'historique) ---------- */
+      function resetForm() {
+        const form = $("add-form"); form.reset(); other.hidden = true; file = null; preview.classList.remove("is-on");
+        ocrBox.classList.remove("is-on"); ocrData = {};
+        form.querySelectorAll(".is-detected").forEach((x) => x.classList.remove("is-detected"));
+        form.querySelectorAll(".detected").forEach((x) => x.remove());
+        form.querySelectorAll(".field").forEach((x) => x.classList.remove("is-invalid"));
+      }
+      $("do-add").addEventListener("click", () => {
+        const form = $("add-form");
+        let ok = validateForm(form);
+        const ff = $("file-field");
+        if (!file) { ff.classList.add("is-invalid"); ff.querySelector(".error").textContent = "Ajoutez une photo ou un fichier."; ok = false; }
+        if (!ok) return;
+        const t = type.value === "Autres frais" ? "Autres frais : " + $("b-other").value.trim() : type.value;
+        const data = { type: t, year: $("b-year").value, date: $("b-date").value, ref: $("b-ref").value.trim(), montant: $("b-montant").value.trim(), banque: $("b-banque").value.trim(),
+          deposited: new Date().toLocaleDateString("fr-FR"), state: "depose", url: file.url, name: file.name, mime: file.type };
+        const wasReplacing = !!replacing;
+        if (replacing) {
+          // L'ancien justificatif est conservé avec les informations de vérification
+          replacing.history.push({ version: replacing.history.length + 1, deposited: replacing.deposited, date: replacing.date, ref: replacing.ref,
+            state: replacing.state, motif: replacing.motif, verifiedBy: replacing.state !== "depose" ? "Section Statistique" : "", verifiedOn: replacing.verifiedOn || "",
+            url: replacing.url, name: replacing.name, mime: replacing.mime });
+          Object.assign(replacing, data, { motif: undefined, verifiedOn: undefined });
+        } else items.unshift({ id: Date.now(), ...data, history: [] });
+        year = data.year;
+        document.querySelectorAll("[data-year]").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.year === year)));
+        $("add").classList.remove("is-open");
+        resetForm(); replacing = null;
+        render();
+        EDUC.toast(wasReplacing ? "Nouveau justificatif enregistré : il repasse en vérification. L'ancien est conservé dans l'historique." : "Bordereau enregistré dans votre compte. Votre section va le vérifier. (Simulation : rien n'est envoyé.)", "check-circle");
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

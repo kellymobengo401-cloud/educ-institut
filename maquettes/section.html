@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Tableau de bord Section</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body data-space="section" data-page="dashboard">
+  <div class="app">
+    <div class="main">
+      <div class="mock-bar">Maquette L0, à valider · <a href="index.html">← Sommaire des maquettes</a></div>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <h1>Tableau de bord, Section <span data-sec-name>Statistique</span></h1>
+            <p>ISS/KIN · code <strong data-sec-code>ISSKIN-STAT</strong> · Année académique 2026-2027 · données de votre section uniquement</p>
+          </div>
+          <div class="page-head__actions">
+            <a class="btn btn--outline" href="#" data-soon="L7"><i data-lucide="megaphone" class="icon"></i>Communiqué de section</a>
+            <a class="btn btn--primary" href="#requests"><i data-lucide="user-check" class="icon"></i>Traiter les demandes</a>
+          </div>
+        </div>
+
+        <section class="stats" aria-label="Indicateurs">
+          <article class="card stat">
+            <span class="stat__ico tint-blue"><i data-lucide="users" class="icon"></i></span>
+            <div><div class="stat__label">Étudiants actifs</div><div class="stat__value">231</div><div class="stat__meta">dans la section</div></div>
+          </article>
+          <article class="card stat">
+            <span class="stat__ico tint-teal"><i data-lucide="presentation" class="icon"></i></span>
+            <div><div class="stat__label">Enseignants rattachés</div><div class="stat__value">16</div><div class="stat__meta">dont 5 aussi dans d'autres sections</div></div>
+          </article>
+          <article class="card stat">
+            <span class="stat__ico tint-green"><i data-lucide="layers" class="icon"></i></span>
+            <div><div class="stat__label">Promotions</div><div class="stat__value">5</div><div class="stat__meta">L1, L2, L3, M1, M2</div></div>
+          </article>
+          <article class="card stat stat--alert">
+            <span class="stat__ico tint-orange"><i data-lucide="clock" class="icon"></i></span>
+            <div><div class="stat__label">Demandes en attente</div><div class="stat__value" id="pending-count">5</div><div class="stat__meta">dont 2 enseignants</div></div>
+          </article>
+        </section>
+
+        <div class="grid-2">
+          <div class="stack">
+            <section class="card" id="requests">
+              <div class="card__head">
+                <div><h2 class="card__title">Dernières demandes d'inscription</h2><p class="card__sub">Demandes adressées à votre section</p></div>
+                <a class="card__link" href="#" data-soon="L2">Voir tout <i data-lucide="arrow-right" class="icon" style="width:15px;height:15px"></i></a>
+              </div>
+              <div class="table-wrap">
+                <table class="table table--stack">
+                  <thead><tr><th>Demandeur</th><th>Profil et parcours</th><th class="num">Décision</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td class="td-main"><div class="person"><span class="avatar">KM</span><div><div class="person__name">Kalala Mbala Josué</div><div class="person__meta">josue.kalala@exemple.cd · il y a 10 min</div></div></div></td>
+                      <td data-label="Profil"><span class="badge badge--info badge--plain">Étudiant</span><div class="person__meta">L2 <span data-sec-name>Statistique</span></div></td>
+                      <td data-label="Décision" class="num"><div class="list__actions" style="justify-content:flex-end">
+                        <button class="btn btn--success btn--sm" data-decision="valider">Valider</button>
+                        <button class="btn btn--danger-outline btn--sm" data-modal="refuse">Refuser</button></div></td>
+                    </tr>
+                    <tr>
+                      <td class="td-main"><div class="person"><span class="avatar">NB</span><div><div class="person__name">Nsimba Bakala Ruth</div><div class="person__meta">ruth.nsimba@exemple.cd · il y a 1 h</div></div></div></td>
+                      <td data-label="Profil"><span class="badge badge--neutral badge--plain">Enseignant</span><div class="person__meta">Rattachement demandé · 2 matières</div></td>
+                      <td data-label="Décision" class="num"><div class="list__actions" style="justify-content:flex-end">
+                        <button class="btn btn--outline-blue btn--sm" data-modal="teacher-review">Examiner</button></div></td>
+                    </tr>
+                    <tr>
+                      <td class="td-main"><div class="person"><span class="avatar">ML</span><div><div class="person__name">Mukendi Lumbu Daniel</div><div class="person__meta">daniel.mukendi@exemple.cd · il y a 3 h</div></div></div></td>
+                      <td data-label="Profil"><span class="badge badge--info badge--plain">Étudiant</span><div class="person__meta">L1 <span data-sec-name>Statistique</span></div></td>
+                      <td data-label="Décision" class="num"><div class="list__actions" style="justify-content:flex-end">
+                        <button class="btn btn--success btn--sm" data-decision="valider">Valider</button>
+                        <button class="btn btn--danger-outline btn--sm" data-modal="refuse">Refuser</button></div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card__head">
+                <div><h2 class="card__title">Notes en attente de validation</h2><p class="card__sub">Feuilles soumises par les enseignants</p></div>
+                <a class="card__link" href="section-notes.html" data-sec-link>Voir tout <i data-lucide="arrow-right" class="icon" style="width:15px;height:15px"></i></a>
+              </div>
+              <div class="card__body">
+                <ul class="list">
+                  <li class="list__item">
+                    <span class="list__ico tint-orange"><i data-lucide="clipboard-list" class="icon"></i></span>
+                    <div class="list__main"><div class="list__title">Probabilités, Interrogation 2</div><div class="list__meta">L2 <span data-sec-name>Statistique</span> · Prof. Mbuyi · 64 étudiants</div></div>
+                    <a class="btn btn--outline-blue btn--sm" href="section-notes.html" data-sec-link>Examiner</a>
+                  </li>
+                  <li class="list__item">
+                    <span class="list__ico tint-orange"><i data-lucide="clipboard-list" class="icon"></i></span>
+                    <div class="list__main"><div class="list__title">Économétrie, TP noté</div><div class="list__meta">M1 <span data-sec-name>Statistique</span> · Prof. Tshibangu · 38 étudiants</div></div>
+                    <a class="btn btn--outline-blue btn--sm" href="section-notes.html" data-sec-link>Examiner</a>
+                  </li>
+                  <li class="list__item">
+                    <span class="list__ico tint-orange"><i data-lucide="clipboard-list" class="icon"></i></span>
+                    <div class="list__main"><div class="list__title">Statistique descriptive, Examen partiel</div><div class="list__meta">L1 <span data-sec-name>Statistique</span> · Prof. Ilunga · 73 étudiants</div></div>
+                    <a class="btn btn--outline-blue btn--sm" href="section-notes.html" data-sec-link>Examiner</a>
+                  </li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="card">
+              <div class="card__head"><div><h2 class="card__title">Messages importants</h2></div><a class="card__link" href="#" data-soon="L7">Voir tout <i data-lucide="arrow-right" class="icon" style="width:15px;height:15px"></i></a></div>
+              <div class="card__body">
+                <div class="message">
+                  <div class="message__title"><i data-lucide="pin" class="icon" style="color:var(--warning);width:16px;height:16px"></i>Rentrée académique 2026-2027</div>
+                  <p>Communiqué d'établissement : toutes les sections sont concernées.</p>
+                  <small>Publié par l'établissement il y a 2 jours</small>
+                </div>
+                <div class="message message--blue">
+                  <div class="message__title"><i data-lucide="image" class="icon" style="color:var(--blue);width:16px;height:16px"></i>Affiche : journée de la Statistique</div>
+                  <p>Communiqué de section avec image, publié par la section.</p>
+                  <small>Publié il y a 5 jours</small>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card__head"><div><h2 class="card__title">Bordereaux à vérifier</h2><p class="card__sub">Justificatifs déposés par vos étudiants</p></div><a class="card__link" href="section-bordereaux.html" data-sec-link>Voir tout <i data-lucide="arrow-right" class="icon" style="width:15px;height:15px"></i></a></div>
+              <div class="card__body">
+                <ul class="list">
+                  <li class="list__item"><span class="list__ico tint-orange"><i data-lucide="receipt" class="icon"></i></span><div class="list__main"><div class="list__title">Frais de stage, Lukusa Grâce</div><div class="list__meta">L2 · déposé le 03/12/2026</div></div><a class="btn btn--outline-blue btn--sm" href="section-bordereaux.html" data-sec-link>Vérifier</a></li>
+                  <li class="list__item"><span class="list__ico tint-orange"><i data-lucide="receipt" class="icon"></i></span><div class="list__main"><div class="list__title">Frais d'enrôlement, Mwamba Aline</div><div class="list__meta">L1 · déposé le 07/12/2026</div></div><a class="btn btn--outline-blue btn--sm" href="section-bordereaux.html" data-sec-link>Vérifier</a></li>
+                </ul>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card__head"><div><h2 class="card__title">Activité récente</h2><p class="card__sub">Dernières opérations (journal d'audit)</p></div></div>
+              <div class="card__body">
+                <ul class="list">
+                  <li class="list__item"><span class="list__ico tint-blue"><i data-lucide="user-plus" class="icon"></i></span><div class="list__main"><div class="list__title">Nouveau compte étudiant en attente</div><div class="list__meta">L2 <span data-sec-name>Statistique</span></div></div><span class="list__aside">10 min</span></li>
+                  <li class="list__item"><span class="list__ico tint-orange"><i data-lucide="file-up" class="icon"></i></span><div class="list__main"><div class="list__title">Support publié : Probabilités, Chap. 3</div><div class="list__meta">Prof. Mbuyi</div></div><span class="list__aside">30 min</span></li>
+                  <li class="list__item"><span class="list__ico tint-green"><i data-lucide="check-circle-2" class="icon"></i></span><div class="list__main"><div class="list__title">Notes validées : Algèbre linéaire</div><div class="list__meta">par le responsable de section</div></div><span class="list__aside">1 h</span></li>
+                  <li class="list__item"><span class="list__ico tint-teal"><i data-lucide="link" class="icon"></i></span><div class="list__main"><div class="list__title">Affectation confirmée</div><div class="list__meta">Prof. Mbuyi → Probabilités, L2</div></div><span class="list__aside">Hier</span></li>
+                </ul>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modale : refus -->
+  <div class="modal-backdrop" id="refuse">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="refuse-title">
+      <div class="modal__head"><h2 id="refuse-title">Refuser la demande</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <div class="modal__body">
+        <p>Le demandeur sera notifié de la décision. Le motif lui sera communiqué.</p>
+        <div class="field"><label for="refuse-reason">Motif du refus <span class="req">*</span></label>
+          <select class="input" id="refuse-reason"><option>Informations incomplètes ou incorrectes</option><option>Personne non inscrite dans l'établissement</option><option>Doublon de compte</option><option>Autre motif</option></select></div>
+        <div class="field"><label for="refuse-comment">Commentaire</label><textarea class="input" id="refuse-comment" placeholder="Précisions pour le demandeur (facultatif)"></textarea></div>
+      </div>
+      <div class="modal__foot"><button class="btn btn--ghost" data-action="close-modal">Annuler</button><button class="btn btn--primary" style="background:var(--danger)" id="confirm-refuse">Confirmer le refus</button></div>
+    </div>
+  </div>
+
+  <!-- Modale : examen enseignant + confirmation des affectations (D4) -->
+  <div class="modal-backdrop" id="teacher-review">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tr-title" style="width:min(600px,100%)">
+      <div class="modal__head">
+        <div class="person"><span class="avatar avatar--lg">NB</span><div><h2 id="tr-title">Nsimba Bakala Ruth</h2><div class="person__meta">Chef de travaux · ruth.nsimba@exemple.cd · a aussi demandé la section Gestion des entreprises</div></div></div>
+        <button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button>
+      </div>
+      <div class="modal__body">
+        <div class="alert alert--info"><i data-lucide="info" class="icon"></i><div>Vous validez uniquement le <strong>rattachement à la section Statistique</strong> et ses affectations dans cette section. La section Gestion des entreprises traite sa propre demande séparément (D32). Les demandes décochées seront refusées.</div></div>
+        <div class="table-wrap" style="border:1px solid var(--border);border-radius:8px">
+          <table class="table">
+            <thead><tr><th>Confirmer</th><th>Matière demandée</th><th>Promotion</th></tr></thead>
+            <tbody>
+              <tr><td><input type="checkbox" checked style="accent-color:var(--blue);width:16px;height:16px"></td><td>Échantillonnage</td><td>L3 <span data-sec-name>Statistique</span></td></tr>
+              <tr><td><input type="checkbox" checked style="accent-color:var(--blue);width:16px;height:16px"></td><td>Statistique descriptive</td><td>L1 <span data-sec-name>Statistique</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <label class="check"><input type="checkbox">Autoriser cet enseignant à publier des communiqués de section (sans image)</label>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--danger-outline" data-modal="refuse">Refuser le compte</button>
+        <button class="btn btn--success" id="confirm-teacher">Valider le rattachement et les affectations</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let pending = 5, currentRow = null;
+      const count = document.getElementById("pending-count");
+      const resolveRow = (row, label, cls) => {
+        if (!row) return;
+        row.querySelector("td:last-child").innerHTML = `<span class="badge ${cls}">${label}</span>`;
+        pending--; count.textContent = pending;
+      };
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-decision], [data-modal]");
+        if (b && b.closest("tr")) currentRow = b.closest("tr");
+        if (b && b.dataset.decision === "valider") {
+          resolveRow(currentRow, "Actif", "badge--success");
+          EDUC.toast("Compte validé. L'utilisateur a été notifié.", "check-circle");
+        }
+      });
+      document.getElementById("confirm-refuse").addEventListener("click", () => {
+        document.querySelectorAll(".modal-backdrop.is-open").forEach((m) => m.classList.remove("is-open"));
+        resolveRow(currentRow, "Refusé", "badge--danger");
+        EDUC.toast("Demande refusée. Le demandeur a été notifié avec le motif.", "x-circle");
+      });
+      document.getElementById("confirm-teacher").addEventListener("click", () => {
+        document.getElementById("teacher-review").classList.remove("is-open");
+        resolveRow(currentRow, "Actif", "badge--success");
+        EDUC.toast("Rattachement à la section Statistique validé et affectations confirmées.", "check-circle");
+      });
+    });
+  </script>
+</body>
+</html>

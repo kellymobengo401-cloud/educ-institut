@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Inscription étudiant</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="mock-bar">Maquette L0, à valider par le Groupe KEDO · <a href="index.html">← Sommaire des maquettes</a></div>
+
+  <header class="auth-header">
+    <div class="container auth-header__inner">
+      <a class="brand" href="accueil.html">
+        <img class="brand__emblem" src="assets/brand/emblem.png" alt="Emblème EDUC_INSTITUT">
+        <span class="brand__name">EDUC_INSTITUT</span>
+      </a>
+      <div class="auth-header__actions">
+        <div class="lang"><button aria-pressed="true" data-lang-btn="fr">FR</button><span>|</span><button aria-pressed="false" data-lang-btn="en">EN</button></div>
+        <a class="btn btn--ghost btn--sm" href="connexion.html">Déjà inscrit ? Se connecter</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container auth-wrap">
+    <aside class="card auth-aside">
+      <img src="assets/photos/profil-etudiant.jpg" alt="Étudiant à l'université">
+      <div class="auth-aside__body">
+        <h2>Espace Étudiant</h2>
+        <p>Créez votre compte pour accéder aux cours, supports, exercices et notes de votre promotion.</p>
+        <ol class="steps">
+          <li><b>1</b><span>Vous remplissez ce formulaire.</span></li>
+          <li><b>2</b><span>Votre compte passe au statut <strong>En attente de validation</strong>.</span></li>
+          <li><b>3</b><span>La <strong>section choisie</strong> vérifie vos informations : elle seule traite votre demande.</span></li>
+          <li><b>4</b><span>Vous êtes notifié de la décision et accédez à votre espace.</span></li>
+        </ol>
+      </div>
+    </aside>
+
+    <section class="card auth-form">
+      <div id="form-view">
+        <div class="auth-form__head">
+          <h1>Inscription étudiant</h1>
+          <p>Les champs marqués <span style="color:var(--danger)">*</span> sont obligatoires.</p>
+        </div>
+
+        <form id="student-form" novalidate>
+          <div class="form-section">
+            <div class="form-section__title"><span class="form-section__num">1</span>Établissement et parcours</div>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="etab">Établissement <span class="req">*</span></label>
+                <select class="input" id="etab" name="etab" required></select>
+                <span class="hint">Choisissez d'abord votre établissement : les sections et promotions s'affichent ensuite.</span>
+                <span class="error"></span>
+              </div>
+              <div class="field">
+                <label for="section">Section ou faculté <span class="req">*</span></label>
+                <select class="input" id="section" name="section" required disabled><option value="">Choisir d'abord l'établissement</option></select>
+                <span class="error"></span>
+              </div>
+              <div class="field">
+                <label for="promo">Promotion <span class="req">*</span></label>
+                <select class="input" id="promo" name="promo" required disabled><option value="">Choisir d'abord la section</option></select>
+                <span class="error"></span>
+              </div>
+              <div class="field span-2">
+                <label for="matricule">Matricule étudiant</label>
+                <input class="input" id="matricule" name="matricule" placeholder="Ex. ISS-2026-00123">
+                <span class="hint">Facultatif, si vous en disposez déjà. La section pourra le compléter.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section__title"><span class="form-section__num">2</span>Identité</div>
+            <div class="form-grid">
+              <div class="field"><label for="nom">Nom <span class="req">*</span></label><input class="input" id="nom" name="nom" required autocomplete="family-name"><span class="error"></span></div>
+              <div class="field"><label for="postnom">Postnom <span class="req">*</span></label><input class="input" id="postnom" name="postnom" required><span class="error"></span></div>
+              <div class="field"><label for="prenom">Prénom <span class="req">*</span></label><input class="input" id="prenom" name="prenom" required autocomplete="given-name"><span class="error"></span></div>
+              <div class="field"><label for="tel">Numéro de téléphone <span class="req">*</span></label><input class="input" id="tel" name="tel" type="tel" required placeholder="+243 …" autocomplete="tel"><span class="error"></span></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section__title"><span class="form-section__num">3</span>Identifiants de connexion</div>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="email">Adresse e-mail <span class="req">*</span></label>
+                <input class="input" id="email" name="email" type="email" required autocomplete="email" placeholder="prenom.nom@exemple.cd">
+                <span class="hint">Elle servira d'identifiant de connexion. (Démo : « deja.inscrit@exemple.cd » simule une adresse déjà utilisée.)</span>
+                <span class="error"></span>
+              </div>
+              <div class="field">
+                <label for="password">Mot de passe <span class="req">*</span></label>
+                <div class="input-wrap"><input class="input" id="password" name="password" type="password" required autocomplete="new-password"><button type="button" class="icon-btn" data-action="toggle-password" aria-label="Afficher le mot de passe"><i data-lucide="eye" class="icon"></i></button></div>
+                <div class="pw-meter"><span id="pw-meter"></span></div>
+                <span class="hint">10 caractères minimum, avec lettres et chiffres.</span>
+                <span class="error"></span>
+              </div>
+              <div class="field">
+                <label for="password2">Confirmation du mot de passe <span class="req">*</span></label>
+                <input class="input" id="password2" name="password2" type="password" required autocomplete="new-password">
+                <span class="error"></span>
+              </div>
+              <div class="field span-2">
+                <label class="check"><input type="checkbox" name="certif" required>Je certifie l'exactitude des informations fournies. Elles seront vérifiées par la section de mon établissement.</label>
+                <span class="error"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-form__foot">
+            <a href="profils.html" class="btn btn--ghost"><i data-lucide="arrow-left" class="icon"></i>Changer de profil</a>
+            <button class="btn btn--primary btn--lg" type="submit">Soumettre ma demande</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="success-view" hidden>
+        <div class="empty" style="padding:24px 8px">
+          <span class="stat__ico tint-orange" style="margin:0 auto 14px;width:64px;height:64px;border-radius:50%"><i data-lucide="hourglass" class="icon" style="width:28px;height:28px;color:var(--warning)"></i></span>
+          <h1 style="font-size:24px">Demande envoyée</h1>
+          <p style="color:var(--text-2);margin:10px auto 18px;max-width:460px">Votre compte a été créé avec le statut <span class="badge badge--warning">En attente de validation</span><br>La section <strong id="etab-name"></strong> va examiner votre demande. Vous serez notifié de sa décision.</p>
+          <div class="alert alert--info" style="text-align:left;max-width:520px;margin:0 auto 20px"><i data-lucide="lock" class="icon"></i><div>Tant que votre compte n'est pas validé, l'accès aux cours, aux supports et aux notes reste fermé.</div></div>
+          <a class="btn btn--outline" href="accueil.html">Retour à l'accueil</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const R = window.REFERENTIEL_TEST;
+      const etab = document.getElementById("etab"), section = document.getElementById("section"), promo = document.getElementById("promo");
+      fillSelect(etab, Object.entries(R).map(([k, v]) => [k, v.nom]), "Sélectionner un établissement");
+      etab.disabled = false;
+      etab.addEventListener("change", () => {
+        const e = R[etab.value];
+        fillSelect(section, e ? Object.entries(e.sections).map(([k, v]) => [k, v.nom]) : [], e ? "Sélectionner une section" : "Choisir d'abord l'établissement");
+        fillSelect(promo, [], "Choisir d'abord la section");
+      });
+      section.addEventListener("change", () => {
+        const s = R[etab.value] && R[etab.value].sections[section.value];
+        fillSelect(promo, s ? s.promotions.map((p) => [p, p]) : [], s ? "Sélectionner une promotion" : "Choisir d'abord la section");
+      });
+      bindPasswordMeter(document.getElementById("password"), document.getElementById("pw-meter"));
+      document.getElementById("student-form").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (!validateForm(ev.target)) { EDUC.toast("Veuillez corriger les champs signalés.", "alert-circle"); return; }
+        document.getElementById("etab-name").textContent = R[etab.value].sections[section.value].nom + " (" + R[etab.value].nom.split(" — ")[0] + ")";
+        document.getElementById("form-view").hidden = true;
+        document.getElementById("success-view").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>

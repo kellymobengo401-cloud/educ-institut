@@ -1,0 +1,778 @@
+// =============================================================================
+// EDUC_INSTITUT — Modèle de données
+// Référence : docs/01 (modèle initial), docs/02 (D1–D28), docs/04 (D29–D43).
+//
+// Cloisonnement :
+//   - toute donnée d'un établissement porte `etablissementId` ;
+//   - toute donnée propre à une section porte aussi `sectionId` ;
+//   - ces identifiants proviennent TOUJOURS de la session côté serveur, jamais du client ;
+//   - des politiques PostgreSQL (RLS) ajoutent une seconde barrière (lot L2).
+// Aucune suppression physique des historiques académiques ni des justificatifs.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ----------------------------------------------------------------------------
+// Énumérations
+// ----------------------------------------------------------------------------
+
+enum Role {
+  PLATEFORME            // Groupe KEDO (D1) — aucun accès aux données académiques
+  ADMIN_ETABLISSEMENT   // D29 — structure et statistiques globales uniquement (D30)
+  SECTION_RESPONSABLE   // responsable d'une section (compte personnel, D31)
+  SECTION_DELEGUE       // délégué d'une section (D21)
+  ENSEIGNANT
+  ETUDIANT
+}
+
+enum StatutCompte {
+  EN_ATTENTE
+  ACTIF
+  REFUSE
+  SUSPENDU
+}
+
+enum StatutEtablissement {
+  EN_PREPARATION
+  ACTIF
+  SUSPENDU
+}
+
+enum GroupePermission {
+  COMPTES
+  REFERENTIEL
+  SUPPORTS
+  PUBLICATIONS
+  NOTES
+  BORDEREAUX
+}
+
+enum StatutDecision {
+  EN_ATTENTE
+  ACCEPTE
+  REFUSE
+}
+
+enum TypeActivite {
+  EXERCICE
+  INTERROGATION
+}
+
+enum StatutActivite {
+  BROUILLON
+  PUBLIEE
+  CLOTUREE
+}
+
+enum TypeQuestion {
+  QCM
+  VRAI_FAUX
+  COURTE
+  DEVELOPPEE
+  MANUELLE
+}
+
+enum RegleResultats {
+  IMMEDIAT
+  APRES_CLOTURE
+  MASQUE
+}
+
+enum StatutCorrection {
+  AUTOMATIQUE
+  A_CORRIGER
+  CORRIGEE
+}
+
+enum StatutFeuille {
+  BROUILLON
+  EN_ATTENTE_VALIDATION
+  A_CORRIGER
+  VALIDEE
+  RECTIFICATION_DEMANDEE
+  EN_RECTIFICATION
+}
+
+enum TypePublication {
+  COMMUNIQUE
+  ANNONCE
+  AFFICHE
+  AVIS
+}
+
+enum PorteePublication {
+  ETABLISSEMENT
+  SECTION
+  PROMOTION
+}
+
+enum StatutBordereau {
+  DEPOSE
+  VERIFIE
+  NON_CONFORME
+}
+
+enum SourceBordereau {
+  CAMERA_APPLI
+  IMPORT
+}
+
+enum PerimetreAssistance {
+  SECTION
+  CONFIGURATION_ETABLISSEMENT
+}
+
+enum StatutAssistance {
+  DEMANDE
+  AUTORISE
+  REFUSE
+  REVOQUE
+  EXPIRE
+}
+
+// ----------------------------------------------------------------------------
+// Organisation : établissements, sections, promotions
+// ----------------------------------------------------------------------------
+
+model Etablissement {
+  id        String              @id @default(uuid())
+  nom       String
+  sigle     String              @unique
+  prefixeCode String            @unique // ex. ISSKIN, sert à générer les codes de section (P1)
+  ville     String?
+  pays      String              @default("RDC")
+  statut    StatutEtablissement @default(EN_PREPARATION)
+  creeLe    DateTime            @default(now())
+
+  sections          Section[]
+  annees            AnneeAcademique[]
+  modelesPromotions ModelePromotion[]
+  typesFrais        TypeFrais[]
+  utilisateurs      Utilisateur[]
+  publications      Publication[]
+  accesAssistance   AccesAssistance[]
+}
+
+model Section {
+  id              String   @id @default(uuid())
+  etablissementId String
+  nom             String
+  code            String   @unique // généré par le système, non modifiable (P1)
+  actif           Boolean  @default(true)
+  creeLe          DateTime @default(now())
+
+  etablissement  Etablissement         @relation(fields: [etablissementId], references: [id])
+  promotions     Promotion[]
+  matieres       Matiere[]
+  cours          Cours[]
+  rattachements  RattachementSection[]
+  etudiants      ProfilEtudiant[]
+  permissions    PermissionDelegue[]
+  publications   Publication[]
+  bordereaux     Bordereau[]
+  feuillesNotes  FeuilleNotes[]
+
+  @@unique([etablissementId, nom])
+  @@index([etablissementId])
+}
+
+model AnneeAcademique {
+  id              String   @id @default(uuid())
+  etablissementId String
+  libelle         String   // ex. 2026-2027
+  active          Boolean  @default(false)
+
+  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
+  cours         Cours[]
+  bordereaux    Bordereau[]
+
+  @@unique([etablissementId, libelle])
+}
+
+model ModelePromotion {
+  id              String @id @default(uuid())
+  etablissementId String
+  libelle         String // L1, L2, L3, M1, M2…
+  ordre           Int
+
+  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
+
+  @@unique([etablissementId, libelle])
+}
+
+model Promotion {
+  id              String  @id @default(uuid())
+  etablissementId String
+  sectionId       String
+  libelle         String  // L1, L2…
+  ordre           Int
+  actif           Boolean @default(true)
+
+  section   Section          @relation(fields: [sectionId], references: [id])
+  etudiants ProfilEtudiant[]
+  cours     Cours[]
+  demandes  DemandeAffectation[]
+
+  @@unique([sectionId, libelle])
+  @@index([etablissementId, sectionId])
+}
+
+model Matiere {
+  id              String  @id @default(uuid())
+  etablissementId String
+  sectionId       String
+  intitule        String
+  code            String?
+  actif           Boolean @default(true)
+
+  section  Section              @relation(fields: [sectionId], references: [id])
+  cours    Cours[]
+  demandes DemandeAffectation[]
+
+  @@unique([sectionId, intitule])
+  @@index([etablissementId, sectionId])
+}
+
+/// Une matière enseignée dans une promotion, pour une année et un semestre.
+model Cours {
+  id              String @id @default(uuid())
+  etablissementId String
+  sectionId       String
+  matiereId       String
+  promotionId     String
+  anneeId         String
+  semestre        Int
+
+  section       Section                 @relation(fields: [sectionId], references: [id])
+  matiere       Matiere                 @relation(fields: [matiereId], references: [id])
+  promotion     Promotion               @relation(fields: [promotionId], references: [id])
+  annee         AnneeAcademique         @relation(fields: [anneeId], references: [id])
+  affectations  AffectationEnseignant[]
+  supports      Support[]
+  activites     Activite[]
+  feuillesNotes FeuilleNotes[]
+
+  @@unique([matiereId, promotionId, anneeId, semestre])
+  @@index([etablissementId, sectionId])
+}
+
+// ----------------------------------------------------------------------------
+// Comptes, rôles et permissions
+// ----------------------------------------------------------------------------
+
+model Utilisateur {
+  id              String       @id @default(uuid())
+  etablissementId String?      // nul uniquement pour le rôle PLATEFORME (contrainte vérifiée en L2)
+  role            Role
+  statut          StatutCompte @default(EN_ATTENTE)
+  motifStatut     String?
+  email           String       @unique // identifiant de connexion (D7)
+  telephone       String?
+  nom             String
+  postnom         String?
+  prenom          String
+  motDePasseHash  String?      // Argon2id ; nul tant qu'une invitation n'est pas activée
+  langue          String       @default("fr")
+  creeLe          DateTime     @default(now())
+  archiveLe       DateTime?    // suppression contrôlée : archivage, jamais d'effacement des historiques
+
+  etablissement   Etablissement?        @relation(fields: [etablissementId], references: [id])
+  sessions        Session[]
+  jetons          JetonReinitialisation[]
+  invitations     Invitation[]
+  permissions     PermissionDelegue[]
+  profilEtudiant  ProfilEtudiant?
+  profilEnseignant ProfilEnseignant?
+  rattachements   RattachementSection[]
+  notifications   Notification[]
+
+  @@index([etablissementId, role, statut])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  utilisateurId String
+  jetonHash    String   @unique // seul le condensé du jeton est stocké
+  expireLe     DateTime
+  creeLe       DateTime @default(now())
+  ip           String?
+  agent        String?
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+}
+
+model JetonReinitialisation {
+  id            String    @id @default(uuid())
+  utilisateurId String
+  jetonHash     String    @unique
+  expireLe      DateTime
+  utiliseLe     DateTime?
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+}
+
+/// Invitation d'un administrateur d'établissement ou d'un responsable de section.
+model Invitation {
+  id            String    @id @default(uuid())
+  utilisateurId String
+  jetonHash     String    @unique
+  expireLe      DateTime
+  accepteeLe    DateTime?
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+}
+
+/// Groupes de droits d'un compte de section (responsable implicite, délégués explicites).
+model PermissionDelegue {
+  id            String           @id @default(uuid())
+  utilisateurId String
+  sectionId     String
+  groupe        GroupePermission
+  accordeParId  String
+  accordeLe     DateTime         @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+  section     Section     @relation(fields: [sectionId], references: [id])
+
+  @@unique([utilisateurId, sectionId, groupe])
+}
+
+model ProfilEtudiant {
+  utilisateurId   String  @id
+  etablissementId String
+  sectionId       String
+  promotionId     String
+  matricule       String?
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+  section     Section     @relation(fields: [sectionId], references: [id])
+  promotion   Promotion   @relation(fields: [promotionId], references: [id])
+
+  @@unique([etablissementId, matricule])
+  @@index([etablissementId, sectionId, promotionId])
+}
+
+model ProfilEnseignant {
+  utilisateurId       String @id
+  etablissementId     String
+  fonctionAcademique  String
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+}
+
+/// Rattachement d'un utilisateur (enseignant, responsable, délégué) à une section, validé par celle-ci (D32).
+model RattachementSection {
+  id                     String         @id @default(uuid())
+  utilisateurId          String
+  sectionId              String
+  statut                 StatutDecision @default(EN_ATTENTE)
+  peutPublierCommuniques Boolean        @default(false) // autorisation de publication (sans image)
+  decideParId            String?
+  decideLe               DateTime?
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+  section     Section     @relation(fields: [sectionId], references: [id])
+
+  @@unique([utilisateurId, sectionId])
+}
+
+/// Matières et promotions déclarées par un enseignant : de simples demandes (D4).
+model DemandeAffectation {
+  id            String         @id @default(uuid())
+  enseignantId  String
+  sectionId     String
+  matiereId     String
+  promotionId   String
+  statut        StatutDecision @default(EN_ATTENTE)
+
+  matiere   Matiere   @relation(fields: [matiereId], references: [id])
+  promotion Promotion @relation(fields: [promotionId], references: [id])
+}
+
+model AffectationEnseignant {
+  id           String   @id @default(uuid())
+  coursId      String
+  enseignantId String
+  confirmeParId String
+  confirmeLe   DateTime @default(now())
+
+  cours Cours @relation(fields: [coursId], references: [id])
+
+  @@unique([coursId, enseignantId])
+}
+
+/// Changement de section d'un étudiant : accord des deux sections requis (D39).
+model ChangementSection {
+  id                 String         @id @default(uuid())
+  etudiantId         String
+  sectionDepartId    String
+  sectionAccueilId   String
+  promotionAccueilId String
+  accordDepart       StatutDecision @default(EN_ATTENTE)
+  accordAccueil      StatutDecision @default(EN_ATTENTE)
+  creeLe             DateTime       @default(now())
+}
+
+// ----------------------------------------------------------------------------
+// Fichiers et supports de cours
+// ----------------------------------------------------------------------------
+
+model Fichier {
+  id              String   @id @default(uuid())
+  etablissementId String
+  sectionId       String?
+  cleStockage     String   @unique // chemin interne, hors de l'espace public
+  nomOriginal     String
+  typeMime        String
+  taille          Int
+  empreinteSha256 String
+  televerseParId  String
+  televerseLe     DateTime @default(now())
+
+  supports          Support[]
+  versionsBordereau BordereauVersion[]
+  imagesPublication PublicationImage[]
+}
+
+model Support {
+  id              String    @id @default(uuid())
+  etablissementId String
+  sectionId       String
+  coursId         String
+  titre           String
+  description     String?
+  fichierId       String
+  auteurId        String
+  publieLe        DateTime  @default(now())
+  archiveLe       DateTime?
+
+  cours   Cours   @relation(fields: [coursId], references: [id])
+  fichier Fichier @relation(fields: [fichierId], references: [id])
+
+  @@index([etablissementId, sectionId, coursId])
+}
+
+// ----------------------------------------------------------------------------
+// Exercices, interrogations et résultats pédagogiques (distincts des notes, D6)
+// ----------------------------------------------------------------------------
+
+model Activite {
+  id               String         @id @default(uuid())
+  etablissementId  String
+  sectionId        String
+  coursId          String
+  type             TypeActivite
+  titre            String
+  description      String?
+  dureeMinutes     Int?
+  ouvreLe          DateTime?
+  fermeLe          DateTime?
+  regleResultats   RegleResultats @default(IMMEDIAT)
+  statut           StatutActivite @default(BROUILLON)
+  supportSourceId  String?        // PDF de référence éventuel (aucune publication sans validation de l'enseignant)
+  auteurId         String
+
+  cours      Cours      @relation(fields: [coursId], references: [id])
+  questions  Question[]
+  tentatives Tentative[]
+
+  @@index([etablissementId, sectionId, coursId])
+}
+
+model Question {
+  id         String       @id @default(uuid())
+  activiteId String
+  type       TypeQuestion
+  enonce     String
+  points     Decimal      @db.Decimal(6, 2)
+  ordre      Int
+
+  activite         Activite          @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+  choix            ChoixReponse[]
+  reponsesAcceptees ReponseAcceptee[]
+  reponses         ReponseEtudiant[]
+}
+
+model ChoixReponse {
+  id         String  @id @default(uuid())
+  questionId String
+  libelle    String
+  correct    Boolean @default(false)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+/// Réponses courtes acceptées (D8 : critères définis par l'enseignant).
+model ReponseAcceptee {
+  id              String  @id @default(uuid())
+  questionId      String
+  valeur          String
+  sensibleCasse   Boolean @default(false)
+  sensibleAccents Boolean @default(false)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+model Tentative {
+  id               String           @id @default(uuid())
+  activiteId       String
+  etudiantId       String
+  debutLe          DateTime         @default(now())
+  soumiseLe        DateTime?
+  scoreAuto        Decimal?         @db.Decimal(6, 2)
+  scoreFinal       Decimal?         @db.Decimal(6, 2)
+  statutCorrection StatutCorrection @default(AUTOMATIQUE)
+
+  activite Activite          @relation(fields: [activiteId], references: [id])
+  reponses ReponseEtudiant[]
+
+  @@unique([activiteId, etudiantId])
+}
+
+model ReponseEtudiant {
+  id             String   @id @default(uuid())
+  tentativeId    String
+  questionId     String
+  contenu        String
+  pointsAuto     Decimal? @db.Decimal(6, 2)
+  pointsManuels  Decimal? @db.Decimal(6, 2)
+  corrigeParId   String?
+
+  tentative Tentative @relation(fields: [tentativeId], references: [id], onDelete: Cascade)
+  question  Question  @relation(fields: [questionId], references: [id])
+
+  @@unique([tentativeId, questionId])
+}
+
+// ----------------------------------------------------------------------------
+// Notes officielles (D5, D25, D26, D28)
+// ----------------------------------------------------------------------------
+
+model FeuilleNotes {
+  id               String        @id @default(uuid())
+  etablissementId  String
+  sectionId        String
+  coursId          String
+  libelleEvaluation String
+  baremeMax        Decimal       @db.Decimal(6, 2)
+  statut           StatutFeuille @default(BROUILLON)
+  enseignantId     String
+  creeLe           DateTime      @default(now())
+
+  section       Section                 @relation(fields: [sectionId], references: [id])
+  cours         Cours                   @relation(fields: [coursId], references: [id])
+  notes         Note[]
+  historique    HistoriqueFeuilleNotes[]
+  rectifications DemandeRectification[]
+
+  @@index([etablissementId, sectionId, statut])
+}
+
+model Note {
+  id          String  @id @default(uuid())
+  feuilleId   String
+  etudiantId  String
+  valeur      Decimal? @db.Decimal(6, 2) // nul = absence (avec observation)
+  observation String?
+
+  feuille  FeuilleNotes  @relation(fields: [feuilleId], references: [id])
+  versions NoteVersion[]
+
+  @@unique([feuilleId, etudiantId])
+}
+
+/// Chaque valeur d'une note est conservée : une rectification n'efface jamais l'ancienne note (D25).
+model NoteVersion {
+  id         String   @id @default(uuid())
+  noteId     String
+  version    Int
+  valeur     Decimal? @db.Decimal(6, 2)
+  auteurId   String
+  motif      String?
+  creeLe     DateTime @default(now())
+
+  note Note @relation(fields: [noteId], references: [id])
+
+  @@unique([noteId, version])
+}
+
+model HistoriqueFeuilleNotes {
+  id          String         @id @default(uuid())
+  feuilleId   String
+  deStatut    StatutFeuille?
+  versStatut  StatutFeuille
+  acteurId    String
+  commentaire String?
+  creeLe      DateTime       @default(now())
+
+  feuille FeuilleNotes @relation(fields: [feuilleId], references: [id])
+}
+
+model DemandeRectification {
+  id           String         @id @default(uuid())
+  feuilleId    String
+  demandeurId  String
+  motif        String
+  statut       StatutDecision @default(EN_ATTENTE)
+  decideurId   String?
+  decideLe     DateTime?
+  creeLe       DateTime       @default(now())
+
+  feuille FeuilleNotes @relation(fields: [feuilleId], references: [id])
+}
+
+// ----------------------------------------------------------------------------
+// Publications et notifications
+// ----------------------------------------------------------------------------
+
+model Publication {
+  id              String            @id @default(uuid())
+  etablissementId String
+  sectionId       String?           // nul pour un communiqué d'établissement (D38)
+  promotionId     String?
+  portee          PorteePublication
+  type            TypePublication
+  titre           String
+  contenu         String
+  auteurId        String
+  publieLe        DateTime          @default(now())
+
+  etablissement Etablissement      @relation(fields: [etablissementId], references: [id])
+  section       Section?           @relation(fields: [sectionId], references: [id])
+  images        PublicationImage[] // réservé à la section / à l'établissement, jamais aux enseignants
+}
+
+model PublicationImage {
+  publicationId String
+  fichierId     String
+
+  publication Publication @relation(fields: [publicationId], references: [id])
+  fichier     Fichier     @relation(fields: [fichierId], references: [id])
+
+  @@id([publicationId, fichierId])
+}
+
+model Notification {
+  id            String    @id @default(uuid())
+  utilisateurId String
+  type          String
+  cleMessage    String    // clé de traduction : le texte s'affiche dans la langue de l'utilisateur
+  parametres    Json?
+  lien          String?
+  luLe          DateTime?
+  creeLe        DateTime  @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+
+  @@index([utilisateurId, luLe])
+}
+
+// ----------------------------------------------------------------------------
+// Bordereaux de paiement (E1, D33–D36, D41–D43, P2) — aucun paiement n'est géré
+// ----------------------------------------------------------------------------
+
+model TypeFrais {
+  id              String  @id @default(uuid())
+  etablissementId String
+  libelle         String
+  actif           Boolean @default(true)
+
+  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
+  bordereaux    Bordereau[]
+
+  @@unique([etablissementId, libelle])
+}
+
+model Bordereau {
+  id              String          @id @default(uuid())
+  etablissementId String
+  sectionId       String
+  etudiantId      String
+  typeFraisId     String
+  libelleAutre    String?
+  anneeId         String
+  versionCourante Int             @default(1)
+  statut          StatutBordereau @default(DEPOSE)
+  creeLe          DateTime        @default(now())
+
+  section   Section            @relation(fields: [sectionId], references: [id])
+  typeFrais TypeFrais          @relation(fields: [typeFraisId], references: [id])
+  annee     AnneeAcademique    @relation(fields: [anneeId], references: [id])
+  versions  BordereauVersion[]
+
+  @@index([etablissementId, sectionId, statut])
+  @@index([etudiantId])
+}
+
+/// Chaque justificatif déposé est conservé avec sa vérification, même après remplacement (P2).
+model BordereauVersion {
+  id             String          @id @default(uuid())
+  bordereauId    String
+  version        Int
+  fichierId      String
+  source         SourceBordereau
+  datePaiement   DateTime        @db.Date
+  reference      String?
+  montant        String?         // facultatif (D42), tel que lu ou saisi (ex. « 150 USD »)
+  banque         String?         // facultatif (D42)
+  champsLus      Json?           // valeurs proposées par la lecture automatique (D43)
+  champsModifies Json?           // champs corrigés par l'étudiant avant enregistrement
+  statut         StatutBordereau @default(DEPOSE)
+  motif          String?
+  verifieParId   String?
+  verifieLe      DateTime?
+  deposeLe       DateTime        @default(now())
+
+  bordereau Bordereau @relation(fields: [bordereauId], references: [id])
+  fichier   Fichier   @relation(fields: [fichierId], references: [id])
+
+  @@unique([bordereauId, version])
+}
+
+// ----------------------------------------------------------------------------
+// Assistance et traçabilité
+// ----------------------------------------------------------------------------
+
+/// D24, D27, D40 : lecture seule, 24 h maximum, sans téléchargement, autorisation préalable.
+model AccesAssistance {
+  id              String              @id @default(uuid())
+  etablissementId String
+  sectionId       String?             // requis si périmètre SECTION
+  perimetre       PerimetreAssistance
+  modules         String[]
+  motif           String
+  demandeurId     String
+  statut          StatutAssistance    @default(DEMANDE)
+  autoriseParId   String?
+  debutLe         DateTime?
+  finLe           DateTime?
+  revoqueLe       DateTime?
+  creeLe          DateTime            @default(now())
+
+  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
+}
+
+/// Journal en ajout seul : aucune modification ni suppression.
+model JournalAudit {
+  id              String   @id @default(uuid())
+  etablissementId String?  // nul pour les actions de niveau plateforme
+  sectionId       String?
+  acteurId        String?
+  accesAssistanceId String? // renseigné si l'action a eu lieu pendant un accès d'assistance
+  action          String
+  entite          String
+  entiteId        String?
+  avant           Json?
+  apres           Json?
+  ip              String?
+  creeLe          DateTime @default(now())
+
+  @@index([etablissementId, sectionId, creeLe])
+}

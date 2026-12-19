@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Aperçu mobile</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <style>
+    body { margin: 0; min-height: 100vh; background: #F4F7FB; font-family: system-ui, "Segoe UI", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 16px 40px; box-sizing: border-box; color: #142B4A; }
+    .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 14px; }
+    .bar a { color: #2878D0; font-weight: 600; text-decoration: none; }
+    .bar button { border: 1px solid #CBD5E3; background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+    .bar button[aria-pressed="true"] { border-color: #2878D0; color: #2878D0; font-weight: 600; }
+    .phone { background: #142B4A; padding: 14px 10px; border-radius: 40px; box-shadow: 0 20px 50px rgba(20, 43, 74, .25); }
+    iframe { display: block; border: 0; border-radius: 28px; background: #fff; width: 390px; height: 800px; max-width: calc(100vw - 52px); }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <a href="index.html">← Sommaire</a>
+    <span id="label"></span>
+    <button data-w="360" aria-pressed="false">Android 360</button>
+    <button data-w="390" aria-pressed="true">iPhone 390</button>
+    <button data-w="768" aria-pressed="false">Tablette 768</button>
+  </div>
+  <div class="phone"><iframe id="frame" title="Aperçu mobile"></iframe></div>
+  <script>
+    const allowed = ["etablissement.html", "etudiant-bordereaux.html", "section-bordereaux.html", "accueil.html", "profils.html", "inscription-etudiant.html", "inscription-enseignant.html", "connexion.html", "section.html", "section-notes.html", "enseignant.html", "etudiant.html", "plateforme.html"];
+    const p = new URLSearchParams(location.search).get("p");
+    const page = allowed.includes(p) ? p : "accueil.html";
+    const frame = document.getElementById("frame");
+    frame.src = page;
+    document.getElementById("label").textContent = page;
+    document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-w]").forEach((x) => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      frame.style.width = b.dataset.w + "px";
+      frame.style.height = (b.dataset.w > 500 ? 1000 : 800) + "px";
+    }));
+  </script>
+</body>
+</html>

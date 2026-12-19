@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Validation des notes</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body data-space="section" data-page="grades">
+  <div class="app">
+    <div class="main">
+      <div class="mock-bar">Maquette L0, à valider · <a href="index.html">← Sommaire des maquettes</a></div>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <a href="section.html" data-sec-link style="font-size:13.5px;display:inline-flex;gap:4px;align-items:center"><i data-lucide="arrow-left" class="icon" style="width:15px;height:15px"></i>Tableau de bord</a>
+            <h1 style="margin-top:6px">Probabilités, Interrogation 2</h1>
+            <p>L2 Statistique · Semestre 1 · Prof. Mbuyi · Barème : /20</p>
+          </div>
+          <div class="page-head__actions" id="actions">
+            <button class="btn btn--danger-outline" data-modal="send-back"><i data-lucide="undo-2" class="icon"></i>Renvoyer pour correction</button>
+            <button class="btn btn--success" data-modal="validate"><i data-lucide="check-circle-2" class="icon"></i>Valider les notes</button>
+          </div>
+        </div>
+
+        <div class="alert alert--warning" id="status-alert">
+          <i data-lucide="clock" class="icon"></i>
+          <div><strong class="alert__title">Statut : En attente de validation</strong>Ces notes ne sont pas visibles par les étudiants. Après validation, elles deviendront automatiquement visibles pour les 8 étudiants concernés.</div>
+        </div>
+
+        <section class="stats" aria-label="Synthèse de la feuille">
+          <article class="card stat"><span class="stat__ico tint-blue"><i data-lucide="users" class="icon"></i></span><div><div class="stat__label">Étudiants</div><div class="stat__value" id="s-count">–</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-teal"><i data-lucide="sigma" class="icon"></i></span><div><div class="stat__label">Moyenne</div><div class="stat__value" id="s-avg">–</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-green"><i data-lucide="arrow-up-down" class="icon"></i></span><div><div class="stat__label">Minimum / maximum</div><div class="stat__value" id="s-minmax">–</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-orange"><i data-lucide="alert-circle" class="icon"></i></span><div><div class="stat__label">Notes manquantes</div><div class="stat__value" id="s-missing">–</div></div></article>
+        </section>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="card__head"><div><h2 class="card__title">Notes soumises</h2><p class="card__sub">Lecture seule : seules les corrections de l'enseignant peuvent modifier les valeurs.</p></div></div>
+            <div class="table-wrap">
+              <table class="table table--stack" id="grades-table">
+                <thead><tr><th>Étudiant</th><th>Matricule</th><th class="num">Note /20</th><th>Observation</th></tr></thead>
+                <tbody>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">GL</span><span class="person__name">Lukusa Grâce</span></div></td><td data-label="Matricule">ISS-2025-0142</td><td data-label="Note /20" class="num">15,5</td><td data-label="Observation">–</td></tr>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">KM</span><span class="person__name">Kabongo Marc</span></div></td><td data-label="Matricule">ISS-2025-0157</td><td data-label="Note /20" class="num">12</td><td data-label="Observation">–</td></tr>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">MA</span><span class="person__name">Mwamba Aline</span></div></td><td data-label="Matricule">ISS-2025-0163</td><td data-label="Note /20" class="num">17</td><td data-label="Observation">–</td></tr>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">NP</span><span class="person__name">Ngoy Patrick</span></div></td><td data-label="Matricule">ISS-2025-0171</td><td data-label="Note /20" class="num">8,5</td><td data-label="Observation">–</td></tr>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">TS</span><span class="person__name">Tshala Sarah</span></div></td><td data-label="Matricule">ISS-2025-0188</td><td data-label="Note /20" class="num">–</td><td data-label="Observation"><span class="badge badge--warning badge--plain">Absente</span></td></tr>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">BK</span><span class="person__name">Banza Kevin</span></div></td><td data-label="Matricule">ISS-2025-0193</td><td data-label="Note /20" class="num">10</td><td data-label="Observation">–</td></tr>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">IM</span><span class="person__name">Ilunga Merveille</span></div></td><td data-label="Matricule">ISS-2025-0201</td><td data-label="Note /20" class="num">13,5</td><td data-label="Observation">–</td></tr>
+                  <tr><td class="td-main"><div class="person"><span class="avatar">LJ</span><span class="person__name">Lusamba Joël</span></div></td><td data-label="Matricule">ISS-2025-0214</td><td data-label="Note /20" class="num">11</td><td data-label="Observation">–</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__head"><div><h2 class="card__title">Historique de la feuille</h2><p class="card__sub">Conservé et non modifiable</p></div></div>
+            <div class="card__body">
+              <ul class="timeline" id="history">
+                <li class="done"><b>Brouillon créé</b><small>Prof. Mbuyi · 02/12/2026 09:14</small></li>
+                <li class="warn"><b>Renvoyée : à corriger</b><small>Admin principal · 04/12/2026 11:02<br>« Note manquante pour Banza Kevin. »</small></li>
+                <li class="done"><b>Corrigée et soumise à nouveau</b><small>Prof. Mbuyi · 05/12/2026 16:40</small></li>
+                <li class="warn"><b>En attente de validation</b><small>Depuis le 05/12/2026 16:40</small></li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="validate">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="v-title">
+      <div class="modal__head"><h2 id="v-title">Valider les notes ?</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <div class="modal__body">
+        <p>Les notes deviendront <strong>immédiatement visibles</strong> pour les étudiants concernés, qui seront notifiés. La feuille ne pourra plus être modifiée directement.</p>
+      </div>
+      <div class="modal__foot"><button class="btn btn--ghost" data-action="close-modal">Annuler</button><button class="btn btn--success" id="do-validate">Confirmer la validation</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="send-back">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sb-title">
+      <div class="modal__head"><h2 id="sb-title">Renvoyer pour correction</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <div class="modal__body">
+        <div class="field" id="sb-field"><label for="sb-comment">Commentaire pour l'enseignant <span class="req">*</span></label><textarea class="input" id="sb-comment" placeholder="Ex. : la note de Tshala Sarah doit être précisée (absence justifiée ?)"></textarea><span class="error">Le commentaire est obligatoire.</span></div>
+      </div>
+      <div class="modal__foot"><button class="btn btn--ghost" data-action="close-modal">Annuler</button><button class="btn btn--primary" id="do-send-back">Renvoyer</button></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Synthèse calculée à partir des valeurs du tableau
+      const vals = [...document.querySelectorAll("#grades-table td.num")].map((td) => td.textContent.trim());
+      const nums = vals.filter((v) => v !== "–").map((v) => parseFloat(v.replace(",", ".")));
+      const fmt = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+      document.getElementById("s-count").textContent = vals.length;
+      document.getElementById("s-avg").textContent = fmt(nums.reduce((a, b) => a + b, 0) / nums.length);
+      document.getElementById("s-minmax").textContent = `${fmt(Math.min(...nums))} / ${fmt(Math.max(...nums))}`;
+      document.getElementById("s-missing").textContent = vals.length - nums.length;
+
+      const now = () => new Date().toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+      const finish = (alertCls, icon, html, histCls, histHtml) => {
+        document.querySelectorAll(".modal-backdrop.is-open").forEach((m) => m.classList.remove("is-open"));
+        const a = document.getElementById("status-alert");
+        a.className = "alert " + alertCls;
+        a.innerHTML = `<i data-lucide="${icon}" class="icon"></i><div>${html}</div>`;
+        const h = document.getElementById("history");
+        h.lastElementChild.className = "done";
+        h.insertAdjacentHTML("beforeend", `<li class="${histCls}">${histHtml}</li>`);
+        document.getElementById("actions").innerHTML = '<a class="btn btn--outline" href="section.html" data-sec-link>Retour au tableau de bord</a>';
+        EDUC.refreshIcons();
+      };
+      document.getElementById("do-validate").addEventListener("click", () => {
+        finish("alert--success", "check-circle-2", "<strong class=\"alert__title\">Statut : Validée, visible par les étudiants</strong>Les 8 étudiants concernés ont été notifiés.",
+               "done", `<b>Validée : visible par les étudiants</b><small>Admin principal · ${now()}</small>`);
+        EDUC.toast("Notes validées et rendues visibles aux étudiants concernés.", "check-circle");
+      });
+      document.getElementById("do-send-back").addEventListener("click", () => {
+        const c = document.getElementById("sb-comment"), f = document.getElementById("sb-field");
+        if (!c.value.trim()) { f.classList.add("is-invalid"); c.focus(); return; }
+        f.classList.remove("is-invalid");
+        finish("alert--info", "undo-2", "<strong class=\"alert__title\">Statut : À corriger</strong>La feuille a été renvoyée à Prof. Mbuyi avec votre commentaire.",
+               "warn", `<b>Renvoyée : à corriger</b><small>Admin principal · ${now()}<br>« ${c.value.replace(/</g, "&lt;")} »</small>`);
+        EDUC.toast("Feuille renvoyée à l'enseignant pour correction.", "undo-2");
+      });
+    });
+  </script>
+</body>
+</html>

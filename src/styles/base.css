@@ -1,0 +1,59 @@
+/* EDUC_INSTITUT — Jetons de design et base (repris des maquettes L0 validées) */
+
+:root {
+  --navy: #142B4A;
+  --navy-700: #1B3860;
+  --navy-600: #234675;
+  --blue: #2878D0;
+  --blue-600: #1F67B8;
+  --blue-50: #EAF2FC;
+  --blue-100: #D6E6F9;
+  --surface: #F4F7FB;
+  --white: #FFFFFF;
+
+  --text: #142B4A;
+  --text-2: #4A5B73;
+  --muted: #7A8AA0;
+  --border: #E2E8F1;
+  --border-strong: #CBD5E3;
+
+  --success: #18875A;  --success-bg: #E6F5EE;
+  --warning: #C77700;  --warning-bg: #FFF4E0;
+  --danger:  #C83C3C;  --danger-bg:  #FDECEC;
+  --info:    var(--blue); --info-bg: var(--blue-50);
+  --teal: #0E8C8C; --teal-bg: #E3F4F4;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(20, 43, 74, .06);
+  --shadow: 0 1px 3px rgba(20, 43, 74, .06), 0 4px 14px rgba(20, 43, 74, .05);
+  --shadow-lg: 0 12px 36px rgba(20, 43, 74, .14);
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: "Plus Jakarta Sans", var(--font);
+  --sidebar-w: 248px;
+  --topbar-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--white);           /* fond principal : blanc pur */
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { font-family: var(--font-title); color: var(--navy); margin: 0; line-height: 1.2; letter-spacing: -.01em; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid rgba(40, 120, 208, .35); outline-offset: 2px; border-radius: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { width: 18px; height: 18px; flex: none; stroke-width: 1.9; }
+

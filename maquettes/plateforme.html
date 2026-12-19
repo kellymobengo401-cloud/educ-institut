@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Administration plateforme</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body data-space="plateforme" data-page="dashboard">
+  <div class="app">
+    <div class="main">
+      <div class="mock-bar">Maquette L0, à valider · <a href="index.html">← Sommaire des maquettes</a></div>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <h1>Administration plateforme</h1>
+            <p>Gestion des établissements et de leurs administrateurs d'établissement · Groupe KEDO</p>
+          </div>
+          <div class="page-head__actions">
+            <button class="btn btn--primary" data-modal="new-etab"><i data-lucide="plus" class="icon"></i>Ajouter un établissement</button>
+          </div>
+        </div>
+
+        <div class="alert alert--info">
+          <i data-lucide="shield" class="icon"></i>
+          <div><strong class="alert__title">Cloisonnement des données</strong>Ce compte gère l'infrastructure et les établissements. Il n'a <strong>aucun accès</strong> aux données académiques des établissements : étudiants, enseignants, notes, supports, publications internes.</div>
+        </div>
+
+        <section class="stats" aria-label="Indicateurs">
+          <article class="card stat"><span class="stat__ico tint-blue"><i data-lucide="building-2" class="icon"></i></span><div><div class="stat__label">Établissements actifs</div><div class="stat__value" id="n-active">1</div><div class="stat__meta">ISS/KIN (pilote)</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-orange"><i data-lucide="hammer" class="icon"></i></span><div><div class="stat__label">En préparation</div><div class="stat__value" id="n-prep">1</div><div class="stat__meta">établissement de test</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-teal"><i data-lucide="user-cog" class="icon"></i></span><div><div class="stat__label">Administrateurs d'établissement</div><div class="stat__value">1</div><div class="stat__meta">1 par établissement actif</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-green"><i data-lucide="activity" class="icon"></i></span><div><div class="stat__label">État de la plateforme</div><div class="stat__value" style="font-size:20px;margin-top:6px">Opérationnelle</div><div class="stat__meta">dernière sauvegarde : 03:00</div></div></article>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><div><h2 class="card__title">Établissements</h2><p class="card__sub">Chaque établissement dispose d'un environnement isolé</p></div></div>
+          <div class="table-wrap">
+            <table class="table table--stack">
+              <thead><tr><th>Établissement</th><th>Ville</th><th>Effectifs (agrégés)</th><th>Administrateur d'établissement</th><th>Statut</th><th class="num">Actions</th></tr></thead>
+              <tbody id="etab-body">
+                <tr>
+                  <td class="td-main"><div class="person"><span class="avatar">ISS</span><div><div class="person__name">ISS/KIN</div><div class="person__meta">Institut Supérieur de Statistique de Kinshasa</div></div></div></td>
+                  <td data-label="Ville">Kinshasa, RDC</td>
+                  <td data-label="Effectifs">9 sections · 1 284 étudiants · 96 enseignants</td>
+                  <td data-label="Administrateur">admin.etablissement@exemple.cd</td>
+                  <td data-label="Statut"><span class="badge badge--success">Actif</span></td>
+                  <td data-label="Actions" class="num"><div class="list__actions" style="justify-content:flex-end"><button class="btn btn--outline-blue btn--sm" data-modal="assist"><i data-lucide="life-buoy" class="icon"></i>Assistance</button><button class="btn btn--ghost btn--sm" data-soon="L1">Modifier</button></div></td>
+                </tr>
+                <tr>
+                  <td class="td-main"><div class="person"><span class="avatar">B</span><div><div class="person__name">Institut de démonstration B</div><div class="person__meta">Établissement de test : vérification de l'isolation</div></div></div></td>
+                  <td data-label="Ville">–</td>
+                  <td data-label="Effectifs">–</td>
+                  <td data-label="Administrateur"><button class="btn btn--outline-blue btn--sm" data-modal="new-admin">Créer l'administrateur</button></td>
+                  <td data-label="Statut"><span class="badge badge--warning">En préparation</span></td>
+                  <td data-label="Actions" class="num"><div class="list__actions" style="justify-content:flex-end"><button class="btn btn--ghost btn--sm" data-soon="L1">Modifier</button></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__head"><div><h2 class="card__title">Journal plateforme</h2><p class="card__sub">Actions de niveau plateforme uniquement</p></div></div>
+          <div class="card__body">
+            <ul class="timeline" id="journal">
+              <li class="done"><b>Établissement « Institut de démonstration B » créé</b><small>Admin plateforme · 05/12/2026 10:12</small></li>
+              <li class="done"><b>Administrateur d'établissement de l'ISS/KIN créé</b><small>Admin plateforme · 01/12/2026 15:40</small></li>
+              <li class="done"><b>Établissement « ISS/KIN » créé</b><small>Admin plateforme · 01/12/2026 15:31</small></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="new-etab">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ne-title">
+      <div class="modal__head"><h2 id="ne-title">Ajouter un établissement</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <form class="modal__body" id="etab-form" novalidate>
+        <div class="field"><label for="e-nom">Nom complet <span class="req">*</span></label><input class="input" id="e-nom" required><span class="error"></span></div>
+        <div class="form-grid">
+          <div class="field"><label for="e-sigle">Sigle <span class="req">*</span></label><input class="input" id="e-sigle" required><span class="error"></span></div>
+          <div class="field"><label for="e-ville">Ville <span class="req">*</span></label><input class="input" id="e-ville" required><span class="error"></span></div>
+        </div>
+        <p class="hint">L'établissement sera créé au statut « En préparation ». Il deviendra actif après l'activation du compte de son administrateur d'établissement, qui créera ensuite ses sections.</p>
+      </form>
+      <div class="modal__foot"><button class="btn btn--ghost" data-action="close-modal">Annuler</button><button class="btn btn--primary" id="do-etab">Créer l'établissement</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="assist">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="as-title">
+      <div class="modal__head"><h2 id="as-title">Demander un accès d'assistance : ISS/KIN</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <form class="modal__body" id="assist-form" novalidate>
+        <div class="field"><label for="as-motif">Motif de l'intervention <span class="req">*</span></label><textarea class="input" id="as-motif" required placeholder="Ex. : l'établissement signale un problème d'affichage des supports"></textarea><span class="error"></span></div>
+        <div class="field"><label for="as-section">Périmètre <span class="req">*</span></label><select class="input" id="as-section"><option>Section Statistique (ISSKIN-STAT)</option><option>Section Gestion des entreprises (ISSKIN-GE)</option><option>Configuration de l'établissement uniquement</option></select></div>
+        <div class="field"><label>Modules concernés</label>
+          <div class="chips"><label class="chip"><input type="checkbox" checked>Supports</label><label class="chip"><input type="checkbox">Comptes</label><label class="chip"><input type="checkbox">Référentiel</label><label class="chip"><input type="checkbox">Publications</label></div></div>
+        <div class="field"><label for="as-duree">Durée demandée</label><select class="input" id="as-duree"><option>2 heures</option><option>8 heures</option><option selected>24 heures</option></select></div>
+        <div class="alert alert--info"><i data-lucide="shield-check" class="icon"></i><div>L'accès ne commence qu'après <strong>autorisation de la section concernée</strong> (ou de l'administrateur d'établissement pour la configuration de l'établissement, D40). Il est en lecture seule (réglage proposé, D27). Chaque action est enregistrée et visible par l'établissement.</div></div>
+      </form>
+      <div class="modal__foot"><button class="btn btn--ghost" data-action="close-modal">Annuler</button><button class="btn btn--primary" id="do-assist">Envoyer la demande</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="new-admin">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="na-title">
+      <div class="modal__head"><h2 id="na-title">Créer l'administrateur d'établissement</h2><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <form class="modal__body" id="admin-form" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="a-nom">Nom <span class="req">*</span></label><input class="input" id="a-nom" required><span class="error"></span></div>
+          <div class="field"><label for="a-prenom">Prénom <span class="req">*</span></label><input class="input" id="a-prenom" required><span class="error"></span></div>
+        </div>
+        <div class="field"><label for="a-email">Adresse e-mail <span class="req">*</span></label><input class="input" id="a-email" type="email" required><span class="error"></span></div>
+        <div class="alert alert--info"><i data-lucide="mail" class="icon"></i><div>Un lien d'activation à usage unique sera envoyé à cette adresse. Le mot de passe est choisi par l'administrateur lui-même : il n'est jamais connu du Groupe KEDO.</div></div>
+      </form>
+      <div class="modal__foot"><button class="btn btn--ghost" data-action="close-modal">Annuler</button><button class="btn btn--primary" id="do-admin">Créer et envoyer l'invitation</button></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const journal = document.getElementById("journal");
+      const log = (txt) => journal.insertAdjacentHTML("afterbegin", `<li class="done"><b>${txt}</b><small>Admin plateforme · à l'instant</small></li>`);
+      const esc = (s) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+      document.getElementById("do-etab").addEventListener("click", () => {
+        const f = document.getElementById("etab-form");
+        if (!validateForm(f)) return;
+        const nom = esc(document.getElementById("e-nom").value), sigle = esc(document.getElementById("e-sigle").value), ville = esc(document.getElementById("e-ville").value);
+        document.getElementById("etab-body").insertAdjacentHTML("beforeend", `<tr>
+          <td class="td-main"><div class="person"><span class="avatar">${sigle.slice(0, 3).toUpperCase()}</span><div><div class="person__name">${sigle}</div><div class="person__meta">${nom}</div></div></div></td>
+          <td data-label="Ville">${ville}</td>
+          <td data-label="Effectifs">–</td>
+          <td data-label="Administrateur"><button class="btn btn--outline-blue btn--sm" data-modal="new-admin">Créer l'administrateur</button></td>
+          <td data-label="Statut"><span class="badge badge--warning">En préparation</span></td>
+          <td data-label="Actions" class="num"><button class="btn btn--ghost btn--sm" data-soon="L1">Modifier</button></td></tr>`);
+        const n = document.getElementById("n-prep"); n.textContent = Number(n.textContent) + 1;
+        log(`Établissement « ${sigle} » créé`);
+        document.getElementById("new-etab").classList.remove("is-open"); f.reset();
+        EDUC.toast("Établissement créé au statut « En préparation ».", "check-circle");
+      });
+      document.getElementById("do-assist").addEventListener("click", () => {
+        const f = document.getElementById("assist-form");
+        if (!validateForm(f)) return;
+        log("Demande d'accès d'assistance envoyée à l'ISS/KIN (en attente d'autorisation)");
+        document.getElementById("assist").classList.remove("is-open"); f.reset();
+        EDUC.toast("Demande envoyée. La section concernée doit l'autoriser.", "send");
+      });
+      document.getElementById("do-admin").addEventListener("click", () => {
+        const f = document.getElementById("admin-form");
+        if (!validateForm(f)) return;
+        log(`Invitation envoyée à l'administrateur d'établissement (${esc(document.getElementById("a-email").value)})`);
+        document.getElementById("new-admin").classList.remove("is-open"); f.reset();
+        EDUC.toast("Invitation envoyée. L'établissement deviendra actif à l'activation du compte.", "mail-check");
+      });
+    });
+  </script>
+</body>
+</html>

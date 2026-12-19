@@ -1,0 +1,90 @@
+/* EDUC_INSTITUT — Adaptation aux écrans (tablette, mobile) */
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1180px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 1024px) {
+  .site-nav { display: none; }
+  .site-nav.is-open {
+    display: flex; flex-direction: column; align-items: stretch; position: absolute; top: 72px; left: 0; right: 0;
+    background: #fff; border-bottom: 1px solid var(--border); box-shadow: var(--shadow); padding: 10px 16px 16px;
+  }
+  .site-nav.is-open a[aria-current="page"]::after { display: none; }
+  .site-nav.is-open a[aria-current="page"] { background: var(--blue-50); }
+  .site-menu-btn { display: inline-grid; }
+  .hero__grid { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; }
+  .hero__media { order: -1; }
+  .hero__badge { left: 12px; bottom: 12px; }
+  .features__grid { grid-template-columns: repeat(2, 1fr); }
+  .feature:nth-child(3) { border-left: 0; }
+  .feature:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .spaces-grid { grid-template-columns: 1fr; }
+  .auth-wrap { grid-template-columns: 1fr; }
+  .auth-aside { position: static; display: grid; grid-template-columns: 200px 1fr; }
+  .auth-aside img { height: 100%; aspect-ratio: auto; }
+  .login-wrap { grid-template-columns: 1fr; }
+  .login-media { display: none; }
+
+  /* Navigation latérale → tiroir coulissant */
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); transform: translateX(-100%); transition: transform .25s ease; box-shadow: var(--shadow-lg); }
+  .sidebar.is-open { transform: none; }
+  .sidebar__close { display: inline-grid; }
+  .overlay { display: block; position: fixed; inset: 0; background: rgba(20, 43, 74, .45); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 55; }
+  .overlay.is-open { opacity: 1; pointer-events: auto; }
+}
+@media (max-width: 760px) {
+  body { font-size: 14.5px; }
+  .site-header__actions .lang, .site-header__actions .btn--outline { display: none; }
+  .auth-header__actions .btn--ghost { display: none; }
+  .brand { flex: none; }
+  .brand__emblem { height: 32px; }
+  .brand__name { font-size: 16px; }
+  .profiles { grid-template-columns: 1fr; gap: 16px; }
+  .profile-card { display: grid; grid-template-columns: 120px 1fr; }
+  .profile-card__photo { height: 100%; aspect-ratio: auto; }
+  .profile-card__body { text-align: left; align-items: flex-start; padding: 16px; }
+  .profile-card__ico { display: none; }
+  .profile-card h2 { font-size: 17px; }
+  .profile-card p { margin: 4px 0 12px; font-size: 13px; }
+  .profile-card .btn { height: 38px; width: 100%; }
+  .auth-aside { display: none; }
+  .auth-form { padding: 20px 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .page-title { padding: 28px 0 20px; }
+  .topbar { padding: 0 8px 0 4px; }
+  .topbar__right { gap: 4px; }
+  .topbar__search { display: none; }
+  .test-flag { padding: 4px 6px; }
+  .test-flag__txt { display: none; }
+  .page-head__actions { flex-wrap: wrap; }
+  .page-head__actions .btn { flex: 1 1 auto; }
+  .page-head p { font-size: 14px; }
+  .user-menu__name { display: none; }
+  .content { padding: 18px 16px 28px; gap: 18px; }
+  .page-head h1 { font-size: 22px; }
+  .page-head__actions { width: 100%; }
+  .page-head__actions .btn { flex: 1; }
+  .stats { gap: 12px; }
+  .stat { padding: 14px; flex-direction: column; gap: 10px; }
+  .stat__ico { width: 38px; height: 38px; }
+  .stat__value { font-size: 24px; }
+  .grid-2-even { grid-template-columns: 1fr; }
+  .card__head { padding: 16px 16px 4px; }
+  .card__body { padding: 10px 16px 16px; }
+  .notif-panel { position: fixed; left: 8px; right: 8px; top: 64px; width: auto; }
+  .pilot { grid-template-columns: 1fr; text-align: left; }
+  .welcome { flex-direction: column; align-items: flex-start; }
+  /* Tableaux → cartes empilées */
+  .table--stack thead { display: none; }
+  .table--stack tr { display: block; border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .table--stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 5px 14px; }
+  .table--stack td::before { content: attr(data-label); color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .table--stack td.td-main { display: block; }
+  .table--stack td.td-main::before { display: none; }
+  .toasts { left: 12px; right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

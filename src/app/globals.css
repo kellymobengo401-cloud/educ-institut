@@ -1,0 +1,20 @@
+/*
+ * EDUC_INSTITUT — Feuille de styles globale
+ * Le système visuel provient des maquettes L0 validées par le Groupe KEDO.
+ * Tailwind est chargé sans sa réinitialisation (preflight) pour ne pas altérer
+ * le rendu validé ; ses utilitaires restent disponibles pour les ajustements.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@import "../styles/base.css";
+@import "../styles/components.css";
+@import "../styles/public.css";
+@import "../styles/app-shell.css";
+@import "../styles/responsive.css";
+
+/* Polices chargées par next/font (voir src/app/[locale]/layout.tsx) */
+:root {
+  --font: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: var(--font-jakarta), var(--font);
+}

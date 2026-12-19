@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Accueil</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="mock-bar">Maquette L0, à valider par le Groupe KEDO · <a href="index.html">← Sommaire des maquettes</a></div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="accueil.html">
+        <img class="brand__emblem" src="assets/brand/emblem.png" alt="Emblème EDUC_INSTITUT">
+        <span class="brand__name">EDUC_INSTITUT</span>
+      </a>
+      <nav class="site-nav" aria-label="Navigation du site">
+        <a href="accueil.html" aria-current="page">Accueil</a>
+        <a href="#apropos">À propos</a>
+        <a href="#fonctionnalites">Fonctionnalités</a>
+        <a href="#etablissements">Établissements</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="site-header__actions">
+        <div class="lang"><button aria-pressed="true" data-lang-btn="fr">FR</button><span>|</span><button aria-pressed="false" data-lang-btn="en">EN</button></div>
+        <a class="btn btn--primary btn--sm" href="connexion.html">Connexion</a>
+        <button class="icon-btn site-menu-btn" data-action="toggle-site-nav" aria-label="Menu"><i data-lucide="menu" class="icon"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero__grid">
+        <div>
+          <div class="hero__eyebrow"><i data-lucide="sparkles" class="icon"></i>Plateforme académique multiétablissements</div>
+          <h1>EDUC_INSTITUT</h1>
+          <p class="hero__lead">Une plateforme académique<br>au service de votre réussite</p>
+          <p class="hero__text">Accédez à vos cours, gérez vos activités pédagogiques et restez connecté avec votre établissement, en toute sécurité, sur ordinateur comme sur téléphone.</p>
+          <div class="hero__cta">
+            <a class="btn btn--primary btn--lg" href="connexion.html">Se connecter</a>
+            <a class="btn btn--outline btn--lg" href="profils.html">Créer un compte</a>
+          </div>
+        </div>
+        <div class="hero__media">
+          <img class="hero__photo" src="assets/photos/accueil-etudiante.jpg" alt="Étudiante souriante dans une bibliothèque universitaire">
+          <div class="hero__badge">
+            <span class="ico"><i data-lucide="shield-check" class="icon"></i></span>
+            <div><strong>Accès validé par votre établissement</strong><span>Chaque compte est vérifié par la section</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="fonctionnalites" aria-label="Fonctionnalités principales">
+      <div class="container features__grid">
+        <div class="feature">
+          <div class="feature__ico"><i data-lucide="graduation-cap" class="icon"></i></div>
+          <h3>Accès aux cours et supports</h3>
+          <p>Documents PDF, Word, PowerPoint ou Excel publiés pour votre promotion.</p>
+        </div>
+        <div class="feature">
+          <div class="feature__ico"><i data-lucide="clipboard-check" class="icon"></i></div>
+          <h3>Exercices et évaluations</h3>
+          <p>QCM, vrai/faux et réponses rédigées, avec correction automatique.</p>
+        </div>
+        <div class="feature">
+          <div class="feature__ico"><i data-lucide="bar-chart-3" class="icon"></i></div>
+          <h3>Consultation des notes</h3>
+          <p>Vos notes officielles, visibles dès leur validation par la section.</p>
+        </div>
+        <div class="feature">
+          <div class="feature__ico"><i data-lucide="bell-ring" class="icon"></i></div>
+          <h3>Communiqués en temps réel</h3>
+          <p>Annonces et avis de votre établissement et de votre promotion.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="apropos">
+      <div class="container">
+        <div class="section-head">
+          <h2>Trois espaces, un environnement académique structuré</h2>
+          <p>Chaque utilisateur dispose de son propre espace, adapté à son rôle et à ses autorisations.</p>
+        </div>
+        <div class="spaces-grid">
+          <article class="card space-card">
+            <div class="ico"><i data-lucide="graduation-cap" class="icon"></i></div>
+            <h3>Espace Étudiant</h3>
+            <ul>
+              <li><i data-lucide="check" class="icon"></i>Cours et supports de sa promotion</li>
+              <li><i data-lucide="check" class="icon"></i>Exercices et interrogations en ligne</li>
+              <li><i data-lucide="check" class="icon"></i>Notes officielles et progression</li>
+            </ul>
+          </article>
+          <article class="card space-card">
+            <div class="ico"><i data-lucide="presentation" class="icon"></i></div>
+            <h3>Espace Enseignant</h3>
+            <ul>
+              <li><i data-lucide="check" class="icon"></i>Publication des supports de cours</li>
+              <li><i data-lucide="check" class="icon"></i>Création d'exercices et d'interrogations</li>
+              <li><i data-lucide="check" class="icon"></i>Saisie et transmission des notes</li>
+            </ul>
+          </article>
+          <article class="card space-card">
+            <div class="ico"><i data-lucide="building-2" class="icon"></i></div>
+            <h3>Espace Section</h3>
+            <ul>
+              <li><i data-lucide="check" class="icon"></i>Validation des comptes et des notes</li>
+              <li><i data-lucide="check" class="icon"></i>Gestion des promotions et des matières</li>
+              <li><i data-lucide="check" class="icon"></i>Communiqués et publications officielles</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="etablissements" style="padding-top:0">
+      <div class="container">
+        <div class="pilot">
+          <div class="ico"><i data-lucide="landmark" class="icon"></i></div>
+          <div>
+            <h3>Établissement pilote : ISS/KIN</h3>
+            <p>Institut Supérieur de Statistique de Kinshasa, premier établissement accueilli sur EDUC_INSTITUT. D'autres établissements pourront rejoindre la plateforme, chacun dans un environnement indépendant.</p>
+          </div>
+          <a class="btn btn--blue" href="profils.html">Rejoindre l'ISS/KIN</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container site-footer__inner">
+      <a class="brand" href="accueil.html">
+        <img class="brand__emblem" src="assets/brand/emblem.png" alt="Emblème EDUC_INSTITUT" style="height:28px">
+        <span class="brand__name" style="font-size:15px">EDUC_INSTITUT</span>
+      </a>
+      <span>Conception et développement : Groupe KEDO · Accès gratuit, sans paiement</span>
+      <a href="#" data-soon="L1">Contact</a>
+    </div>
+  </footer>
+</body>
+</html>

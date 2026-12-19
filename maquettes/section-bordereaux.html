@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Bordereaux de la section</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <style>
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .filters .input { height: 40px; }
+    .review { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+    .review img { width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    .review dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 14px; }
+    .review dt { color: var(--muted); } .review dd { margin: 0; color: var(--navy); font-weight: 600; }
+    @media (max-width: 760px) { .filters { grid-template-columns: 1fr 1fr; padding: 12px 16px; } .review { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-space="section" data-page="receipts">
+  <div class="app">
+    <div class="main">
+      <div class="mock-bar">Maquette L0-bis, à valider · <a href="index.html">← Sommaire des maquettes</a></div>
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <h1>Bordereaux</h1>
+            <p>Section <span data-sec-name>Statistique</span> (<span data-sec-code>ISSKIN-STAT</span>) · justificatifs déposés par <strong>vos étudiants uniquement</strong></p>
+          </div>
+        </div>
+
+        <section class="stats" aria-label="Synthèse">
+          <article class="card stat stat--alert"><span class="stat__ico tint-orange"><i data-lucide="clock" class="icon"></i></span><div><div class="stat__label">À vérifier</div><div class="stat__value" id="n-depose">–</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-green"><i data-lucide="check-circle-2" class="icon"></i></span><div><div class="stat__label">Vérifiés</div><div class="stat__value" id="n-verifie">–</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-red"><i data-lucide="x-circle" class="icon"></i></span><div><div class="stat__label">Non conformes</div><div class="stat__value" id="n-non">–</div></div></article>
+          <article class="card stat"><span class="stat__ico tint-blue"><i data-lucide="receipt" class="icon"></i></span><div><div class="stat__label">Total 2026-2027</div><div class="stat__value" id="n-total">–</div></div></article>
+        </section>
+
+        <section class="card">
+          <div class="filters">
+            <label><span class="sr-only">Promotion</span><select class="input" id="f-promo"><option value="">Toutes les promotions</option><option>L1</option><option>L2</option><option>L3</option><option>M1</option><option>M2</option></select></label>
+            <label><span class="sr-only">Type de frais</span><select class="input" id="f-type"><option value="">Tous les types</option><option>Frais académiques</option><option>Frais d'enrôlement</option><option>Frais de stage</option></select></label>
+            <label><span class="sr-only">État</span><select class="input" id="f-state"><option value="">Tous les états</option><option value="depose" selected>À vérifier</option><option value="verifie">Vérifiés</option><option value="non_conforme">Non conformes</option></select></label>
+            <label><span class="sr-only">Rechercher</span><input class="input" id="f-q" type="search" placeholder="Nom, matricule, référence…"></label>
+          </div>
+          <div class="table-wrap">
+            <table class="table table--stack">
+              <thead><tr><th>Étudiant</th><th>Promotion</th><th>Type de frais</th><th>Payé le</th><th>Référence</th><th>État</th><th class="num">Action</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <p class="person__meta">« Vérifié » signifie que le justificatif a été contrôlé par la section. La plateforme n'enregistre aucun paiement, et l'état d'un bordereau ne restreint jamais l'accès de l'étudiant (D35). Chaque décision est enregistrée dans le journal d'audit.</p>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="review">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rv-title" style="width:min(860px,100%)">
+      <div class="modal__head"><div><h2 id="rv-title">Vérifier le bordereau</h2><p class="person__meta" id="rv-sub"></p></div><button class="icon-btn" data-action="close-modal" aria-label="Fermer"><i data-lucide="x" class="icon"></i></button></div>
+      <div class="modal__body" style="max-height:70vh;overflow:auto">
+        <div class="review">
+          <div><img src="assets/demo/bordereau-exemple.svg" alt="Justificatif déposé par l'étudiant"><a class="card__link" style="margin-top:8px" href="assets/demo/bordereau-exemple.svg" download="bordereau.svg"><i data-lucide="download" class="icon" style="width:15px;height:15px"></i>Télécharger l'original</a></div>
+          <div style="display:grid;gap:14px;align-content:start">
+            <dl id="rv-data"></dl>
+            <div id="rv-history"></div>
+            <div class="field" id="motif-field"><label for="motif">Motif (obligatoire si non conforme)</label>
+              <select class="input" id="motif-preset"><option value="">Choisir un motif…</option><option>Photo illisible : la référence ou le cachet n'est pas visible.</option><option>Le document ne correspond pas au type de frais indiqué.</option><option>Le bordereau ne porte pas le nom de l'étudiant.</option><option>Autre motif (préciser)</option></select>
+              <textarea class="input" id="motif" placeholder="Précisions pour l'étudiant" style="margin-top:8px;min-height:70px"></textarea>
+              <span class="error">Indiquez le motif de non-conformité.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--danger-outline" id="do-reject"><i data-lucide="x-circle" class="icon"></i>Non conforme</button>
+        <button class="btn btn--success" id="do-verify"><i data-lucide="check-circle-2" class="icon"></i>Justificatif vérifié</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+      const STATES = { depose: ["badge--warning", "À vérifier"], verifie: ["badge--success", "Vérifié"], non_conforme: ["badge--danger", "Non conforme"] };
+      const data = [
+        { id: 1, nom: "Lukusa Grâce", mat: "ISS-2025-0142", promo: "L2", type: "Frais de stage", date: "02/12/2026", ref: "BV-2026-118230", state: "depose", dep: "03/12/2026", montant: "150 USD", banque: "Banque fictive", src: "Caméra EDUC_INSTITUT", auto: ["date", "ref", "banque"], edited: ["montant"],
+          history: [{ version: 1, dep: "01/12/2026", state: "non_conforme", by: "Responsable de section", on: "02/12/2026", motif: "Le document ne correspond pas au type de frais indiqué." }] },
+        { id: 2, nom: "Kabongo Marc", mat: "ISS-2025-0157", promo: "L2", type: "Frais académiques", date: "05/12/2026", ref: "", state: "depose", dep: "06/12/2026" },
+        { id: 3, nom: "Mwamba Aline", mat: "ISS-2026-0031", promo: "L1", type: "Frais d'enrôlement", date: "01/12/2026", ref: "BV-2026-117904", state: "depose", dep: "07/12/2026", banque: "Banque fictive", src: "Caméra EDUC_INSTITUT", auto: ["date", "ref", "banque"] },
+        { id: 4, nom: "Ngoy Patrick", mat: "ISS-2024-0210", promo: "L3", type: "Frais académiques", date: "28/11/2026", ref: "BV-2026-116552", state: "depose", dep: "08/12/2026" },
+        { id: 5, nom: "Lukusa Grâce", mat: "ISS-2025-0142", promo: "L2", type: "Frais académiques", date: "14/10/2026", ref: "BV-2026-104587", state: "verifie", dep: "15/10/2026" },
+        { id: 6, nom: "Lukusa Grâce", mat: "ISS-2025-0142", promo: "L2", type: "Frais d'enrôlement", date: "28/11/2026", ref: "", state: "non_conforme", dep: "08/12/2026" },
+        { id: 7, nom: "Banza Kevin", mat: "ISS-2023-0098", promo: "M1", type: "Frais académiques", date: "20/10/2026", ref: "BV-2026-106118", state: "verifie", dep: "21/10/2026" },
+      ];
+      const rows = document.getElementById("rows");
+      const f = { promo: document.getElementById("f-promo"), type: document.getElementById("f-type"), state: document.getElementById("f-state"), q: document.getElementById("f-q") };
+      let current = null;
+
+      const render = () => {
+        const q = f.q.value.trim().toLowerCase();
+        const list = data.filter((d) => (!f.promo.value || d.promo === f.promo.value) && (!f.type.value || d.type === f.type.value)
+          && (!f.state.value || d.state === f.state.value) && (!q || (d.nom + d.mat + d.ref).toLowerCase().includes(q)));
+        rows.innerHTML = list.length ? list.map((d) => {
+          const [cls, label] = STATES[d.state];
+          return `<tr><td class="td-main"><div class="person"><span class="avatar">${d.nom.split(" ").map((w) => w[0]).join("")}</span><div><div class="person__name">${esc(d.nom)}</div><div class="person__meta">${d.mat} · déposé le ${d.dep}</div></div></div></td>
+            <td data-label="Promotion">${d.promo}</td><td data-label="Type">${esc(d.type)}${d.history && d.history.length ? ` <span class="badge badge--neutral badge--plain">v${d.history.length + 1}</span>` : ""}</td><td data-label="Payé le">${d.date}</td><td data-label="Référence">${esc(d.ref || "—")}</td>
+            <td data-label="État"><span class="badge ${cls}">${label}</span></td>
+            <td data-label="Action" class="num"><button class="btn ${d.state === "depose" ? "btn--outline-blue" : "btn--ghost"} btn--sm" data-open="${d.id}">${d.state === "depose" ? "Vérifier" : "Consulter"}</button></td></tr>`;
+        }).join("") : '<tr><td colspan="7"><div class="empty">Aucun bordereau ne correspond aux filtres.</div></td></tr>';
+        const count = (s) => data.filter((d) => d.state === s).length;
+        document.getElementById("n-depose").textContent = count("depose");
+        document.getElementById("n-verifie").textContent = count("verifie");
+        document.getElementById("n-non").textContent = count("non_conforme");
+        document.getElementById("n-total").textContent = data.length;
+      };
+      Object.values(f).forEach((el) => el.addEventListener("input", render));
+
+      rows.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-open]"); if (!b) return;
+        current = data.find((d) => d.id == b.dataset.open);
+        document.getElementById("rv-sub").textContent = `${current.nom} · ${current.mat} · ${current.promo} Statistique`;
+        const tag = (k) => current.auto && current.auto.includes(k) ? ' <span class="badge badge--success badge--plain" style="font-size:11px">lu automatiquement</span>' : (current.edited && current.edited.includes(k) ? ' <span class="badge badge--warning badge--plain" style="font-size:11px">corrigé par l’étudiant</span>' : "");
+        document.getElementById("rv-data").innerHTML = `<dt>Type de frais</dt><dd>${esc(current.type)}</dd><dt>Année</dt><dd>2026-2027</dd><dt>Payé le</dt><dd>${current.date}${tag("date")}</dd><dt>Référence</dt><dd>${esc(current.ref || "—")}${tag("ref")}</dd><dt>Montant</dt><dd>${esc(current.montant || "—")}${tag("montant")}</dd><dt>Banque</dt><dd>${esc(current.banque || "—")}${tag("banque")}</dd><dt>Source</dt><dd>${esc(current.src || "Import de fichier")}</dd><dt>État</dt><dd>${STATES[current.state][1]}</dd>`;
+        const hist = current.history || [];
+        document.getElementById("rv-history").innerHTML = !hist.length ? "" : `
+          <div style="font-weight:700;color:var(--navy);font-size:14px;margin-bottom:6px">Versions précédentes conservées (${hist.length})</div>
+          <ul class="timeline">${hist.slice().reverse().map((h) => `<li class="${h.state === "verifie" ? "done" : "warn"}"><b>Version ${h.version} · déposée le ${h.dep} : ${STATES[h.state][1]}</b><small>${esc(h.by)} · ${h.on}${h.motif ? "<br>« " + esc(h.motif) + " »" : ""}<br><a href="assets/demo/bordereau-exemple.svg" download="bordereau-version-${h.version}.svg">Télécharger cette version</a></small></li>`).join("")}
+          <li class="warn"><b>Version ${hist.length + 1} (actuelle) · déposée le ${current.dep}</b><small>À vérifier</small></li></ul>`;
+        const decided = current.state !== "depose";
+        document.getElementById("do-verify").hidden = decided; document.getElementById("do-reject").hidden = decided;
+        document.getElementById("motif-field").hidden = decided;
+        document.getElementById("motif").value = ""; document.getElementById("motif-preset").value = "";
+        document.getElementById("motif-field").classList.remove("is-invalid");
+        document.getElementById("review").classList.add("is-open");
+      });
+      document.getElementById("motif-preset").addEventListener("change", (e) => {
+        if (e.target.value && !e.target.value.startsWith("Autre")) document.getElementById("motif").value = e.target.value;
+      });
+      const close = () => document.getElementById("review").classList.remove("is-open");
+      document.getElementById("do-verify").addEventListener("click", () => {
+        current.state = "verifie"; close(); render();
+        EDUC.toast("Justificatif vérifié. L'étudiant a été notifié.", "check-circle");
+      });
+      document.getElementById("do-reject").addEventListener("click", () => {
+        const m = document.getElementById("motif");
+        if (!m.value.trim()) { document.getElementById("motif-field").classList.add("is-invalid"); m.focus(); return; }
+        current.state = "non_conforme"; close(); render();
+        EDUC.toast("Bordereau marqué non conforme. L'étudiant a reçu le motif. S'il le remplace, cette version et votre décision restent conservées dans l'historique.", "x-circle");
+      });
+      render();
+    });
+  </script>
+</body>
+</html>

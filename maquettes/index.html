@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Maquettes L0</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+  <style>
+    .toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .toc .card { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .toc h3 { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .toc h3 .ico { width: 34px; height: 34px; border-radius: 9px; background: var(--blue-50); color: var(--blue); display: grid; place-items: center; }
+    .toc p { font-size: 13.5px; color: var(--text-2); flex: 1; }
+    .toc .row { display: flex; gap: 8px; margin-top: 8px; }
+    .group-title { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 28px 0 12px; }
+    .check-list { margin: 0; padding-left: 20px; color: var(--text-2); font-size: 14px; display: grid; gap: 6px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__emblem" src="assets/brand/emblem.png" alt="Emblème EDUC_INSTITUT">
+        <span class="brand__name">EDUC_INSTITUT</span>
+      </a>
+      <span class="test-flag"><i data-lucide="flask-conical" class="icon"></i>LOT L0 · MAQUETTES À VALIDER</span>
+    </div>
+  </header>
+
+  <main class="container" style="padding:36px 0 64px">
+    <h1 style="font-size:30px">Maquettes des écrans clés</h1>
+    <p style="color:var(--text-2);margin-top:8px;max-width:760px">Maquettes interactives réalisées en HTML/CSS à partir de la maquette de référence et du logo officiel. Elles servent uniquement à <strong>valider l'apparence et les parcours</strong> : aucune donnée n'est enregistrée et toutes les données affichées sont <strong>fictives</strong>.</p>
+
+    <div class="group-title">Nouveautés L0-bis : sections autonomes et bordereaux (à valider)</div>
+    <div class="toc">
+      <article class="card"><h3><span class="ico"><i data-lucide="network" class="icon"></i></span>Espace Établissement</h3><p><span class="badge badge--info badge--plain">Nouveau</span> Statistiques globales uniquement (D30), création d'une section avec code unique généré automatiquement et invitation du responsable, types de frais (D34), communiqués d'établissement (D38).</p><div class="row"><a class="btn btn--primary btn--sm" href="etablissement.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=etablissement.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="receipt" class="icon"></i></span>Mes bordereaux (étudiant)</h3><p><span class="badge badge--info badge--plain">Nouveau</span> Photo prise avec la caméra intégrée à EDUC_INSTITUT ou fichier importé ; lecture automatique des informations du bordereau ; copie PDF ; historique conservé en cas de remplacement.</p><div class="row"><a class="btn btn--primary btn--sm" href="etudiant-bordereaux.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=etudiant-bordereaux.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="file-check" class="icon"></i></span>Vérification des bordereaux (section)</h3><p><span class="badge badge--info badge--plain">Nouveau</span> Bordereaux des étudiants de la section uniquement, filtres, « Justificatif vérifié » ou « Non conforme » avec motif, versions précédentes conservées.</p><div class="row"><a class="btn btn--primary btn--sm" href="section-bordereaux.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=section-bordereaux.html">Aperçu mobile</a></div></article>
+    </div>
+
+    <div class="group-title">Site public et inscription</div>
+    <div class="toc">
+      <article class="card"><h3><span class="ico"><i data-lucide="home" class="icon"></i></span>Accueil</h3><p>Page d'accueil, présentation des trois espaces et de l'établissement pilote.</p><div class="row"><a class="btn btn--primary btn--sm" href="accueil.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=accueil.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="users" class="icon"></i></span>Choix du profil</h3><p>Trois cartes avec photographies réalistes : Étudiant, Enseignant, Section.</p><div class="row"><a class="btn btn--primary btn--sm" href="profils.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=profils.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="graduation-cap" class="icon"></i></span>Inscription étudiant</h3><p><span class="badge badge--warning badge--plain">Mis à jour</span> Les 9 sections de l'ISS/KIN et les promotions L1 à M2 ; la demande est transmise à la section choisie.</p><div class="row"><a class="btn btn--primary btn--sm" href="inscription-etudiant.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=inscription-etudiant.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="presentation" class="icon"></i></span>Inscription enseignant</h3><p><span class="badge badge--warning badge--plain">Mis à jour</span> Une ou plusieurs sections (D32), matières et promotions demandées section par section.</p><div class="row"><a class="btn btn--primary btn--sm" href="inscription-enseignant.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=inscription-enseignant.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="log-in" class="icon"></i></span>Connexion</h3><p>Connexion par e-mail (D7), mot de passe oublié, états « en attente » et « suspendu ». Choix du compte de test.</p><div class="row"><a class="btn btn--primary btn--sm" href="connexion.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=connexion.html">Aperçu mobile</a></div></article>
+    </div>
+
+    <div class="group-title">Espaces connectés</div>
+    <div class="toc">
+      <article class="card"><h3><span class="ico"><i data-lucide="building-2" class="icon"></i></span>Tableau de bord Section</h3><p><span class="badge badge--warning badge--plain">Mis à jour</span> Un espace indépendant pour chaque section, avec les mêmes fonctionnalités : ouvrez-le pour Statistique, Gestion des entreprises ou Sciences de transport. Seules les données de la section connectée sont visibles.</p><div class="row"><a class="btn btn--primary btn--sm" href="section.html">Statistique</a><a class="btn btn--outline btn--sm" href="section.html?s=ge">Gestion des entreprises</a><a class="btn btn--outline btn--sm" href="section.html?s=st">Transport</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=section.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="clipboard-check" class="icon"></i></span>Validation des notes</h3><p>Circuit officiel (D5) : examen d'une feuille, validation qui la rend visible ou renvoi commenté, historique.</p><div class="row"><a class="btn btn--primary btn--sm" href="section-notes.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=section-notes.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="presentation" class="icon"></i></span>Tableau de bord Enseignant</h3><p><span class="badge badge--warning badge--plain">Mis à jour</span> Enseignant rattaché à 2 sections avec un seul compte ; cours regroupés par section.</p><div class="row"><a class="btn btn--primary btn--sm" href="enseignant.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=enseignant.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="graduation-cap" class="icon"></i></span>Tableau de bord Étudiant</h3><p><span class="badge badge--warning badge--plain">Mis à jour</span> Section et promotion affichées, carte « Mes bordereaux » ; notes officielles et résultats d'exercices séparés, correction automatique.</p><div class="row"><a class="btn btn--primary btn--sm" href="etudiant.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=etudiant.html">Aperçu mobile</a></div></article>
+      <article class="card"><h3><span class="ico"><i data-lucide="server-cog" class="icon"></i></span>Administration plateforme</h3><p><span class="badge badge--warning badge--plain">Mis à jour</span> Groupe KEDO : crée les établissements et leur administrateur d'établissement ; effectifs globaux ; accès d'assistance autorisé par la section ou l'établissement (D40).</p><div class="row"><a class="btn btn--primary btn--sm" href="plateforme.html">Ouvrir</a><a class="btn btn--outline btn--sm" href="apercu-mobile.html?p=plateforme.html">Aperçu mobile</a></div></article>
+    </div>
+
+    <div class="group-title">Décisions du Groupe KEDO visibles dans les maquettes</div>
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr><th>Décisions</th><th>Ce qu'il faut vérifier</th><th>Où</th></tr></thead>
+          <tbody>
+            <tr><td class="td-main"><strong>D1, D23, D27, D40</strong></td><td data-label="À vérifier">Plateforme : établissements, effectifs globaux uniquement ; accès d'assistance en lecture seule, 24 h, autorisé par la section (données) ou l'établissement (configuration)</td><td data-label="Où"><a href="plateforme.html">Plateforme</a></td></tr>
+            <tr><td class="td-main"><strong>D29, D30, D34, D38, P1</strong></td><td data-label="À vérifier">Établissement : statistiques globales sans données confidentielles ; création de section avec code généré automatiquement et invitation ; types de frais ; communiqués d'établissement</td><td data-label="Où"><a href="etablissement.html">Établissement</a></td></tr>
+            <tr><td class="td-main"><strong>D31, D32, D4, P3</strong></td><td data-label="À vérifier">Comptes personnels ; enseignant dans plusieurs sections avec un seul compte, rattachement validé par chaque section ; espace indépendant par section</td><td data-label="Où"><a href="inscription-enseignant.html">Inscription enseignant</a> · <a href="section.html">Section</a> · <a href="section.html?s=ge">autre section</a></td></tr>
+            <tr><td class="td-main"><strong>D5, D6, D25, D26, D28</strong></td><td data-label="À vérifier">Circuit des notes ; résultats d'exercices séparés des notes officielles ; demande de rectification</td><td data-label="Où"><a href="section-notes.html">Notes</a> · <a href="enseignant.html">Enseignant</a> · <a href="etudiant.html">Étudiant</a></td></tr>
+            <tr><td class="td-main"><strong>D7, D37</strong></td><td data-label="À vérifier">Connexion par e-mail ; 9 sections de l'ISS/KIN et promotions L1 à M2 (à confirmer avec l'ISS/KIN)</td><td data-label="Où"><a href="connexion.html">Connexion</a> · <a href="inscription-etudiant.html">Inscription étudiant</a></td></tr>
+            <tr><td class="td-main"><strong>D33, D35, D36, D41, D42, D43, P2, E5</strong></td><td data-label="À vérifier">Photo avec la caméra d'EDUC_INSTITUT ; lecture assistée de la date, de la référence, du montant et de la banque, modifiables ; copie PDF ; historique des versions ; aucun effet sur l'accès ; jamais de validation automatique du paiement</td><td data-label="Où"><a href="etudiant-bordereaux.html">Mes bordereaux</a> · <a href="section-bordereaux.html">Vérification</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="group-title">Points d'attention pour la validation</div>
+    <section class="card" style="padding:20px">
+      <ul class="check-list">
+        <li><strong>Logo</strong> : emblème officiel détouré (fond blanc retiré, forme et couleurs inchangées), toujours séparé du nom. Sur la barre latérale bleu marine, il est posé sur un fond blanc pour rester fidèle.</li>
+        <li><strong>Photographies</strong> : photos réelles et gratuites (licence Pexels), provisoires pour les maquettes. Crédits dans <code>assets/photos/CREDITS.md</code> (D16).</li>
+        <li><strong>Langue</strong> : maquettes en français. Le sélecteur FR | EN est placé ; la traduction anglaise complète arrive au lot L1.</li>
+        <li><strong>Boutons « Écran prévu au lot… »</strong> : les écrans hors périmètre L0 affichent un message indiquant le lot concerné. Aucun bouton n'est purement décoratif.</li>
+        <li><strong>Sections de l'ISS/KIN</strong> : les 9 sections et leurs codes (ISSKIN-STAT…) sont une base de travail ; liste définitive à confirmer avec l'ISS/KIN (D37). Les matières affichées sont fictives.</li>
+        <li><strong>Lecture automatique</strong> : dans la maquette, elle s'exécute dans le navigateur pour la démonstration (connexion Internet requise) ; dans l'application, elle sera faite sur le serveur EDUC_INSTITUT avec un logiciel libre, sans service tiers (D43). Sur ordinateur sans caméra, utilisez « Essayer avec le bordereau d'exemple ».</li>
+        <li><strong>Bordereaux</strong> : l'image de bordereau est un exemple fictif. Le dépôt ne vaut pas validation du paiement et n'a aucun effet sur l'accès (D35). Aucun paiement n'est géré par la plateforme.</li>
+        <li><strong>Responsive</strong> : sous 1024 px, la barre latérale devient un menu coulissant ; sous 760 px, les tableaux deviennent des cartes empilées.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

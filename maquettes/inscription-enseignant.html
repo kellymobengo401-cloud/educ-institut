@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDUC_INSTITUT — Inscription enseignant</title>
+  <link rel="icon" href="assets/brand/emblem.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="assets/js/referentiel-test.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <div class="mock-bar">Maquette L0, à valider par le Groupe KEDO · <a href="index.html">← Sommaire des maquettes</a></div>
+
+  <header class="auth-header">
+    <div class="container auth-header__inner">
+      <a class="brand" href="accueil.html">
+        <img class="brand__emblem" src="assets/brand/emblem.png" alt="Emblème EDUC_INSTITUT">
+        <span class="brand__name">EDUC_INSTITUT</span>
+      </a>
+      <div class="auth-header__actions">
+        <div class="lang"><button aria-pressed="true" data-lang-btn="fr">FR</button><span>|</span><button aria-pressed="false" data-lang-btn="en">EN</button></div>
+        <a class="btn btn--ghost btn--sm" href="connexion.html">Déjà inscrit ? Se connecter</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container auth-wrap">
+    <aside class="card auth-aside">
+      <img src="assets/photos/profil-enseignant.jpg" alt="Enseignante en situation de cours">
+      <div class="auth-aside__body">
+        <h2>Espace Enseignant</h2>
+        <p>Publiez vos supports, préparez exercices et interrogations, saisissez et transmettez vos notes.</p>
+        <ol class="steps">
+          <li><b>1</b><span>Vous choisissez votre ou vos sections, puis les matières et promotions que vous y enseignez.</span></li>
+          <li><b>2</b><span>Votre compte passe au statut <strong>En attente de validation</strong>.</span></li>
+          <li><b>3</b><span><strong>Chaque section</strong> valide votre rattachement et confirme vos affectations, indépendamment des autres.</span></li>
+          <li><b>4</b><span>Un seul compte : vous n'accédez qu'aux cours qui vous sont attribués, section par section.</span></li>
+        </ol>
+      </div>
+    </aside>
+
+    <section class="card auth-form">
+      <div id="form-view">
+        <div class="auth-form__head">
+          <h1>Inscription enseignant</h1>
+          <p>Les champs marqués <span style="color:var(--danger)">*</span> sont obligatoires.</p>
+        </div>
+
+        <form id="teacher-form" novalidate>
+          <div class="form-section">
+            <div class="form-section__title"><span class="form-section__num">1</span>Identité</div>
+            <div class="form-grid">
+              <div class="field"><label for="nom">Nom <span class="req">*</span></label><input class="input" id="nom" name="nom" required><span class="error"></span></div>
+              <div class="field"><label for="postnom">Postnom <span class="req">*</span></label><input class="input" id="postnom" name="postnom" required><span class="error"></span></div>
+              <div class="field"><label for="prenom">Prénom <span class="req">*</span></label><input class="input" id="prenom" name="prenom" required><span class="error"></span></div>
+              <div class="field"><label for="tel">Téléphone <span class="req">*</span></label><input class="input" id="tel" name="tel" type="tel" required placeholder="+243 …"><span class="error"></span></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section__title"><span class="form-section__num">2</span>Établissement et fonction</div>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="etab">Établissement <span class="req">*</span></label>
+                <select class="input" id="etab" name="etab" required></select>
+                <span class="error"></span>
+              </div>
+              <div class="field">
+                <label for="fonction">Fonction académique <span class="req">*</span></label>
+                <select class="input" id="fonction" name="fonction" required>
+                  <option value="">Sélectionner une fonction</option>
+                  <option>Professeur ordinaire</option><option>Professeur</option><option>Professeur associé</option>
+                  <option>Chef de travaux</option><option>Assistant</option><option>Chargé de cours</option>
+                </select>
+                <span class="hint">Liste à confirmer par le Groupe KEDO.</span>
+                <span class="error"></span>
+              </div>
+              <div class="field span-2">
+                <label>Section(s) de rattachement <span class="req">*</span></label>
+                <div class="chips" id="sections" data-min-checked="1"><span class="hint">Choisissez d'abord l'établissement.</span></div>
+                <span class="hint">Vous pouvez enseigner dans plusieurs sections avec un seul compte.</span>
+                <span class="error">Sélectionnez au moins une section.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section__title"><span class="form-section__num">3</span>Enseignements demandés, par section</div>
+            <div class="alert alert--info" style="margin-bottom:16px"><i data-lucide="info" class="icon"></i><div>Ces choix constituent une <strong>demande</strong>. Chaque section vérifie et confirme les affectations qui la concernent.</div></div>
+            <div id="per-section" style="display:grid;gap:14px"><p class="hint">Sélectionnez d'abord au moins une section.</p></div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section__title"><span class="form-section__num">4</span>Identifiants de connexion</div>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="email">Adresse e-mail (identifiant) <span class="req">*</span></label>
+                <input class="input" id="email" name="email" type="email" required autocomplete="email">
+                <span class="error"></span>
+              </div>
+              <div class="field">
+                <label for="password">Mot de passe <span class="req">*</span></label>
+                <div class="input-wrap"><input class="input" id="password" name="password" type="password" required autocomplete="new-password"><button type="button" class="icon-btn" data-action="toggle-password" aria-label="Afficher le mot de passe"><i data-lucide="eye" class="icon"></i></button></div>
+                <div class="pw-meter"><span id="pw-meter"></span></div>
+                <span class="error"></span>
+              </div>
+              <div class="field">
+                <label for="password2">Confirmation du mot de passe <span class="req">*</span></label>
+                <input class="input" id="password2" name="password2" type="password" required autocomplete="new-password">
+                <span class="error"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-form__foot">
+            <a href="profils.html" class="btn btn--ghost"><i data-lucide="arrow-left" class="icon"></i>Changer de profil</a>
+            <button class="btn btn--primary btn--lg" type="submit">Soumettre ma demande</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="success-view" hidden>
+        <div class="empty" style="padding:24px 8px">
+          <span class="stat__ico tint-orange" style="margin:0 auto 14px;width:64px;height:64px;border-radius:50%"><i data-lucide="hourglass" class="icon" style="width:28px;height:28px;color:var(--warning)"></i></span>
+          <h1 style="font-size:24px">Demande envoyée</h1>
+          <p style="color:var(--text-2);margin:10px auto 18px;max-width:480px">Votre compte est <span class="badge badge--warning">En attente de validation</span><br>Demandes transmises à : <strong id="recap"></strong>.<br>Chaque section traitera votre demande séparément.</p>
+          <a class="btn btn--outline" href="accueil.html">Retour à l'accueil</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const R = window.REFERENTIEL_TEST;
+      const etab = document.getElementById("etab");
+      const secBox = document.getElementById("sections"), perSection = document.getElementById("per-section");
+      const chipList = (items, name) => items.map((t) => `<label class="chip"><input type="checkbox" name="${name}" value="${t}">${t}</label>`).join("");
+      const renderPerSection = () => {
+        const e = R[etab.value];
+        const chosen = [...secBox.querySelectorAll("input:checked")].map((i) => i.value);
+        if (!e || !chosen.length) { perSection.innerHTML = '<p class="hint">Sélectionnez d\'abord au moins une section.</p>'; return; }
+        perSection.innerHTML = chosen.map((k) => {
+          const s = e.sections[k];
+          return `<div class="card" style="padding:16px;box-shadow:none;background:var(--surface)">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <strong style="color:var(--navy)">${s.nom}</strong><span class="badge badge--neutral badge--plain">${s.code}</span></div>
+            <div class="form-grid">
+              <div class="field span-2"><label>Matières <span class="req">*</span></label><div class="chips" data-min-checked="1">${chipList(s.matieres, "m-" + k)}</div><span class="error">Au moins une matière pour cette section.</span></div>
+              <div class="field span-2"><label>Promotions <span class="req">*</span></label><div class="chips" data-min-checked="1">${chipList(s.promotions, "p-" + k)}</div><span class="error">Au moins une promotion pour cette section.</span></div>
+            </div></div>`;
+        }).join("");
+      };
+      fillSelect(etab, Object.entries(R).map(([k, v]) => [k, v.nom]), "Sélectionner un établissement");
+      etab.disabled = false;
+      etab.addEventListener("change", () => {
+        const e = R[etab.value];
+        secBox.innerHTML = e ? Object.entries(e.sections).map(([k, v]) => `<label class="chip"><input type="checkbox" value="${k}">${v.nom}</label>`).join("")
+                             : '<span class="hint">Choisissez d\'abord l\'établissement.</span>';
+        renderPerSection();
+      });
+      secBox.addEventListener("change", renderPerSection);
+      bindPasswordMeter(document.getElementById("password"), document.getElementById("pw-meter"));
+      document.getElementById("teacher-form").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (!validateForm(ev.target)) { EDUC.toast("Veuillez corriger les champs signalés.", "alert-circle"); return; }
+        const e = R[etab.value];
+        document.getElementById("recap").textContent = [...secBox.querySelectorAll("input:checked")].map((i) => e.sections[i.value].nom).join(", ");
+        document.getElementById("form-view").hidden = true;
+        document.getElementById("success-view").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>
