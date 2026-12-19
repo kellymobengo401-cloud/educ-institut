@@ -17,8 +17,22 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
 ];
 
+/**
+ * Développement uniquement : autorise l'ouverture du site depuis un autre appareil du réseau
+ * local (téléphone), à l'adresse donnée par APP_URL (ex. http://10.56.10.130:3000).
+ */
+const hoteDev = (() => {
+  try {
+    const h = new URL(process.env.APP_URL ?? "").hostname;
+    return h && h !== "localhost" ? [h] : [];
+  } catch {
+    return [];
+  }
+})();
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: hoteDev,
   serverExternalPackages: ["@node-rs/argon2"],
   turbopack: {
     rules: {
