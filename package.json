@@ -16,7 +16,8 @@
     "compte:secretariat": "tsx --conditions=react-server scripts/creer-secretariat.ts",
     "taches": "tsx --conditions=react-server scripts/taches.ts",
     "brevo:verifier": "tsx --conditions=react-server scripts/verifier-brevo.ts",
-    "demo:comptes": "tsx --conditions=react-server scripts/demo-comptes.ts"
+    "demo:comptes": "tsx --conditions=react-server scripts/demo-comptes.ts",
+    "email:tester": "tsx --conditions=react-server scripts/tester-email.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
