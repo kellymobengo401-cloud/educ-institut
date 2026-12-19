@@ -2,6 +2,7 @@ import { Home, LogOut } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { actionDeconnexion } from "@/app/actions/public";
+import { actionNotificationsLues } from "@/app/actions/publications";
 import { Brand } from "@/components/brand/Brand";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { AppShell } from "@/components/shell/AppShell";
@@ -12,6 +13,8 @@ import { Link } from "@/i18n/navigation";
 import { NAVIGATION, isSpace } from "@/config/navigation";
 import { exigerEspace } from "@/lib/auth/session";
 import { nomComplet } from "@/lib/comptes/commun";
+import { dateHeure } from "@/lib/format";
+import { notificationsDe } from "@/lib/publications/lecture";
 
 /**
  * Mise en page commune aux quatre espaces (Secrétariat, Section, Enseignant, Étudiant).
@@ -28,6 +31,12 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
   const u = session.utilisateur;
   const sections = u.rattachements.filter((r) => session.acces.sections.includes(r.sectionId)).map((r) => r.section.nom);
   const sousTitre = espace === "secretariat" ? "ISS/KIN" : sections.join(" · ") || "ISS/KIN";
+  const { items, nonLues } = await notificationsDe(u.id);
+  const notifs = items.map((n) => ({
+    id: n.id, lue: !!n.luLe, date: dateHeure(n.creeLe, locale),
+    texte: t.has(n.cleMessage) ? t(n.cleMessage, (n.parametres ?? {}) as Record<string, string>) : n.cleMessage,
+    lien: n.lien?.startsWith("/annonces") ? `/${espace}${n.lien}` : n.lien,
+  }));
 
   const sidebar = (
     <>
@@ -55,7 +64,7 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
     <>
       <span className="muted" style={{ fontSize: 13.5 }}>{t("shell.signedInAs", { nom: nomComplet(u) })}</span>
       <LanguageSwitcher />
-      <NotificationsBell labels={{ title: t("shell.notifications"), empty: t("shell.noNotifications"), soon: t("shell.notifSoon") }} />
+      <NotificationsBell labels={{ title: t("shell.notifications"), empty: t("shell.noNotifications"), markAllRead: t("shell.markAllRead") }} items={notifs} nonLues={nonLues} marquerLues={actionNotificationsLues} />
       <form action={actionDeconnexion.bind(null, locale)}>
         <button type="submit" className="icon-btn" aria-label={t("shell.logout")} title={t("shell.logout")}><Icon as={LogOut} /></button>
       </form>

@@ -124,7 +124,6 @@
     "myProfile": "Mon profil",
     "settings": "Paramètres",
     "publicSite": "Site public",
-    "notifSoon": "Le centre de notifications est livré au lot L7.",
     "logout": "Déconnexion",
     "signedInAs": "Connecté : {nom}"
   },
@@ -264,7 +263,12 @@
     "suivi_introuvable": "Aucune demande ne correspond à ces informations.",
     "code_invalide": "Code invalide ou expiré.",
     "code_bloque": "Trop d’essais : ce code est bloqué. Demandez un nouveau code.",
-    "renvoi_non_disponible": "Seuls les e-mails contenant un code peuvent être renvoyés."
+    "renvoi_non_disponible": "Seuls les e-mails contenant un code peuvent être renvoyés.",
+    "titre_court": "Titre trop court (3 caractères au moins).",
+    "contenu_court": "Contenu trop court (10 caractères au moins).",
+    "public_requis": "Choisissez au moins un public.",
+    "date_passee": "La date de programmation doit être dans le futur.",
+    "non_modifiable": "Cette publication ne peut plus être modifiée."
   },
   "compte": {
     "champs": {
@@ -519,6 +523,137 @@
     },
     "journal": {
       "intro": "Les 200 dernières actions enregistrées."
+    }
+  },
+  "notifications": {
+    "publication_soumise": "Nouvelle publication à examiner : « {titre} » ({section}).",
+    "publication_examiner": "Votre publication « {titre} » est en cours d'examen.",
+    "publication_approuver": "Publication approuvée : « {titre} ». Vous pouvez la publier ou la programmer.",
+    "publication_corriger": "Corrections demandées pour « {titre} » : {motif}",
+    "publication_rejeter": "Publication refusée : « {titre} ». Motif : {motif}",
+    "publication_nouvelle": "Nouvelle annonce : « {titre} ».",
+    "publication_urgente": "Annonce URGENTE : « {titre} »."
+  },
+  "publications": {
+    "statuts": {
+      "BROUILLON": "Brouillon",
+      "SOUMISE": "Soumise",
+      "EN_EXAMEN": "En examen",
+      "CORRECTIONS_DEMANDEES": "Corrections demandées",
+      "APPROUVEE_A_PUBLIER": "Approuvée – en attente de publication",
+      "PROGRAMMEE": "Programmée",
+      "REJETEE": "Rejetée",
+      "PUBLIEE": "Publiée",
+      "RETIREE": "Retirée"
+    },
+    "decisions": {
+      "SOUMISE": "Soumise au Secrétariat",
+      "PRISE_EN_EXAMEN": "Prise en examen",
+      "APPROUVEE": "Approuvée",
+      "REJETEE": "Rejetée",
+      "CORRECTIONS_DEMANDEES": "Corrections demandées",
+      "PROGRAMMEE": "Programmée",
+      "PROGRAMMATION_ANNULEE": "Programmation annulée",
+      "PUBLIEE": "Publiée",
+      "RETIREE": "Retirée"
+    },
+    "types": {
+      "COMMUNIQUE": "Communiqué",
+      "ANNONCE": "Annonce",
+      "AFFICHE": "Affiche",
+      "AVIS": "Avis"
+    },
+    "categories": {
+      "CALENDRIER_ACADEMIQUE": "Calendrier académique",
+      "INSCRIPTIONS": "Inscriptions",
+      "DIRECTIVE": "Directive",
+      "PROGRAMME_OFFICIEL": "Programme officiel",
+      "EXAMENS": "Examens",
+      "RESULTATS": "Résultats",
+      "ADMINISTRATIF": "Administratif",
+      "AUTRE": "Autre"
+    },
+    "publics": {
+      "TOUS": "Tout le monde",
+      "ETUDIANTS": "Étudiants",
+      "ENSEIGNANTS": "Enseignants",
+      "RESPONSABLES": "Responsables de section"
+    },
+    "champs": {
+      "titre": "Titre",
+      "contenu": "Contenu",
+      "type": "Type",
+      "categorie": "Catégorie",
+      "urgente": "Annonce urgente (affichée en priorité)",
+      "sections": "Sections ciblées",
+      "sectionsAide": "Aucune section cochée = toutes les sections (annonce générale).",
+      "promotions": "Promotions ciblées",
+      "promotionsAide": "Aucune promotion cochée = toute la section.",
+      "publics": "Public",
+      "programmerLe": "Programmer pour le (heure de Kinshasa)",
+      "programmerAide": "Laisser vide pour publier immédiatement.",
+      "motif": "Motif (communiqué à la section)"
+    },
+    "nouvelle": "Nouvelle publication",
+    "modifier": "Modifier",
+    "enregistrer": "Enregistrer le brouillon",
+    "enregistrerModifs": "Enregistrer les modifications",
+    "publierDirect": "Publier",
+    "programmerBouton": "Programmer",
+    "actions": {
+      "soumettre": "Soumettre au Secrétariat",
+      "publier": "Publier maintenant",
+      "programmer": "Programmer",
+      "annuler": "Annuler la programmation",
+      "retirer": "Retirer",
+      "examiner": "Prendre en examen",
+      "approuver": "Approuver",
+      "corriger": "Demander des corrections",
+      "rejeter": "Rejeter"
+    },
+    "fait": {
+      "creee": "Publication enregistrée.",
+      "modifiee": "Modifications enregistrées.",
+      "resoumission": "Modification après approbation : la publication est repassée en brouillon et doit être soumise de nouveau. La version approuvée reste dans l'historique.",
+      "soumettre": "Publication soumise au Secrétariat académique.",
+      "publier": "Publication en ligne.",
+      "programmer": "Publication programmée.",
+      "annuler": "Programmation annulée.",
+      "retirer": "Publication retirée.",
+      "examiner": "Publication prise en examen.",
+      "approuver": "Publication approuvée. Elle sera publiée par la section.",
+      "corriger": "Corrections demandées à la section.",
+      "rejeter": "Publication rejetée."
+    },
+    "approbationNote": "L'approbation ne publie pas : la section publie ensuite elle-même, ou programme la publication.",
+    "sectionNote": "Vos publications sont soumises au Secrétariat académique. Une fois approuvées, vous les publiez ou les programmez.",
+    "secretariatNote": "Vos annonces sont publiées sans validation. Une annonce sans section cochée est visible dans les 8 sections.",
+    "aucune": "Aucune publication.",
+    "aucuneAnnonce": "Aucune annonce pour le moment.",
+    "ouvrir": "Ouvrir",
+    "retour": "Retour",
+    "aExaminer": "À examiner",
+    "traitees": "Décisions récentes",
+    "historique": "Historique",
+    "versions": "Versions",
+    "version": "Version {n}",
+    "versionApprouvee": "version approuvée",
+    "cibles": "Diffusion",
+    "toutesSections": "Toutes les sections",
+    "touteSection": "toute la section",
+    "auteur": "Auteur",
+    "soumiseLe": "Soumise le",
+    "approuveeLe": "Approuvée le",
+    "publieeLe": "Publiée le",
+    "programmeeLe": "Programmée pour le",
+    "urgente": "Urgent",
+    "secretariat": "Secrétariat académique",
+    "origine": "Origine",
+    "colonnes": {
+      "titre": "Titre",
+      "section": "Section",
+      "statut": "Statut",
+      "date": "Mise à jour"
     }
   }
 }

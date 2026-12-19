@@ -124,7 +124,6 @@
     "myProfile": "My profile",
     "settings": "Settings",
     "publicSite": "Public site",
-    "notifSoon": "The notification centre is delivered in lot L7.",
     "logout": "Sign out",
     "signedInAs": "Signed in: {nom}"
   },
@@ -264,7 +263,12 @@
     "suivi_introuvable": "No request matches this information.",
     "code_invalide": "Invalid or expired code.",
     "code_bloque": "Too many attempts: this code is blocked. Request a new code.",
-    "renvoi_non_disponible": "Only emails containing a code can be resent."
+    "renvoi_non_disponible": "Only emails containing a code can be resent.",
+    "titre_court": "Title too short (at least 3 characters).",
+    "contenu_court": "Content too short (at least 10 characters).",
+    "public_requis": "Choose at least one audience.",
+    "date_passee": "The scheduled date must be in the future.",
+    "non_modifiable": "This publication can no longer be edited."
   },
   "compte": {
     "champs": {
@@ -519,6 +523,137 @@
     },
     "journal": {
       "intro": "The last 200 recorded actions."
+    }
+  },
+  "notifications": {
+    "publication_soumise": "New publication to review: “{titre}” ({section}).",
+    "publication_examiner": "Your publication “{titre}” is under review.",
+    "publication_approuver": "Publication approved: “{titre}”. You can publish or schedule it.",
+    "publication_corriger": "Corrections requested for “{titre}”: {motif}",
+    "publication_rejeter": "Publication declined: “{titre}”. Reason: {motif}",
+    "publication_nouvelle": "New announcement: “{titre}”.",
+    "publication_urgente": "URGENT announcement: “{titre}”."
+  },
+  "publications": {
+    "statuts": {
+      "BROUILLON": "Draft",
+      "SOUMISE": "Submitted",
+      "EN_EXAMEN": "Under review",
+      "CORRECTIONS_DEMANDEES": "Corrections requested",
+      "APPROUVEE_A_PUBLIER": "Approved – awaiting publication",
+      "PROGRAMMEE": "Scheduled",
+      "REJETEE": "Declined",
+      "PUBLIEE": "Published",
+      "RETIREE": "Withdrawn"
+    },
+    "decisions": {
+      "SOUMISE": "Submitted to the Secretariat",
+      "PRISE_EN_EXAMEN": "Taken under review",
+      "APPROUVEE": "Approved",
+      "REJETEE": "Declined",
+      "CORRECTIONS_DEMANDEES": "Corrections requested",
+      "PROGRAMMEE": "Scheduled",
+      "PROGRAMMATION_ANNULEE": "Schedule cancelled",
+      "PUBLIEE": "Published",
+      "RETIREE": "Withdrawn"
+    },
+    "types": {
+      "COMMUNIQUE": "Press release",
+      "ANNONCE": "Announcement",
+      "AFFICHE": "Poster",
+      "AVIS": "Notice"
+    },
+    "categories": {
+      "CALENDRIER_ACADEMIQUE": "Academic calendar",
+      "INSCRIPTIONS": "Registrations",
+      "DIRECTIVE": "Directive",
+      "PROGRAMME_OFFICIEL": "Official programme",
+      "EXAMENS": "Exams",
+      "RESULTATS": "Results",
+      "ADMINISTRATIF": "Administrative",
+      "AUTRE": "Other"
+    },
+    "publics": {
+      "TOUS": "Everyone",
+      "ETUDIANTS": "Students",
+      "ENSEIGNANTS": "Teachers",
+      "RESPONSABLES": "Section managers"
+    },
+    "champs": {
+      "titre": "Title",
+      "contenu": "Content",
+      "type": "Type",
+      "categorie": "Category",
+      "urgente": "Urgent announcement (shown first)",
+      "sections": "Target sections",
+      "sectionsAide": "No section ticked = all sections (general announcement).",
+      "promotions": "Target class years",
+      "promotionsAide": "No class year ticked = the whole section.",
+      "publics": "Audience",
+      "programmerLe": "Schedule for (Kinshasa time)",
+      "programmerAide": "Leave empty to publish now.",
+      "motif": "Reason (sent to the section)"
+    },
+    "nouvelle": "New publication",
+    "modifier": "Edit",
+    "enregistrer": "Save draft",
+    "enregistrerModifs": "Save changes",
+    "publierDirect": "Publish",
+    "programmerBouton": "Schedule",
+    "actions": {
+      "soumettre": "Submit to the Secretariat",
+      "publier": "Publish now",
+      "programmer": "Schedule",
+      "annuler": "Cancel schedule",
+      "retirer": "Withdraw",
+      "examiner": "Take under review",
+      "approuver": "Approve",
+      "corriger": "Request corrections",
+      "rejeter": "Decline"
+    },
+    "fait": {
+      "creee": "Publication saved.",
+      "modifiee": "Changes saved.",
+      "resoumission": "Edited after approval: the publication is back to draft and must be submitted again. The approved version stays in the history.",
+      "soumettre": "Publication submitted to the Academic Secretariat.",
+      "publier": "Publication is live.",
+      "programmer": "Publication scheduled.",
+      "annuler": "Schedule cancelled.",
+      "retirer": "Publication withdrawn.",
+      "examiner": "Publication taken under review.",
+      "approuver": "Publication approved. The section will publish it.",
+      "corriger": "Corrections requested from the section.",
+      "rejeter": "Publication declined."
+    },
+    "approbationNote": "Approval does not publish: the section then publishes it, or schedules it.",
+    "sectionNote": "Your publications are submitted to the Academic Secretariat. Once approved, you publish or schedule them.",
+    "secretariatNote": "Your announcements are published without review. An announcement with no section ticked is visible in all 8 sections.",
+    "aucune": "No publication.",
+    "aucuneAnnonce": "No announcement yet.",
+    "ouvrir": "Open",
+    "retour": "Back",
+    "aExaminer": "To review",
+    "traitees": "Recent decisions",
+    "historique": "History",
+    "versions": "Versions",
+    "version": "Version {n}",
+    "versionApprouvee": "approved version",
+    "cibles": "Audience",
+    "toutesSections": "All sections",
+    "touteSection": "whole section",
+    "auteur": "Author",
+    "soumiseLe": "Submitted on",
+    "approuveeLe": "Approved on",
+    "publieeLe": "Published on",
+    "programmeeLe": "Scheduled for",
+    "urgente": "Urgent",
+    "secretariat": "Academic Secretariat",
+    "origine": "Origin",
+    "colonnes": {
+      "titre": "Title",
+      "section": "Section",
+      "statut": "Status",
+      "date": "Updated"
     }
   }
 }
