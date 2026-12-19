@@ -1,0 +1,9 @@
+# Jamais envoyés à Vercel : secrets, sauvegardes, fichiers locaux
+.env
+.env.*
+!.env.example
+.secrets/
+storage/
+.next/
+node_modules/
+coverage/
