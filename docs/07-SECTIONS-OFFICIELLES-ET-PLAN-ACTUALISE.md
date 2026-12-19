@@ -327,3 +327,46 @@ Restaurer `educ_institut-avant-M1-20261219-191631.dump` (`pg_restore --clean`) e
 - Votre retour sur M1.
 - L'autorisation d'un **commit Git local « M1 »**. Les fichiers sont modifiés mais **non commités** : le commit autorisé ne concernait que R0.
 - L'autorisation de lancer **M2**.
+
+## 11. Rapport du développement autonome (19/12/2026, soir)
+
+Autorisation : « avancer de manière autonome sur l'ensemble du plan », avec les 8 conditions. Commits **locaux uniquement** (aucun envoi sur GitHub).
+
+### 11.1 Réalisé et testé
+
+| Lot | Contenu | Commit |
+|---|---|---|
+| M2 | Établissement unique ISS/KIN (DEMO-B supprimé après copie au journal) | ea58a7a |
+| M3 + M4 | Tables des comptes, activation, e-mails, rattachements ; circuit des publications (table Publication complétée) | 399c83f |
+| L2.1 | Bibliothèque serveur : demandes, décisions cloisonnées, code (HMAC, 30 min, 5 essais, renvois 60 s / 3 par h / 5 par j), mot de passe argon2id, renouvellement annuel, rappels J-30/J-7/J-0, expiration sans suppression, suivi | b67b995 |
+| L2.2–L2.5 | Sessions, 4 espaces, pages publiques (connexion, inscriptions, suivi, activation, mot de passe, correction, renouvellement), écrans Section et Secrétariat, scripts et routes protégées | 3015c14 |
+| L2.6–L2.7 | Circuit des publications (P1–P4), annonces générales, notifications réelles | 4ab4ddc |
+| — | Site public : textes ISS/KIN, carte du Secrétariat | 8fc4a77 |
+| R1 | Maquette `secretariat.html` ; Plateforme et Établissement archivées (pages conservées) | a0a5f4b |
+
+**Tests** :
+- 32 tests Vitest : règles, sécurité, circuit complet des comptes, file d'e-mails, publications. Ils tournent sur la base dédiée `educ_institut_test` ; `tests/setup.ts` refuse toute base dont le nom ne finit pas par `_test`.
+- Parcours réels dans Edge contre le serveur branché sur la base de test : comptes **21/21**, publications **12/12**.
+- `tsc` et `eslint` sans erreur ; textes FR/EN à parité (509 clés).
+
+**Base réelle `educ_institut`** : inchangée depuis M4 (0 compte, 9 sections dont 8 actives, 45 promotions, identifiants intacts).
+
+### 11.2 Commandes utiles
+
+- `npm run compte:secretariat -- --email … --nom … --prenom …` : premier compte du Secrétariat. Le code part par e-mail ; il n'est jamais affiché.
+- `npm run taches` : rappels, expirations, file d'e-mails, publications programmées. À lancer chaque jour, et la file toutes les 5 minutes (`-- --file`). Variante HTTP : `POST /api/taches` avec `Authorization: Bearer <CRON_SECRET>`.
+- `npm run brevo:verifier` : vérifie la clé Brevo sans l'afficher.
+- Webhook Brevo : `POST /api/brevo/evenements?cle=<BREVO_WEBHOOK_SECRET>`.
+
+### 11.3 Blocages réels (intervention nécessaire)
+
+1. **Brevo** : compte, domaine authentifié (SPF, DKIM, DMARC), clé API dans `.env`, adresse d'expédition. Tant que ce n'est pas fait, `EMAIL_TRANSPORT=fichier` : **aucun e-mail réel n'est envoyé**. Les messages sont écrits dans `.secrets/emails-dev/` et un bandeau le signale dans les tableaux de bord. L'envoi ne sera déclaré fonctionnel qu'après un véritable e-mail de test reçu (guide : docs/06 §G).
+2. **Liste officielle des facultés** : aucune faculté créée ; la structure permet de les ajouter par une migration additive.
+3. **Hébergement et tâche planifiée** : choisir où l'application tournera et qui appellera `/api/taches`.
+
+### 11.4 Reste à faire (lots suivants)
+
+- Mot de passe oublié (le modèle d'e-mail existe ; l'écran reste à faire).
+- Délégués de section ; profils et paramètres.
+- E-mail des annonces urgentes (P3, prévu plus tard).
+- Lots L3 à L8 : cours, supports, exercices, notes, bordereaux.
