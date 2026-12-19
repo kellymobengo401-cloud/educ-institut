@@ -25,7 +25,7 @@
   </div>
   <div class="phone"><iframe id="frame" title="Aperçu mobile"></iframe></div>
   <script>
-    const allowed = ["etablissement.html", "etudiant-bordereaux.html", "section-bordereaux.html", "accueil.html", "profils.html", "inscription-etudiant.html", "inscription-enseignant.html", "connexion.html", "section.html", "section-notes.html", "enseignant.html", "etudiant.html", "plateforme.html"];
+    const allowed = ["secretariat.html", "etablissement.html", "etudiant-bordereaux.html", "section-bordereaux.html", "accueil.html", "profils.html", "inscription-etudiant.html", "inscription-enseignant.html", "connexion.html", "section.html", "section-notes.html", "enseignant.html", "etudiant.html", "plateforme.html"];
     const p = new URLSearchParams(location.search).get("p");
     const page = allowed.includes(p) ? p : "accueil.html";
     const frame = document.getElementById("frame");

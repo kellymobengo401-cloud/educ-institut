@@ -49,6 +49,27 @@
         { t: "Année académique 2026-2027 ouverte.", d: "Il y a 3 jours", unread: false },
       ],
     },
+    secretariat: {
+      label: "Secrétariat académique",
+      org: "ISS/KIN",
+      user: { name: "Secrétariat académique", role: "ISS/KIN", initials: "SA" },
+      nav: [
+        { label: "Pilotage" },
+        { id: "dashboard", icon: "layout-dashboard", text: "Tableau de bord", href: "secretariat.html" },
+        { id: "sections", icon: "network", text: "Sections", soon: "R1" },
+        { label: "Communication" },
+        { id: "review", icon: "clipboard-check", text: "Publications à examiner", count: 2, href: "secretariat.html#validations" },
+        { id: "posts", icon: "megaphone", text: "Annonces générales", href: "secretariat.html#annonce" },
+        { label: "Comptes" },
+        { id: "admins", icon: "user-cog", text: "Responsables de section", soon: "R1" },
+        { id: "mails", icon: "mail-warning", text: "E-mails non remis", soon: "R1" },
+        { label: "Administration" },
+        { id: "audit", icon: "scroll-text", text: "Journal d'audit", soon: "R1" },
+      ],
+      notifs: [
+        { t: "Nouvelle publication à examiner : « Calendrier des examens » (Statistique).", d: "Il y a 20 min", unread: true },
+      ],
+    },
     section: {
       label: "Section Statistique",
       org: "ISS/KIN · code STAT",
