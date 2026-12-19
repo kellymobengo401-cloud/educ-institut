@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "EDUC_INSTITUT",
-    "description": "Plateforme académique multiétablissements : cours, supports, exercices, notes et communiqués."
+    "description": "Plateforme académique de l’ISS/KIN : cours, supports, exercices, notes et communiqués."
   },
   "brand": {
     "name": "EDUC_INSTITUT",
@@ -30,16 +30,16 @@
     "home": "Accueil",
     "about": "À propos",
     "features": "Fonctionnalités",
-    "institutions": "Établissements",
+    "institutions": "L’ISS/KIN",
     "contact": "Contact",
     "label": "Navigation du site"
   },
   "home": {
-    "eyebrow": "Plateforme académique multiétablissements",
+    "eyebrow": "Plateforme académique de l’ISS/KIN",
     "lead": "Une plateforme académique au service de votre réussite",
-    "text": "Accédez à vos cours, gérez vos activités pédagogiques et restez connecté avec votre établissement, en toute sécurité, sur ordinateur comme sur téléphone.",
+    "text": "Accédez à vos cours, gérez vos activités pédagogiques et restez informé par votre section et le Secrétariat académique, en toute sécurité, sur ordinateur comme sur téléphone.",
     "heroAlt": "Étudiante souriante dans une bibliothèque universitaire",
-    "badgeTitle": "Accès validé par votre établissement",
+    "badgeTitle": "Accès validé par votre section",
     "badgeText": "Chaque compte est vérifié par la section",
     "featuresLabel": "Fonctionnalités principales",
     "features": {
@@ -57,10 +57,10 @@
       },
       "news": {
         "title": "Communiqués en temps réel",
-        "text": "Annonces et avis de votre établissement et de votre promotion."
+        "text": "Annonces du Secrétariat académique et de votre section, pour votre promotion."
       }
     },
-    "spacesTitle": "Trois espaces, un environnement académique structuré",
+    "spacesTitle": "Quatre espaces, un environnement académique structuré",
     "spacesText": "Chaque utilisateur dispose de son propre espace, adapté à son rôle et à ses autorisations.",
     "spaces": {
       "student": {
@@ -79,11 +79,17 @@
         "title": "Espace Section",
         "a": "Validation des comptes et des notes",
         "b": "Gestion des promotions et des matières",
-        "c": "Communiqués et publications officielles"
+        "c": "Publications soumises au Secrétariat académique"
+      },
+      "secretariat": {
+        "title": "Secrétariat académique",
+        "a": "Annonces générales aux 8 sections",
+        "b": "Validation des publications des sections",
+        "c": "Comptes des responsables de section"
       }
     },
-    "pilotTitle": "Établissement pilote : ISS/KIN",
-    "pilotText": "Institut Supérieur de Statistique de Kinshasa, premier établissement accueilli sur EDUC_INSTITUT. D'autres établissements pourront rejoindre la plateforme, chacun dans un environnement indépendant.",
+    "pilotTitle": "Institut Supérieur de Statistique de Kinshasa",
+    "pilotText": "EDUC_INSTITUT est la plateforme académique de l’ISS/KIN : 8 sections, chacune avec son espace, coordonnées par le Secrétariat académique.",
     "pilotCta": "Rejoindre l'ISS/KIN"
   },
   "footer": {
@@ -108,7 +114,7 @@
       "title": "Espace Section",
       "text": "Administration et gestion académique.",
       "alt": "Responsable administratif dans son bureau",
-      "note": "Accès réservé : compte créé par l'établissement"
+      "note": "Accès réservé : compte créé par le Secrétariat académique"
     }
   },
   "placeholder": {
@@ -215,7 +221,7 @@
     "notFoundTitle": "Page introuvable",
     "notFoundText": "La page demandée n'existe pas ou a été déplacée.",
     "genericTitle": "Une erreur est survenue",
-    "genericText": "Veuillez réessayer. Si le problème persiste, contactez la section de votre établissement.",
+    "genericText": "Veuillez réessayer. Si le problème persiste, contactez votre section.",
     "retry": "Réessayer"
   },
   "pages": {

@@ -24,6 +24,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     { key: "student", icon: GraduationCap },
     { key: "teacher", icon: Presentation },
     { key: "section", icon: Building2 },
+    { key: "secretariat", icon: Landmark },
   ] as const;
 
   return (

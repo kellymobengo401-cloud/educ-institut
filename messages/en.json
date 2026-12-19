@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "EDUC_INSTITUT",
-    "description": "Multi-institution academic platform: courses, learning materials, exercises, grades and announcements."
+    "description": "ISS/KIN academic platform: courses, materials, exercises, grades and announcements."
   },
   "brand": {
     "name": "EDUC_INSTITUT",
@@ -30,16 +30,16 @@
     "home": "Home",
     "about": "About",
     "features": "Features",
-    "institutions": "Institutions",
+    "institutions": "ISS/KIN",
     "contact": "Contact",
     "label": "Site navigation"
   },
   "home": {
-    "eyebrow": "Multi-institution academic platform",
+    "eyebrow": "ISS/KIN academic platform",
     "lead": "An academic platform dedicated to your success",
-    "text": "Access your courses, manage your learning activities and stay connected with your institution, securely, on computer and phone alike.",
+    "text": "Access your courses, manage your learning activities and stay informed by your section and the Academic Secretariat, securely, on computer or phone.",
     "heroAlt": "Smiling student in a university library",
-    "badgeTitle": "Access approved by your institution",
+    "badgeTitle": "Access approved by your section",
     "badgeText": "Every account is verified by the section",
     "featuresLabel": "Main features",
     "features": {
@@ -57,10 +57,10 @@
       },
       "news": {
         "title": "Real-time announcements",
-        "text": "Notices from your institution and your class."
+        "text": "Announcements from the Academic Secretariat and your section, for your class year."
       }
     },
-    "spacesTitle": "Three spaces, one structured academic environment",
+    "spacesTitle": "Four spaces, one structured academic environment",
     "spacesText": "Each user has their own space, tailored to their role and permissions.",
     "spaces": {
       "student": {
@@ -79,11 +79,17 @@
         "title": "Section space",
         "a": "Approval of accounts and grades",
         "b": "Management of classes and subjects",
-        "c": "Official announcements and publications"
+        "c": "Publications submitted to the Academic Secretariat"
+      },
+      "secretariat": {
+        "title": "Academic Secretariat",
+        "a": "General announcements to the 8 sections",
+        "b": "Review of section publications",
+        "c": "Section manager accounts"
       }
     },
-    "pilotTitle": "Pilot institution: ISS/KIN",
-    "pilotText": "Higher Institute of Statistics of Kinshasa, the first institution hosted on EDUC_INSTITUT. Other institutions can join the platform, each in an independent environment.",
+    "pilotTitle": "Institut Supérieur de Statistique de Kinshasa",
+    "pilotText": "EDUC_INSTITUT is the academic platform of ISS/KIN: 8 sections, each with its own space, coordinated by the Academic Secretariat.",
     "pilotCta": "Join ISS/KIN"
   },
   "footer": {
@@ -108,7 +114,7 @@
       "title": "Section space",
       "text": "Administration and academic management.",
       "alt": "Administrative officer in their office",
-      "note": "Restricted access: account created by the institution"
+      "note": "Restricted access: account created by the Academic Secretariat"
     }
   },
   "placeholder": {
@@ -215,7 +221,7 @@
     "notFoundTitle": "Page not found",
     "notFoundText": "The requested page does not exist or has been moved.",
     "genericTitle": "An error occurred",
-    "genericText": "Please try again. If the problem persists, contact your institution's section.",
+    "genericText": "Please try again. If the problem persists, contact your section.",
     "retry": "Try again"
   },
   "pages": {
