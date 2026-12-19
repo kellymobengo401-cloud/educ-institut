@@ -242,7 +242,6 @@
     "section_requise": "Choisissez votre section.",
     "promotion_requise": "Choisissez votre promotion.",
     "sections_requises": "Choisissez au moins une section.",
-    "code_format": "Le code comporte 6 chiffres.",
     "motif_requis": "Indiquez un motif (3 caractères au moins).",
     "email_utilise": "Une demande ou un compte existe déjà avec cette adresse. Utilisez « Suivre ma demande » ou la connexion.",
     "matricule_utilise": "Ce matricule est déjà associé à un compte. Contactez votre section.",
@@ -252,7 +251,7 @@
     "decision_impossible": "Cette demande a déjà été traitée.",
     "introuvable": "Élément introuvable.",
     "erreur_interne": "Une erreur est survenue. Veuillez réessayer.",
-    "lien_invalide": "Ce lien n'est plus valable. Recommencez la vérification du code.",
+    "lien_invalide": "Cette étape n'est plus valable. Reconnectez-vous pour recommencer.",
     "non_autorise": "Action non autorisée.",
     "rien_a_renouveler": "Aucun accès à renouveler pour le moment.",
     "trop_de_tentatives": "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
@@ -262,20 +261,18 @@
     "mdp_contient_identite": "Le mot de passe ne doit pas contenir votre nom ou votre adresse e-mail.",
     "mdp_trop_courant": "Ce mot de passe est trop courant. Choisissez-en un autre.",
     "mdp_differents": "Les deux mots de passe ne sont pas identiques.",
-    "mdp_actuel_incorrect": "Mot de passe actuel incorrect.",
     "mdp_identique_temporaire": "Choisissez un mot de passe différent du mot de passe temporaire.",
     "envoi_non_renvoyable": "Cet e-mail ne peut pas être renvoyé.",
     "adresse_non_modifiable": "L'adresse d'un compte déjà actif ne peut pas être modifiée ici.",
     "connexion_invalide": "Adresse e-mail ou mot de passe incorrect, ou compte pas encore activé.",
     "suivi_introuvable": "Aucune demande ne correspond à ces informations.",
-    "code_invalide": "Code invalide ou expiré.",
-    "code_bloque": "Trop d’essais : ce code est bloqué. Demandez un nouveau code.",
-    "renvoi_non_disponible": "Seuls les e-mails contenant un code peuvent être renvoyés.",
+    "renvoi_non_disponible": "Seuls les e-mails d'activation peuvent être renvoyés.",
     "titre_court": "Titre trop court (3 caractères au moins).",
     "contenu_court": "Contenu trop court (10 caractères au moins).",
     "public_requis": "Choisissez au moins un public.",
     "date_passee": "La date de programmation doit être dans le futur.",
-    "non_modifiable": "Cette publication ne peut plus être modifiée."
+    "non_modifiable": "Cette publication ne peut plus être modifiée.",
+    "lien_activation_invalide": "Ce lien d'activation n'est plus valable. Demandez un nouveau lien ci-dessous."
   },
   "compte": {
     "champs": {
@@ -290,7 +287,6 @@
       "sections": "Sections d'enseignement",
       "fonction": "Fonction académique",
       "motDePasse": "Mot de passe",
-      "code": "Code reçu par e-mail",
       "numero": "Numéro de demande",
       "choisir": "Choisir…",
       "facultatif": "facultatif"
@@ -303,13 +299,13 @@
       "mediaTexte": "Une seule connexion pour vos cours, vos activités et les communications de l'ISS/KIN.",
       "pasDeCompte": "Pas encore de compte ?",
       "creer": "Faire une demande",
-      "codeRecu": "Vous avez reçu un code d'activation ?",
-      "activer": "Activer mon compte",
+      "codeRecu": "Lien d'activation expiré ?",
+      "activer": "Recevoir un nouveau lien",
       "suivre": "Suivre ma demande",
       "invalide": "Adresse e-mail ou mot de passe incorrect, ou compte pas encore activé."
     },
     "inscription": {
-      "introEtudiant": "Votre demande est transmise à votre section. Après validation, vous recevrez par e-mail un code pour activer votre compte.",
+      "introEtudiant": "Votre demande est transmise à votre section. Dès qu'elle est approuvée, vous recevez par e-mail un lien pour activer votre compte.",
       "introEnseignant": "Choisissez les sections où vous enseignez : chacune vérifie votre demande séparément.",
       "identite": "Identité",
       "etudes": "Études",
@@ -322,11 +318,11 @@
       "etapes": {
         "a": "Vous envoyez votre demande.",
         "b": "Votre section la vérifie.",
-        "c": "Vous recevez un code par e-mail.",
-        "d": "Vous créez votre mot de passe."
+        "c": "Vous recevez un lien d'activation par e-mail.",
+        "d": "Vous créez votre mot de passe et accédez à votre espace."
       },
       "succesTitre": "Demande envoyée",
-      "succesTexte": "Votre numéro de demande est {numero}. Conservez-le : avec votre adresse e-mail, il vous permet de suivre votre demande.",
+      "succesTexte": "Votre section va examiner votre demande. Dès qu'elle sera approuvée, vous recevrez un e-mail avec le bouton « ACTIVER MON COMPTE ». Pour information, votre numéro de demande est {numero}.",
       "succesEmail": "Un accusé de réception vous est adressé par e-mail."
     },
     "suivi": {
@@ -341,34 +337,31 @@
         "correction_demandee": "Correction demandée",
         "rejetee": "Refusée",
         "approuvee": "Approuvée",
-        "code_envoye": "Approuvée, code envoyé par e-mail",
-        "code_expire": "Approuvée, code expiré : demandez un nouveau code",
         "compte_active": "Compte activé",
         "renouvellement_demande": "Renouvellement demandé",
         "expire": "Accès expiré",
-        "suspendu": "Accès suspendu"
-      }
+        "suspendu": "Accès suspendu",
+        "lien_envoye": "Approuvée : lien d'activation envoyé par e-mail",
+        "lien_expire": "Approuvée : lien expiré, demandez-en un nouveau"
+      },
+      "lienDansEmail": "Ouvrez l'e-mail « Votre demande d'inscription à EDUC_INSTITUT a été approuvée ! » et cliquez sur « ACTIVER MON COMPTE »."
     },
     "activer": {
-      "intro": "Saisissez l'adresse e-mail de votre demande et le code à 6 chiffres reçu. Le code est valable 30 minutes.",
-      "bouton": "Vérifier le code",
-      "nouveauCode": "Recevoir un nouveau code",
-      "invalide": "Code invalide ou expiré.",
-      "bloque": "Trop d'essais : ce code est bloqué. Demandez un nouveau code.",
-      "nouveauEnvoye": "Si une demande approuvée correspond à cette adresse, un nouveau code vient d'être envoyé. Attendez au moins 60 secondes avant une nouvelle demande (3 par heure au maximum).",
-      "jamaisTransmis": "Le code n'est jamais communiqué par téléphone ni par la section : il n'arrive que par e-mail."
+      "intro": "Bonjour {prenom}, votre demande a été approuvée. Choisissez votre mot de passe personnel pour accéder à votre compte.",
+      "bouton": "Confirmer et accéder à mon compte",
+      "nouveauEnvoye": "Si une demande approuvée correspond à cette adresse, un nouveau lien d'activation vient d'être envoyé. Attendez au moins 60 secondes avant une nouvelle demande (3 par heure au maximum).",
+      "introNouveauLien": "Votre lien d'activation a expiré ou a déjà été utilisé ? Saisissez l'adresse e-mail de votre demande : si elle a été approuvée, un nouveau lien vous sera envoyé.",
+      "lienInvalide": "Ce lien d'activation n'est plus valable : il a déjà été utilisé, il a expiré, ou un lien plus récent l'a remplacé.",
+      "nouveauLien": "Recevoir un nouveau lien"
     },
     "motDePasse": {
       "intro": "Bonjour {prenom}, choisissez le mot de passe de votre compte.",
-      "introRenouvellement": "Bonjour {prenom}, confirmez votre mot de passe actuel pour réactiver votre accès.",
       "introTemporaire": "Bonjour {prenom}, par sécurité, remplacez le mot de passe temporaire qui vous a été remis par votre propre mot de passe avant d’accéder à votre espace.",
       "nouveau": "Nouveau mot de passe",
       "confirmation": "Confirmer le mot de passe",
-      "actuel": "Mot de passe actuel",
       "regles": "10 caractères minimum, au moins une lettre et un chiffre, sans votre nom ni votre adresse e-mail.",
       "bouton": "Enregistrer et ouvrir mon espace",
-      "boutonConfirmer": "Confirmer et ouvrir mon espace",
-      "lienInvalide": "Cette étape n'est plus valable (10 minutes). Vérifiez à nouveau votre code."
+      "lienInvalide": "Cette étape n'est plus valable (10 minutes). Reconnectez-vous avec votre mot de passe temporaire."
     },
     "correction": {
       "intro": "Votre section vous demande de corriger votre demande.",
@@ -476,31 +469,31 @@
       "identite": "Identité",
       "profil": "Profil",
       "historique": "Historique des décisions",
-      "dernierEnvoi": "Dernier e-mail de code",
+      "dernierEnvoi": "Dernier e-mail d'activation",
       "decision": "Décision",
       "motif": "Motif (communiqué au demandeur)",
       "prendre": "Prendre en charge",
-      "approuver": "Approuver et envoyer le code",
+      "approuver": "Approuver et envoyer le lien d'activation",
       "corriger": "Demander une correction",
       "rejeter": "Refuser",
       "approuverRenouvellement": "Approuver le renouvellement",
       "fait": {
         "prendre": "Demande prise en charge.",
-        "approuver": "Demande approuvée. Le code est envoyé par e-mail : vous ne le voyez jamais.",
+        "approuver": "Demande approuvée. Le lien d'activation est envoyé par e-mail à la personne.",
         "corriger": "Demande de correction envoyée.",
         "rejeter": "Demande refusée, motif communiqué."
       },
       "cloturee": "Aucune décision possible : cette demande est déjà traitée.",
-      "codeNote": "Le code d'activation n'est jamais visible par la section : il part directement par e-mail.",
+      "codeNote": "Le lien d'activation n'est jamais visible par la section : il part directement à l'adresse e-mail de la personne.",
       "demandeLe": "Demandée le {date}",
       "origine": "Origine"
     },
     "nouveauCompte": {
-      "intro": "Créez la demande d'une personne de votre section. Elle vaut approbation pour votre section ; la personne reçoit son code par e-mail et crée elle-même son mot de passe.",
+      "intro": "Créez la demande d'une personne de votre section. Elle vaut approbation pour votre section ; la personne reçoit un lien d'activation par e-mail et crée elle-même son mot de passe.",
       "profil": "Profil",
       "langue": "Langue des e-mails",
-      "creer": "Créer et envoyer le code",
-      "succes": "Compte créé (demande {numero}). Le code d'activation a été envoyé par e-mail.",
+      "creer": "Créer et envoyer le lien d'activation",
+      "succes": "Compte créé (demande {numero}). Le lien d'activation a été envoyé par e-mail.",
       "enseignantNote": "Pour un enseignant, la demande ne concerne que votre section ; les autres sections décident séparément."
     },
     "listes": {
@@ -510,15 +503,15 @@
       "aucunJournal": "Aucune action enregistrée."
     },
     "envois": {
-      "intro": "E-mails que Brevo n'a pas pu remettre. Corrigez l'adresse si besoin, puis renvoyez : un nouveau code remplace l'ancien.",
+      "intro": "E-mails que Brevo n'a pas pu remettre. Corrigez l'adresse si besoin, puis renvoyez : un nouveau lien d'activation remplace l'ancien.",
       "nouvelleAdresse": "Adresse corrigée (facultatif)",
       "renvoyer": "Renvoyer",
-      "renvoye": "Nouveau code envoyé."
+      "renvoye": "Nouveau lien envoyé."
     },
     "responsables": {
-      "intro": "Le responsable d'une section valide les demandes de sa section. Son compte est activé par code, comme tous les comptes.",
+      "intro": "Le responsable d'une section valide les demandes de sa section. Son compte est activé par un lien envoyé par e-mail.",
       "creer": "Créer le compte du responsable",
-      "succes": "Compte créé. Le code d'activation a été envoyé par e-mail.",
+      "succes": "Compte créé. Le lien d'activation a été envoyé par e-mail.",
       "aucun": "Aucun responsable pour le moment.",
       "nouveau": "Nouveau responsable"
     },

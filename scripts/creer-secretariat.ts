@@ -1,7 +1,7 @@
 /**
  * Création du PREMIER compte du Secrétariat académique (installation).
  *   npm run compte:secretariat -- --email adresse@domaine --nom NOM --prenom Prénom [--langue fr|en]
- * Le code d'activation part par e-mail (ou, en mode « fichier », dans .secrets/emails-dev/) ;
+ * Le lien d'activation part par e-mail (ou, en mode « fichier », dans .secrets/emails-dev/) ;
  * il n'est jamais affiché ici. La personne crée ensuite elle-même son mot de passe sur /activer.
  */
 import "dotenv/config";
@@ -21,7 +21,7 @@ async function principal() {
   const r = await creerCompteGestion({ ...d.data, role: "SECRETARIAT_ACADEMIQUE" }, null);
   await envoyerMaintenant(r.envois);
   const envoi = await db.envoiEmail.findFirst({ where: { id: { in: r.envois } }, select: { statut: true, derniereErreur: true } });
-  console.log(`Compte du Secrétariat créé pour ${d.data.email}. E-mail du code : ${envoi?.statut ?? "?"}${envoi?.derniereErreur ? ` (${envoi.derniereErreur})` : ""}.`);
+  console.log(`Compte du Secrétariat créé pour ${d.data.email}. E-mail d'activation : ${envoi?.statut ?? "?"}${envoi?.derniereErreur ? ` (${envoi.derniereErreur})` : ""}.`);
   if (envoi?.statut === "DEV_FICHIER") console.log("Mode développement : le message est dans .secrets/emails-dev/ (aucun envoi réel).");
 }
 

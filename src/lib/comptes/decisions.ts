@@ -3,8 +3,8 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { enfiler } from "@/lib/email/file-envoi";
 import { empreinteJeton, jetonAleatoire } from "@/lib/securite/crypto";
-import { ErreurMetier, emettreCode, exigerSection, formaterDate, journal, nomComplet, type Acteur, type Tx } from "./commun";
-import { ajouterMois, debutNouvellePeriode, renouvellementExigeCode } from "./regles";
+import { ErreurMetier, emettreLienActivation, exigerSection, formaterDate, journal, lienActivationEnCours, nomComplet, type Acteur, type Tx } from "./commun";
+import { ajouterMois, debutNouvellePeriode } from "./regles";
 
 const DECIDABLES = ["EN_ATTENTE", "EN_VERIFICATION", "RENOUVELLEMENT_DEMANDE"] as const;
 
@@ -27,11 +27,11 @@ export async function prendreEnCharge(acteur: Acteur, rattachementId: string, ma
 }
 
 /**
- * Approbation par la Section (étape 3). Selon la situation :
- *  - inscription d'un compte pas encore activé → APPROUVE + code d'activation par e-mail ;
+ * Approbation par la Section. Selon la situation :
+ *  - inscription d'un compte pas encore activé → APPROUVE + LIEN D'ACTIVATION par e-mail ;
  *  - enseignant déjà actif (autre section) → ACTIF directement + e-mail de confirmation ;
- *  - renouvellement → nouvelle période ; code seulement si l'accès était entièrement suspendu
- *    (décision Q5) ou pour un étudiant (spécification §6.1).
+ *  - renouvellement → nouvelle période ouverte directement + e-mail de confirmation.
+ * Chaque section décide indépendamment : une approbation ne bloque jamais les autres sections.
  * Retourne les identifiants des e-mails à envoyer.
  */
 export async function approuverDansTx(tx: Tx, acteur: Acteur, rattachementId: string, maintenant = new Date()): Promise<string[]> {
@@ -47,25 +47,20 @@ export async function approuverDansTx(tx: Tx, acteur: Acteur, rattachementId: st
   if (!renouvellement && u.statut !== "ACTIF") {
     await tx.rattachementSection.update({ where: { id: r.id }, data: { ...base, statut: "APPROUVE" } });
     await tx.decisionRattachement.create({ data: { rattachementId: r.id, type, decision: "APPROUVE", acteurId: acteur.id, creeLe: maintenant } });
-    // Un seul code à la fois : si un code valide existe déjà (autre section ayant approuvé), on ne le remplace pas.
-    const actif = await tx.codeActivation.findUnique({ where: { actifPour: u.id } });
-    if (!actif || actif.expireLe <= maintenant) envois.push(await emettreCode(tx, u, "ACTIVATION", r.sectionId, maintenant));
+    // Un seul lien à la fois : si un lien valide existe déjà (autre section ayant approuvé), il
+    // activera aussi ce rattachement ; on ne le remplace pas.
+    if (!(await lienActivationEnCours(tx, u.id, maintenant))) envois.push(await emettreLienActivation(tx, u, r.sectionId, maintenant));
   } else if (!renouvellement) {
     const fin = ajouterMois(maintenant, e.RENEWAL_PERIOD_MONTHS);
     await tx.rattachementSection.update({ where: { id: r.id }, data: { ...base, statut: "ACTIF", valideDepuis: maintenant, valideJusquau: fin } });
     await tx.decisionRattachement.create({ data: { rattachementId: r.id, type, decision: "APPROUVE", acteurId: acteur.id, periodeDebut: maintenant, periodeFin: fin, creeLe: maintenant } });
     envois.push(await enfiler(tx, { parametres: { modele: "RATTACHEMENT_APPROUVE", nom: u.prenom, section: r.section.nom }, destinataire: u.email, nomDestinataire: nomComplet(u), langue: u.langue, utilisateurId: u.id, sectionId: r.sectionId, cleUnicite: `rattachement:${r.id}:${maintenant.getTime()}` }));
-  } else if (!renouvellementExigeCode(u, r.id, maintenant)) {
+  } else {
     const debut = debutNouvellePeriode(r.valideJusquau, maintenant);
     const fin = ajouterMois(debut, e.RENEWAL_PERIOD_MONTHS);
     await tx.rattachementSection.update({ where: { id: r.id }, data: { ...base, statut: "ACTIF", valideDepuis: r.valideDepuis ?? maintenant, valideJusquau: fin } });
     await tx.decisionRattachement.create({ data: { rattachementId: r.id, type, decision: "APPROUVE", acteurId: acteur.id, periodeDebut: debut, periodeFin: fin, creeLe: maintenant } });
     envois.push(await enfiler(tx, { parametres: { modele: "RENOUVELLEMENT_CONFIRME", nom: u.prenom, section: r.section.nom, echeance: formaterDate(fin, u.langue) }, destinataire: u.email, nomDestinataire: nomComplet(u), langue: u.langue, utilisateurId: u.id, sectionId: r.sectionId, cleUnicite: `renouvele:${r.id}:${fin.getTime()}` }));
-  } else {
-    // L'accès reste ouvert jusqu'à l'échéance en cours ; il est prolongé après le code et la confirmation du mot de passe.
-    await tx.rattachementSection.update({ where: { id: r.id }, data: { ...base, statut: "APPROUVE" } });
-    await tx.decisionRattachement.create({ data: { rattachementId: r.id, type, decision: "APPROUVE", acteurId: acteur.id, creeLe: maintenant } });
-    envois.push(await emettreCode(tx, u, "RENOUVELLEMENT", r.sectionId, maintenant));
   }
   await journal(tx, { acteurId: acteur.id, sectionId: r.sectionId, action: renouvellement ? "RENOUVELLEMENT_APPROUVE" : "DEMANDE_APPROUVEE", entite: "RattachementSection", entiteId: r.id, avant: { statut: r.statut } });
   return envois;
@@ -110,7 +105,7 @@ export async function demanderCorrection(acteur: Acteur, rattachementId: string,
 
 /**
  * « Renvoyer » un e-mail en échec, depuis l'écran de la Section, après correction éventuelle de
- * l'adresse. Pour un code : un NOUVEAU code est émis (l'ancien est invalidé), jamais deux codes valides.
+ * l'adresse. Pour une activation : un NOUVEAU lien est émis (l'ancien est invalidé), jamais deux liens valides.
  */
 export async function renvoyerEnvoi(acteur: Acteur, envoiId: string, nouvelleAdresse?: string, maintenant = new Date()) {
   return db.$transaction(async (tx) => {
@@ -128,18 +123,18 @@ export async function renvoyerEnvoi(acteur: Acteur, envoiId: string, nouvelleAdr
     await journal(tx, { acteurId: acteur.id, sectionId: e.sectionId, action: "ENVOI_RELANCE", entite: "EnvoiEmail", entiteId: e.id, avant: { erreur: e.derniereErreur } });
     if (e.modele === "ACTIVATION") {
       const enAttente = await tx.rattachementSection.findFirst({ where: { utilisateurId: u.id, statut: "APPROUVE" } });
-      if (!enAttente) throw new ErreurMetier("decision_impossible");
-      return [await emettreCode(tx, u, u.statut === "ACTIF" ? "RENOUVELLEMENT" : "ACTIVATION", e.sectionId, maintenant)];
+      if (!enAttente || u.statut === "ACTIF") throw new ErreurMetier("decision_impossible");
+      return [await emettreLienActivation(tx, u, e.sectionId, maintenant)];
     }
     throw new ErreurMetier("renvoi_non_disponible");
   });
 }
 
 /**
- * Renvoi, par le Secrétariat, du code d'un compte de gestion qu'il a créé (responsable de section
+ * Renvoi, par le Secrétariat, du lien d'activation d'un compte de gestion qu'il a créé (responsable de section
  * ou Secrétariat) dont l'e-mail a échoué. Les comptes étudiants et enseignants restent du ressort des sections.
  */
-export async function renvoyerCodeGestion(acteurId: string, envoiId: string, nouvelleAdresse?: string, maintenant = new Date()) {
+export async function renvoyerActivationGestion(acteurId: string, envoiId: string, nouvelleAdresse?: string, maintenant = new Date()) {
   return db.$transaction(async (tx) => {
     const e = await tx.envoiEmail.findUnique({ where: { id: envoiId }, include: { utilisateur: true } });
     if (!e?.utilisateur || e.modele !== "ACTIVATION") throw new ErreurMetier("introuvable");
@@ -152,6 +147,6 @@ export async function renvoyerCodeGestion(acteurId: string, envoiId: string, nou
       u = await tx.utilisateur.update({ where: { id: u.id }, data: { email: nouvelleAdresse } });
     }
     await journal(tx, { acteurId, action: "ENVOI_RELANCE", entite: "EnvoiEmail", entiteId: e.id, avant: { erreur: e.derniereErreur } });
-    return [await emettreCode(tx, u, "ACTIVATION", e.sectionId, maintenant)];
+    return [await emettreLienActivation(tx, u, e.sectionId, maintenant)];
   });
 }

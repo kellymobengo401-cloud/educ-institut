@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { acteurDe, lireSession } from "@/lib/auth/session";
 import { ErreurMetier } from "@/lib/comptes/commun";
-import { approuver, demanderCorrection, prendreEnCharge, rejeter, renvoyerCodeGestion, renvoyerEnvoi } from "@/lib/comptes/decisions";
+import { approuver, demanderCorrection, prendreEnCharge, rejeter, renvoyerActivationGestion, renvoyerEnvoi } from "@/lib/comptes/decisions";
 import { creerCompteGestion, deposerDemande } from "@/lib/comptes/demandes";
 import { compteGestion, demande, motif as schemaMotif } from "@/lib/comptes/schemas";
 import { envoyerMaintenant } from "@/lib/email/file-envoi";
@@ -76,7 +76,7 @@ export async function actionRenvoyer(envoiId: string, _p: EtatFormulaire, fd: Fo
     const s = await lireSession();
     let envois: string[];
     if (s?.acces.espace === "section") envois = await renvoyerEnvoi(acteurDe(s), envoiId, adresse);
-    else if (s?.acces.espace === "secretariat") envois = await renvoyerCodeGestion(s.utilisateur.id, envoiId, adresse);
+    else if (s?.acces.espace === "secretariat") envois = await renvoyerActivationGestion(s.utilisateur.id, envoiId, adresse);
     else throw new ErreurMetier("non_autorise");
     await envoyerMaintenant(envois);
     revalidatePath("/[locale]/[espace]", "layout");

@@ -82,16 +82,6 @@ export function debutNouvellePeriode(valideJusquau: Date | null, maintenant: Dat
 }
 
 /**
- * Renouvellement d'un rattachement : faut-il un nouveau code ?
- * Décision du 19/12/2026 : pas de code général si un ENSEIGNANT reste actif dans une AUTRE section.
- * L'étudiant reçoit un code à chaque renouvellement (spécification §6.1, étape 7).
- */
-export function renouvellementExigeCode(c: CompteLu, rattachementId: string, maintenant: Date): boolean {
-  if (c.role !== "ENSEIGNANT") return true;
-  return !c.rattachements.some((r) => r.id !== rattachementId && periodeValide(r, maintenant));
-}
-
-/**
  * Paliers de rappel à marquer pour une échéance : on n'envoie que le plus proche (si la tâche
  * a pris du retard, on n'envoie pas « J-30 » et « J-7 » le même jour), mais on marque aussi
  * les paliers plus lointains comme traités.
@@ -105,10 +95,10 @@ export function paliersDus(echeance: Date, maintenant: Date, paliers: number[]):
 /** État affiché sur « Suivre ma demande » pour une section (docs/06 §B.4). */
 export type EtatSuivi =
   | "en_attente" | "en_verification" | "correction_demandee" | "rejetee"
-  | "approuvee" | "code_envoye" | "code_expire" | "compte_active"
+  | "approuvee" | "lien_envoye" | "lien_expire" | "compte_active"
   | "renouvellement_demande" | "expire" | "suspendu";
 
-export function etatSuivi(r: { statut: StatutRattachement }, compteActif: boolean, code: { expireLe: Date } | null, maintenant: Date): EtatSuivi {
+export function etatSuivi(r: { statut: StatutRattachement }, compteActif: boolean, lien: { expireLe: Date } | null, maintenant: Date): EtatSuivi {
   switch (r.statut) {
     case "EN_ATTENTE": return "en_attente";
     case "EN_VERIFICATION": return "en_verification";
@@ -120,7 +110,7 @@ export function etatSuivi(r: { statut: StatutRattachement }, compteActif: boolea
     case "ACTIF": return "compte_active";
     case "APPROUVE":
       if (compteActif) return "approuvee";
-      if (!code) return "code_expire";
-      return code.expireLe > maintenant ? "code_envoye" : "code_expire";
+      if (!lien) return "lien_expire";
+      return lien.expireLe > maintenant ? "lien_envoye" : "lien_expire";
   }
 }

@@ -7,7 +7,7 @@ export type Langue = "fr" | "en";
 
 export type ParametresModele =
   | { modele: "ACCUSE_RECEPTION"; nom: string; numeroDemande: string; sections: string[] }
-  | { modele: "ACTIVATION"; nom: string; code: string; minutes: number; renouvellement?: boolean }
+  | { modele: "ACTIVATION"; nom: string; lien: string; heures: number; gestion?: boolean }
   | { modele: "REJET"; nom: string; section: string; motif: string }
   | { modele: "CORRECTION_DEMANDEE"; nom: string; section: string; motif: string; lien: string }
   | { modele: "RATTACHEMENT_APPROUVE"; nom: string; section: string }
@@ -27,9 +27,9 @@ interface Corps {
   objet: string;
   salutation: string;
   paragraphes: string[];
-  code?: string;
   bouton?: { texte: string; lien: string };
   apres?: string[];
+  signature?: string;
 }
 
 function corps(p: ParametresModele, l: Langue, appUrl: string): Corps {
@@ -42,33 +42,33 @@ function corps(p: ParametresModele, l: Langue, appUrl: string): Corps {
         salutation: bonjour(p.nom),
         paragraphes: fr
           ? [`Votre demande d'inscription sur EDUC_INSTITUT a bien été enregistrée et transmise à : ${p.sections.join(", ")}.`,
-             `Votre numéro de demande : ${p.numeroDemande}. Conservez-le : il vous permet de suivre l'état de votre demande.`,
-             "Vous recevrez un e-mail dès qu'une décision aura été prise. Aucun accès à votre espace n'est ouvert avant cette validation."]
+             "Dès que votre section aura approuvé votre demande, vous recevrez un e-mail contenant le lien pour activer votre compte et créer votre mot de passe. Aucun accès à votre espace n'est ouvert avant cette validation.",
+             `Pour information, votre numéro de demande est ${p.numeroDemande}. Il vous permet, si vous le souhaitez, de consulter l'état de votre demande.`]
           : [`Your EDUC_INSTITUT registration request has been recorded and sent to: ${p.sections.join(", ")}.`,
-             `Your request number: ${p.numeroDemande}. Keep it: it lets you track your request.`,
-             "You will receive an e-mail as soon as a decision is made. Your personal space stays closed until then."],
+             "As soon as your section approves your request, you will receive an e-mail with the link to activate your account and create your password. Your personal space stays closed until then.",
+             `For your information, your request number is ${p.numeroDemande}. It lets you check the status of your request if you wish.`],
         bouton: { texte: fr ? "Suivre ma demande" : "Track my request", lien: `${appUrl}/${l}/suivre-ma-demande` },
       };
     case "ACTIVATION":
       return {
-        objet: p.renouvellement
-          ? (fr ? "Votre renouvellement a été approuvé" : "Your renewal has been approved")
-          : (fr ? "Votre demande a été approuvée" : "Your request has been approved"),
+        objet: p.gestion
+          ? (fr ? "Votre compte EDUC_INSTITUT a été créé" : "Your EDUC_INSTITUT account has been created")
+          : (fr ? "Votre demande d'inscription à EDUC_INSTITUT a été approuvée !" : "Your EDUC_INSTITUT registration request has been approved!"),
         salutation: bonjour(p.nom),
-        paragraphes: p.renouvellement
-          ? (fr ? ["Le renouvellement de votre accès à EDUC_INSTITUT a été approuvé par votre section.", "Voici votre code personnel :"]
-                : ["The renewal of your EDUC_INSTITUT access has been approved by your section.", "Here is your personal code:"])
-          : (fr ? ["Votre demande d'inscription sur EDUC_INSTITUT a été approuvée par votre section.", "Voici votre code personnel d'activation :"]
-                : ["Your EDUC_INSTITUT registration request has been approved by your section.", "Here is your personal activation code:"]),
-        code: p.code,
+        paragraphes: p.gestion
+          ? (fr ? ["Un compte d'administration vous a été attribué sur la plateforme EDUC_INSTITUT de l'ISS/KIN.", "Votre compte est prêt à être configuré.", "Pour finaliser son activation, veuillez cliquer sur le bouton ci-dessous afin de créer votre mot de passe personnel."]
+                : ["An administration account has been assigned to you on the ISS/KIN EDUC_INSTITUT platform.", "Your account is ready to be set up.", "To complete its activation, please click the button below to create your personal password."])
+          : (fr ? ["Nous avons le plaisir de vous informer que votre demande d'inscription sur la plateforme EDUC_INSTITUT de l'ISS/KIN a été approuvée.", "Votre compte est prêt à être configuré.", "Pour finaliser votre inscription, veuillez cliquer sur le bouton ci-dessous afin de créer votre mot de passe personnel."]
+                : ["We are pleased to inform you that your registration request on the ISS/KIN EDUC_INSTITUT platform has been approved.", "Your account is ready to be set up.", "To complete your registration, please click the button below to create your personal password."]),
+        bouton: { texte: fr ? "ACTIVER MON COMPTE" : "ACTIVATE MY ACCOUNT", lien: p.lien },
         apres: fr
-          ? [`Veuillez utiliser ce code pour ${p.renouvellement ? "réactiver votre accès et confirmer votre mot de passe" : "activer votre compte et créer votre mot de passe"}.`,
-             `Ce code est temporaire (${p.minutes} minutes) et ne peut être utilisé qu'une seule fois. Il n'est pas votre mot de passe.`,
-             "Personne à l'ISS/KIN ne vous demandera jamais ce code. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."]
-          : [`Please use this code to ${p.renouvellement ? "reactivate your access and confirm your password" : "activate your account and create your password"}.`,
-             `This code is temporary (${p.minutes} minutes) and can only be used once. It is not your password.`,
-             "No one at ISS/KIN will ever ask you for this code. If you did not make this request, ignore this message."],
-        bouton: { texte: fr ? "Activer mon compte" : "Activate my account", lien: `${appUrl}/${l}/activer` },
+          ? [`Ce lien est personnel, sécurisé et utilisable une seule fois. Il expirera dans ${p.heures} heures.`,
+             "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message.",
+             "Bienvenue sur EDUC_INSTITUT !"]
+          : [`This link is personal, secure and can only be used once. It will expire in ${p.heures} hours.`,
+             "If you did not make this request, simply ignore this message.",
+             "Welcome to EDUC_INSTITUT!"],
+        signature: fr ? "L'administration académique de l'ISS/KIN." : "The ISS/KIN academic administration.",
       };
     case "REJET":
       return {
@@ -129,7 +129,8 @@ function corps(p: ParametresModele, l: Langue, appUrl: string): Corps {
 
 export function rendre(p: ParametresModele, langue: Langue, appUrl: string): MessageRendu {
   const c = corps(p, langue, appUrl);
-  const signature = langue === "fr" ? "L'équipe EDUC_INSTITUT — ISS/KIN" : "The EDUC_INSTITUT team — ISS/KIN";
+  const signature = c.signature ?? (langue === "fr" ? "L'équipe EDUC_INSTITUT — ISS/KIN" : "The EDUC_INSTITUT team — ISS/KIN");
+  const secours = langue === "fr" ? "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :" : "If the button does not work, copy this link into your browser:";
   const pied = langue === "fr"
     ? "Message automatique envoyé par EDUC_INSTITUT, plateforme académique de l'Institut Supérieur de Statistique de Kinshasa. Merci de ne pas y répondre."
     : "Automatic message sent by EDUC_INSTITUT, the academic platform of the Institut Supérieur de Statistique de Kinshasa. Please do not reply.";
@@ -142,14 +143,14 @@ export function rendre(p: ParametresModele, langue: Langue, appUrl: string): Mes
 <tr><td style="padding:28px 24px 8px">
 ${para(c.salutation)}
 ${c.paragraphes.map(para).join("\n")}
-${c.code ? `<div style="margin:6px 0 18px;padding:16px;background:#EAF2FC;border:1px solid #D6E6F9;border-radius:10px;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px;color:#142B4A;font-family:Consolas,Menlo,monospace">${echapper(c.code)}</div>` : ""}
+${c.bouton ? `<p style="margin:8px 0 10px;text-align:center"><a href="${echapper(c.bouton.lien)}" style="display:inline-block;background:#2878D0;color:#FFFFFF;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:8px;font-size:15px;letter-spacing:.4px">${echapper(c.bouton.texte)}</a></p>
+<p style="margin:0 0 20px;font-size:12px;line-height:1.5;color:#4A5B73;text-align:center">${echapper(secours)}<br><a href="${echapper(c.bouton.lien)}" style="color:#2878D0;word-break:break-all">${echapper(c.bouton.lien)}</a></p>` : ""}
 ${(c.apres ?? []).map(para).join("\n")}
-${c.bouton ? `<p style="margin:8px 0 22px"><a href="${echapper(c.bouton.lien)}" style="display:inline-block;background:#2878D0;color:#FFFFFF;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:8px;font-size:15px">${echapper(c.bouton.texte)}</a></p>` : ""}
 ${para(signature)}
 </td></tr>
 <tr><td style="padding:14px 24px 20px;border-top:1px solid #E2E8F1;font-size:12px;line-height:1.5;color:#4A5B73">${echapper(pied)}</td></tr>
 </table></td></tr></table></body></html>`;
-  const texte = [c.salutation, "", ...c.paragraphes, ...(c.code ? ["", `    ${c.code}`, ""] : []), ...(c.apres ?? []),
-    ...(c.bouton ? ["", `${c.bouton.texte} : ${c.bouton.lien}`] : []), "", signature, "", pied].join("\n");
+  const texte = [c.salutation, "", ...c.paragraphes, ...(c.bouton ? ["", `${c.bouton.texte} : ${c.bouton.lien}`, ""] : []), ...(c.apres ?? []),
+    "", signature, "", pied].join("\n");
   return { objet: c.objet, html, texte };
 }

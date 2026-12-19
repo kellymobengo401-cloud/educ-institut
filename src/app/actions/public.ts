@@ -2,17 +2,17 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { authentifier, definirMotDePasse, ouvrirChangementObligatoire, renvoyerCode, verifierCode } from "@/lib/comptes/activation";
+import { activerCompte, authentifier, definirMotDePasse, ouvrirChangementObligatoire, renvoyerLien } from "@/lib/comptes/activation";
 import { ErreurMetier } from "@/lib/comptes/commun";
 import { corrigerDemande, deposerDemande } from "@/lib/comptes/demandes";
 import { demanderRenouvellement } from "@/lib/comptes/renouvellement";
-import { codeSaisi, correction, demande } from "@/lib/comptes/schemas";
+import { correction, demande } from "@/lib/comptes/schemas";
 import { suivreDemande } from "@/lib/comptes/suivi";
 import { adresseIp, destination, fermerSession, lireSession, ouvrirSession } from "@/lib/auth/session";
 import { envoyerMaintenant } from "@/lib/email/file-envoi";
 import { versEtat, type EtatFormulaire } from "./formulaires";
 
-/** Jeton de 10 minutes entre la vérification du code et la création du mot de passe (cookie httpOnly). */
+/** Jeton de 10 minutes du changement obligatoire de mot de passe temporaire (cookie httpOnly). */
 const COOKIE_MDP = "educ_mdp";
 const langue = (l: string) => (l === "en" ? "en" : "fr");
 const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "");
@@ -64,37 +64,42 @@ export async function actionSuivi(_p: EtatFormulaire, fd: FormData): Promise<Eta
   };
 }
 
-export async function actionVerifierCode(locale: string, _p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
-  const valeurs = { email: texte(fd, "email") };
-  const c = codeSaisi.safeParse(texte(fd, "code"));
-  if (!c.success) return { champs: { code: "code_format" }, valeurs };
-  const r = await verifierCode(texte(fd, "email"), c.data, await adresseIp());
-  if (!r.ok) return { erreur: r.raison === "trop_de_tentatives" ? "code_bloque" : "code_invalide", valeurs };
-  (await cookies()).set(COOKIE_MDP, r.jeton, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 });
-  redirect(`/${langue(locale)}/mot-de-passe`);
+/**
+ * Activation depuis le lien reçu par e-mail : la personne choisit son mot de passe, le compte
+ * est activé et son espace s'ouvre directement.
+ */
+export async function actionActiverCompte(locale: string, jeton: string, _p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
+  if (texte(fd, "nouveau") !== texte(fd, "confirmation")) return { champs: { confirmation: "mdp_differents" } };
+  let utilisateurId: string;
+  try {
+    ({ utilisateurId } = await activerCompte(jeton, texte(fd, "nouveau")));
+  } catch (e) {
+    if (e instanceof ErreurMetier && e.code.startsWith("mdp_")) return { champs: { nouveau: e.code } };
+    return versEtat(e);
+  }
+  await ouvrirSession(utilisateurId);
+  const s = await lireSession();
+  redirect(`/${langue(locale)}${s ? destination(s) : "/connexion"}`);
 }
 
-export async function actionNouveauCode(_p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
-  const r = await renvoyerCode(texte(fd, "email"), await adresseIp());
+export async function actionNouveauLien(_p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
+  const r = await renvoyerLien(texte(fd, "email"), await adresseIp());
   await envoyerMaintenant(r.envois);
   // Réponse identique, qu'un compte existe ou non (aucune information divulguée).
-  return { info: "nouveau_code", valeurs: { email: texte(fd, "email") } };
+  return { info: "nouveau_lien", valeurs: { email: texte(fd, "email") } };
 }
 
+/** Changement obligatoire du mot de passe temporaire (comptes d'administration installés). */
 export async function actionMotDePasse(locale: string, _p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
   const c = await cookies();
   const jeton = c.get(COOKIE_MDP)?.value;
   if (!jeton) return { erreur: "lien_invalide" };
+  if (texte(fd, "nouveau") !== texte(fd, "confirmation")) return { champs: { confirmation: "mdp_differents" } };
   let utilisateurId: string;
   try {
-    if (fd.has("actuel")) {
-      ({ utilisateurId } = await definirMotDePasse(jeton, { actuel: texte(fd, "actuel") }));
-    } else {
-      if (texte(fd, "nouveau") !== texte(fd, "confirmation")) return { champs: { confirmation: "mdp_differents" } };
-      ({ utilisateurId } = await definirMotDePasse(jeton, { nouveau: texte(fd, "nouveau") }));
-    }
+    ({ utilisateurId } = await definirMotDePasse(jeton, texte(fd, "nouveau")));
   } catch (e) {
-    if (e instanceof ErreurMetier && e.code.startsWith("mdp_")) return { champs: { [fd.has("actuel") ? "actuel" : "nouveau"]: e.code } };
+    if (e instanceof ErreurMetier && e.code.startsWith("mdp_")) return { champs: { nouveau: e.code } };
     return versEtat(e);
   }
   c.delete(COOKIE_MDP);

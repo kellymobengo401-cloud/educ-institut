@@ -126,7 +126,7 @@ export function FormSuivi({ action, locale }: { action: Action; locale: string }
   const t = useTranslations("compte");
   const [etat, envoyer] = useActionState(action, INITIAL);
   const sections = (etat.donnees?.sections as SectionSuivie[] | undefined) ?? [];
-  const badge = (e: string) => (["rejetee", "expire", "suspendu"].includes(e) ? "danger" : ["compte_active", "approuvee", "code_envoye"].includes(e) ? "success" : e === "correction_demandee" || e === "code_expire" ? "warning" : "info");
+  const badge = (e: string) => (["rejetee", "expire", "suspendu"].includes(e) ? "danger" : ["compte_active", "approuvee", "lien_envoye"].includes(e) ? "success" : e === "correction_demandee" || e === "lien_expire" ? "warning" : "info");
   return (
     <div className="form-stack">
       <form action={envoyer} className="form-stack" noValidate>
@@ -146,8 +146,9 @@ export function FormSuivi({ action, locale }: { action: Action; locale: string }
               </li>
             ))}
           </ul>
-          {sections.some((s) => s.etat === "code_envoye" || s.etat === "code_expire") && (
-            <p style={{ marginTop: 14 }}><Link href="/activer">{t("connexion.activer")}</Link></p>
+          {sections.some((s) => s.etat === "lien_envoye") && <p className="muted" style={{ marginTop: 14 }}>{t("suivi.lienDansEmail")}</p>}
+          {sections.some((s) => s.etat === "lien_expire") && (
+            <p style={{ marginTop: 14 }}><Link href="/activer">{t("activer.nouveauLien")}</Link></p>
           )}
         </div></div>
       )}
@@ -155,46 +156,44 @@ export function FormSuivi({ action, locale }: { action: Action; locale: string }
   );
 }
 
-export function FormActiver({ verifier, nouveau }: { verifier: Action; nouveau: Action }) {
+/** Page ouverte depuis l'e-mail : deux champs seulement, puis accès direct à l'espace. */
+export function FormActivation({ action }: { action: Action }) {
   const t = useTranslations("compte");
-  const [etat, envoyer] = useActionState(verifier, INITIAL);
-  const [etat2, redemander] = useActionState(nouveau, INITIAL);
-  const [email, setEmail] = useState(etat.valeurs?.email ?? "");
+  const [etat, envoyer] = useActionState(action, INITIAL);
   return (
-    <div className="form-stack">
-      <form action={envoyer} className="form-stack" noValidate>
-        <ErreurFormulaire etat={etat} />
-        <Champ nom="email" label={t("champs.email")} etat={etat}>
-          <input className="input" id="champ-email" name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </Champ>
-        <Champ nom="code" label={t("champs.code")} requis inputMode="numeric" maxLength={6} autoComplete="one-time-code" etat={etat} />
-        <BoutonEnvoi>{t("activer.bouton")}</BoutonEnvoi>
-      </form>
-      <form action={redemander}>
-        <input type="hidden" name="email" value={email} />
-        {etat2.info && <div style={{ marginBottom: 12 }}><Alerte type="info">{t("activer.nouveauEnvoye")}</Alerte></div>}
-        <BoutonEnvoi variante="outline">{t("activer.nouveauCode")}</BoutonEnvoi>
-      </form>
-      <p className="muted" style={{ fontSize: 13 }}>{t("activer.jamaisTransmis")}</p>
-    </div>
+    <form action={envoyer} className="form-stack" noValidate>
+      <ErreurFormulaire etat={etat} />
+      <Champ nom="nouveau" label={t("motDePasse.nouveau")} type="password" requis autoComplete="new-password" aide={t("motDePasse.regles")} etat={etat} />
+      <Champ nom="confirmation" label={t("motDePasse.confirmation")} type="password" requis autoComplete="new-password" etat={etat} />
+      <BoutonEnvoi>{t("activer.bouton")}</BoutonEnvoi>
+    </form>
   );
 }
 
-export function FormMotDePasse({ action, renouvellement }: { action: Action; renouvellement: boolean }) {
+/** Lien expiré, déjà utilisé ou perdu : nouveau lien envoyé à l'adresse de la demande. */
+export function FormNouveauLien({ action }: { action: Action }) {
+  const t = useTranslations("compte");
+  const [etat, envoyer] = useActionState(action, INITIAL);
+  return (
+    <form action={envoyer} className="form-stack" noValidate>
+      <ErreurFormulaire etat={etat} />
+      {etat.info && <Alerte type="info">{t("activer.nouveauEnvoye")}</Alerte>}
+      <Champ nom="email" label={t("champs.email")} type="email" requis autoComplete="email" etat={etat} />
+      <BoutonEnvoi variante="outline">{t("activer.nouveauLien")}</BoutonEnvoi>
+    </form>
+  );
+}
+
+/** Changement obligatoire du mot de passe temporaire (comptes d'administration). */
+export function FormMotDePasse({ action }: { action: Action }) {
   const t = useTranslations("compte.motDePasse");
   const [etat, envoyer] = useActionState(action, INITIAL);
   return (
     <form action={envoyer} className="form-stack" noValidate>
       <ErreurFormulaire etat={etat} />
-      {renouvellement ? (
-        <Champ nom="actuel" label={t("actuel")} type="password" requis autoComplete="current-password" etat={etat} />
-      ) : (
-        <>
-          <Champ nom="nouveau" label={t("nouveau")} type="password" requis autoComplete="new-password" aide={t("regles")} etat={etat} />
-          <Champ nom="confirmation" label={t("confirmation")} type="password" requis autoComplete="new-password" etat={etat} />
-        </>
-      )}
-      <BoutonEnvoi>{renouvellement ? t("boutonConfirmer") : t("bouton")}</BoutonEnvoi>
+      <Champ nom="nouveau" label={t("nouveau")} type="password" requis autoComplete="new-password" aide={t("regles")} etat={etat} />
+      <Champ nom="confirmation" label={t("confirmation")} type="password" requis autoComplete="new-password" etat={etat} />
+      <BoutonEnvoi>{t("bouton")}</BoutonEnvoi>
     </form>
   );
 }

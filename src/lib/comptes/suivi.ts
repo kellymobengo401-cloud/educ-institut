@@ -13,7 +13,7 @@ export interface SuiviDemande {
 
 /**
  * « Suivre ma demande » : numéro de demande + e-mail, les deux doivent correspondre.
- * Ne révèle jamais le code ; le motif n'est affiché que pour un rejet ou une correction.
+ * Facultatif : l'activation se fait par le lien reçu par e-mail. Ne révèle jamais le lien ; le motif n'est affiché que pour un rejet ou une correction.
  */
 export async function suivreDemande(numero: string, email: string, ip: string, maintenant = new Date()): Promise<SuiviDemande | "introuvable" | "trop_de_tentatives"> {
   const cle = `suivi:ip:${ip}`;
@@ -22,14 +22,14 @@ export async function suivreDemande(numero: string, email: string, ip: string, m
     where: { numeroDemande: numero.trim().toUpperCase(), email: email.trim().toLowerCase() },
     include: {
       rattachements: { include: { section: { select: { nom: true } } }, orderBy: { demandeLe: "asc" } },
-      codes: { where: { actifPour: { not: null } }, select: { expireLe: true } },
+      jetons: { where: { objet: "ACTIVATION_COMPTE", utiliseLe: null }, orderBy: { creeLe: "desc" }, take: 1, select: { expireLe: true } },
     },
   });
   if (!u) {
     await enregistrer(cle, db, maintenant);
     return "introuvable";
   }
-  const code = u.codes[0] ?? null;
+  const lien = u.jetons[0] ?? null;
   return {
     numeroDemande: u.numeroDemande!,
     prenom: u.prenom,
@@ -37,7 +37,7 @@ export async function suivreDemande(numero: string, email: string, ip: string, m
     deposeeLe: u.creeLe,
     sections: u.rattachements.map((r) => ({
       section: r.section.nom,
-      etat: etatSuivi(r, u.statut === "ACTIF", code, maintenant),
+      etat: etatSuivi(r, u.statut === "ACTIF", lien, maintenant),
       motif: r.statut === "REJETE" || r.statut === "CORRECTION_DEMANDEE" ? r.motif : null,
       decideLe: r.decideLe,
     })),

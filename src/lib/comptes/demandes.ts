@@ -3,7 +3,7 @@ import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
 import { enfiler } from "@/lib/email/file-envoi";
 import { empreinteJeton } from "@/lib/securite/crypto";
-import { ErreurMetier, emettreCode, exigerSection, journal, nomComplet, type Acteur, type Tx } from "./commun";
+import { ErreurMetier, emettreLienActivation, exigerSection, journal, nomComplet, type Acteur, type Tx } from "./commun";
 import { approuverDansTx } from "./decisions";
 import type { DonneesCorrection, DonneesDemande } from "./schemas";
 
@@ -25,7 +25,7 @@ export interface ResultatDemande {
  * Dépôt d'une demande de compte (étape 1) et transmission à la ou aux sections (étape 2).
  * - En ligne : rattachements EN_ATTENTE, accusé de réception par e-mail.
  * - Créée par une Section (décision Q6) : vaut approbation POUR CETTE SECTION uniquement ;
- *   l'utilisateur reçoit son code et crée lui-même son mot de passe.
+ *   l'utilisateur reçoit un lien d'activation et crée lui-même son mot de passe.
  * Aucun accès à l'espace personnel n'est ouvert à cette étape.
  */
 export async function deposerDemande(d: DonneesDemande, origine: { acteur: Acteur; sectionId: string } | null = null, maintenant = new Date()): Promise<ResultatDemande> {
@@ -127,7 +127,7 @@ export async function lireDemandeACorriger(jeton: string, maintenant = new Date(
 
 /**
  * Création d'un compte de gestion : responsable de section (par le Secrétariat) ou compte du
- * Secrétariat (par le script d'installation). L'activation reste personnelle : code + mot de passe.
+ * Secrétariat (par le script d'installation). L'activation reste personnelle : lien par e-mail + mot de passe choisi.
  */
 export async function creerCompteGestion(d: { role: "SECTION_RESPONSABLE" | "SECRETARIAT_ACADEMIQUE"; nom: string; postnom?: string; prenom: string; email: string; telephone?: string; langue: "fr" | "en"; sectionId?: string }, acteurId: string | null, maintenant = new Date()) {
   return db.$transaction(async (tx) => {
@@ -145,7 +145,7 @@ export async function creerCompteGestion(d: { role: "SECTION_RESPONSABLE" | "SEC
       await tx.decisionRattachement.create({ data: { rattachementId: r.id, type: "INSCRIPTION", decision: "APPROUVE", acteurId, creeLe: maintenant } });
     }
     await journal(tx, { acteurId, sectionId: section?.id, action: "COMPTE_GESTION_CREE", entite: "Utilisateur", entiteId: u.id, apres: { role: d.role, email: d.email, sectionId: section?.id ?? null } });
-    const envoi = await emettreCode(tx, u, "ACTIVATION", section?.id ?? null, maintenant);
+    const envoi = await emettreLienActivation(tx, u, section?.id ?? null, maintenant);
     return { utilisateurId: u.id, envois: [envoi] };
   });
 }

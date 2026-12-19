@@ -83,6 +83,7 @@ enum ObjetJeton {
   CREATION_MOT_DE_PASSE
   REINITIALISATION_MOT_DE_PASSE
   CORRECTION_DEMANDE
+  ACTIVATION_COMPTE // lien d’activation envoyé après approbation (usage unique, 48 h)
 }
 
 enum StatutEnvoiEmail {

@@ -1,13 +1,13 @@
 /**
  * Tests d'intégration du circuit des comptes, sur la base de TEST (jamais la base réelle) :
- * demande → transmission → approbation → code → vérification → mot de passe → accès,
- * puis rappels, expiration et renouvellement. Aucun e-mail réel : transport « memoire ».
+ * demande → approbation par la section → LIEN D'ACTIVATION par e-mail → mot de passe choisi →
+ * accès direct, puis rappels, expiration et renouvellement. Aucun e-mail réel : transport « memoire ».
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { boiteMemoire } from "@/lib/email/transport";
 import { envoyerMaintenant } from "@/lib/email/file-envoi";
-import { authentifier, definirMotDePasse, renvoyerCode, verifierCode } from "@/lib/comptes/activation";
+import { activerCompte, authentifier, lireLienActivation, renvoyerLien } from "@/lib/comptes/activation";
 import { ErreurMetier, sectionsGerees, type Acteur } from "@/lib/comptes/commun";
 import { approuver, demanderCorrection, rejeter } from "@/lib/comptes/decisions";
 import { creerCompteGestion, deposerDemande } from "@/lib/comptes/demandes";
@@ -15,8 +15,10 @@ import { demanderRenouvellement, executerEcheances } from "@/lib/comptes/renouve
 import { suivreDemande } from "@/lib/comptes/suivi";
 import { calculerAcces } from "@/lib/comptes/regles";
 import { demande } from "@/lib/comptes/schemas";
+import { empreinteJeton } from "@/lib/securite/crypto";
 
 const J = 86_400_000;
+const H = 3_600_000;
 const T0 = new Date("2026-12-19T09:00:00Z");
 const MDP = "Baobab-Fleuve-42";
 const IP = "127.0.0.1";
@@ -32,20 +34,18 @@ async function section(code: string) {
   return { id: s.id, promotionId: s.promotions[0].id };
 }
 
-/** Dernier code reçu par une adresse (lu dans le message, comme le ferait l'utilisateur). */
-function dernierCode(email: string): string {
-  const m = [...boiteMemoire].reverse().find((x) => x.a === email && /\n {4}\d{6}\n/.test(x.texte));
-  if (!m) throw new Error(`aucun code reçu par ${email}`);
-  return m.texte.match(/\n {4}(\d{6})\n/)![1];
+/** Dernier lien d'activation reçu par une adresse (lu dans le message, comme le ferait l'utilisateur). */
+function dernierLien(email: string): string {
+  const m = [...boiteMemoire].reverse().find((x) => x.a === email && /\/activer\?jeton=/.test(x.texte));
+  if (!m) throw new Error(`aucun lien reçu par ${email}`);
+  return m.texte.match(/\/activer\?jeton=([A-Za-z0-9_-]+)/)![1];
 }
 
 async function activer(email: string, quand: Date) {
-  const v = await verifierCode(email, dernierCode(email), IP, quand);
-  if (!v.ok) throw new Error(`code refusé : ${v.raison}`);
-  return definirMotDePasse(v.jeton, { nouveau: MDP }, quand);
+  return activerCompte(dernierLien(email), MDP, quand);
 }
 
-/** Responsable de section créé par le Secrétariat, activé, et son « acteur ». */
+/** Responsable de section créé par le Secrétariat, activé par son lien, et son « acteur ». */
 async function responsable(sectionId: string, email: string): Promise<Acteur> {
   const r = await creerCompteGestion({ role: "SECTION_RESPONSABLE", nom: "Responsable", prenom: "Test", email, langue: "fr", sectionId }, null, T0);
   await envoyerMaintenant(r.envois, T0);
@@ -60,10 +60,10 @@ async function acces(utilisateurId: string, quand: Date) {
 
 const etudiant = (sectionId: string, promotionId: string, email = "etudiant@exemple.cd") => demande.parse({ role: "ETUDIANT" as const, nom: "Kabila", prenom: "Grace", email, langue: "fr" as const, sectionId, promotionId });
 
-describe("circuit des comptes", () => {
+describe("circuit des comptes (activation par lien)", () => {
   beforeEach(viderComptes);
 
-  it("étudiant : demande, approbation, code, mot de passe, accès", async () => {
+  it("étudiant : demande, approbation, lien par e-mail, mot de passe choisi, accès direct", async () => {
     const iage = await section("IAGE");
     const geot = await section("GEOT");
     const respIage = await responsable(iage.id, "resp.iage@exemple.cd");
@@ -72,9 +72,8 @@ describe("circuit des comptes", () => {
     const d = await deposerDemande(etudiant(iage.id, iage.promotionId), null, T0);
     await envoyerMaintenant(d.envois, T0);
     expect(boiteMemoire.at(-1)?.objet).toMatch(/bien été reçue/);
+    expect(boiteMemoire.at(-1)?.texte).not.toMatch(/jeton=/); // aucun lien avant l'approbation
     expect(await acces(d.utilisateurId, T0)).toMatchObject({ espace: null });
-
-    // Pas de connexion ni de code avant l'approbation.
     expect((await authentifier("etudiant@exemple.cd", MDP, IP, T0)).ok).toBe(false);
     const r = await db.rattachementSection.findFirstOrThrow({ where: { utilisateurId: d.utilisateurId } });
     expect(r.statut).toBe("EN_ATTENTE");
@@ -83,62 +82,115 @@ describe("circuit des comptes", () => {
     await expect(approuver(respGeot, r.id, T0)).rejects.toThrow(ErreurMetier);
 
     await envoyerMaintenant(await approuver(respIage, r.id, T0), T0);
-    const code = dernierCode("etudiant@exemple.cd");
-    const codeEnBase = await db.codeActivation.findFirstOrThrow({ where: { utilisateurId: d.utilisateurId } });
-    expect(codeEnBase.codeHmac).not.toContain(code); // jamais en clair
+    const mail = boiteMemoire.at(-1)!;
+    expect(mail.a).toBe("etudiant@exemple.cd"); // uniquement l'adresse de la demande
+    expect(mail.objet).toBe("Votre demande d'inscription à EDUC_INSTITUT a été approuvée !");
+    expect(mail.html).toContain("ACTIVER MON COMPTE");
+    expect(mail.texte).toContain("utilisable une seule fois");
+    expect(mail.texte).not.toMatch(/\b\d{6}\b/); // plus aucun code à 6 chiffres
+    const jeton = dernierLien("etudiant@exemple.cd");
+    const enBase = await db.jetonUtilisateur.findFirstOrThrow({ where: { utilisateurId: d.utilisateurId, objet: "ACTIVATION_COMPTE" } });
+    expect(enBase.jetonHash).toBe(empreinteJeton(jeton)); // empreinte seulement, jamais le lien en clair
+    expect(enBase.jetonHash).not.toContain(jeton);
+    expect(enBase.expireLe.getTime() - T0.getTime()).toBe(48 * H);
     const envoi = await db.envoiEmail.findFirstOrThrow({ where: { utilisateurId: d.utilisateurId, modele: "ACTIVATION" } });
-    expect(envoi.statut).toBe("DEV_FICHIER"); // pas de prétendu envoi réel
     expect(envoi.contenuChiffre).toBeNull(); // charge effacée après traitement
+    expect(await db.codeActivation.count()).toBe(0); // l'ancien système de code n'est plus utilisé
 
-    const s = await suivreDemande(d.numeroDemande, "etudiant@exemple.cd", IP, T0);
-    expect(s).toMatchObject({ sections: [{ etat: "code_envoye" }] });
-    expect(await suivreDemande(d.numeroDemande, "autre@exemple.cd", IP, T0)).toBe("introuvable");
+    // Suivre ma demande reste disponible, mais n'est pas une étape de l'activation.
+    expect(await suivreDemande(d.numeroDemande, "etudiant@exemple.cd", IP, T0)).toMatchObject({ sections: [{ etat: "lien_envoye" }] });
 
-    // Mauvais code, puis bon code ; le code ne connecte pas, il ouvre la création du mot de passe.
-    const faux = code === "000000" ? "111111" : "000000";
-    expect(await verifierCode("etudiant@exemple.cd", faux, IP, T0)).toEqual({ ok: false, raison: "invalide" });
-    const v = await verifierCode("etudiant@exemple.cd", code, IP, T0);
-    expect(v.ok).toBe(true);
-    if (!v.ok) return;
-    expect(await verifierCode("etudiant@exemple.cd", code, IP, T0)).toEqual({ ok: false, raison: "invalide" }); // usage unique
+    // Ouvrir la page (ou l'aperçu d'une messagerie) ne consomme pas le lien.
+    expect(await lireLienActivation(jeton, T0)).toEqual({ prenom: "Grace" });
+    expect(await lireLienActivation(jeton, T0)).toEqual({ prenom: "Grace" });
+    expect(await lireLienActivation(jeton.slice(0, -2) + "xx", T0)).toBeNull(); // lien altéré
 
-    await expect(definirMotDePasse(v.jeton, { nouveau: "Kabila12345" }, T0)).rejects.toThrow("mdp_contient_identite");
-    await definirMotDePasse(v.jeton, { nouveau: MDP }, T0);
-    await expect(definirMotDePasse(v.jeton, { nouveau: MDP }, T0)).rejects.toThrow("lien_invalide");
+    // Mot de passe refusé : le lien reste utilisable.
+    await expect(activerCompte(jeton, "Kabila12345", T0)).rejects.toThrow("mdp_contient_identite");
+    const { utilisateurId } = await activerCompte(jeton, MDP, T0);
+    expect(utilisateurId).toBe(d.utilisateurId);
 
+    // Usage unique : le même lien ne réactive jamais le compte.
+    await expect(activerCompte(jeton, "Autre-Mot-2027", T0)).rejects.toThrow("lien_activation_invalide");
+    expect(await lireLienActivation(jeton, T0)).toBeNull();
+
+    const u = await db.utilisateur.findUniqueOrThrow({ where: { id: d.utilisateurId } });
+    expect(u.statut).toBe("ACTIF");
+    expect(u.motDePasseHash).not.toContain(MDP); // haché (Argon2id), jamais en clair
     expect((await authentifier("etudiant@exemple.cd", MDP, IP, T0)).ok).toBe(true);
+    expect((await authentifier("etudiant@exemple.cd", "Autre-Mot-2027", IP, T0)).ok).toBe(false);
     expect(await acces(d.utilisateurId, T0)).toMatchObject({ espace: "etudiant", sections: [iage.id] });
     const actif = await db.rattachementSection.findUniqueOrThrow({ where: { id: r.id } });
     expect(actif.statut).toBe("ACTIF");
     expect(actif.valideJusquau?.toISOString()).toBe("2027-12-19T09:00:00.000Z");
+    expect(await suivreDemande(d.numeroDemande, "etudiant@exemple.cd", IP, T0)).toMatchObject({ sections: [{ etat: "compte_active" }] });
   });
 
-  it("le code expire après 30 minutes et se bloque après 5 essais", async () => {
+  it("le lien expire après 48 h ; un nouveau lien remplace l'ancien, avec limites de renvoi", async () => {
     const iage = await section("IAGE");
     const resp = await responsable(iage.id, "resp.iage@exemple.cd");
     const d = await deposerDemande(etudiant(iage.id, iage.promotionId), null, T0);
     const r = await db.rattachementSection.findFirstOrThrow({ where: { utilisateurId: d.utilisateurId } });
     await envoyerMaintenant(await approuver(resp, r.id, T0), T0);
-    const code = dernierCode("etudiant@exemple.cd");
-    expect(await verifierCode("etudiant@exemple.cd", code, IP, new Date(T0.getTime() + 31 * 60_000))).toEqual({ ok: false, raison: "invalide" });
+    const ancien = dernierLien("etudiant@exemple.cd");
 
-    // Nouveau code : délai de 60 s, puis 5 essais au maximum.
-    const t1 = new Date(T0.getTime() + 40 * 60_000);
-    expect((await renvoyerCode("etudiant@exemple.cd", IP, t1)).envois).toHaveLength(1);
-    expect((await renvoyerCode("etudiant@exemple.cd", IP, new Date(t1.getTime() + 10_000))).envois).toHaveLength(0);
+    const t1 = new Date(T0.getTime() + 49 * H);
+    expect(await lireLienActivation(ancien, t1)).toBeNull();
+    await expect(activerCompte(ancien, MDP, t1)).rejects.toThrow("lien_activation_invalide");
+    expect(await suivreDemande(d.numeroDemande, "etudiant@exemple.cd", IP, t1)).toMatchObject({ sections: [{ etat: "lien_expire" }] });
+
+    // Nouveau lien : délai de 60 s entre deux demandes ; l'ancien lien reste invalide.
+    expect((await renvoyerLien("etudiant@exemple.cd", IP, t1)).envois).toHaveLength(1);
+    expect((await renvoyerLien("etudiant@exemple.cd", IP, new Date(t1.getTime() + 10_000))).envois).toHaveLength(0);
     await envoyerMaintenant((await db.envoiEmail.findMany({ where: { statut: "EN_ATTENTE" } })).map((e) => e.id), t1);
-    const code2 = dernierCode("etudiant@exemple.cd");
-    expect(code2).toMatch(/^\d{6}$/);
-    const faux = code2 === "000000" ? "111111" : "000000";
-    for (let i = 0; i < 4; i++) expect((await verifierCode("etudiant@exemple.cd", faux, IP, t1)).ok).toBe(false);
-    expect(await verifierCode("etudiant@exemple.cd", faux, IP, t1)).toEqual({ ok: false, raison: "trop_de_tentatives" });
-    expect((await verifierCode("etudiant@exemple.cd", code2, IP, t1)).ok).toBe(false); // bloqué même avec le bon code
+    const nouveau = dernierLien("etudiant@exemple.cd");
+    expect(nouveau).not.toBe(ancien);
 
-    // Limite horaire : 3 renvois par heure (avec 60 s d'écart).
+    // Un lien plus récent invalide le précédent, même non expiré.
     const t2 = new Date(t1.getTime() + 2 * 60_000);
-    expect((await renvoyerCode("etudiant@exemple.cd", IP, t2)).envois).toHaveLength(1);
-    expect((await renvoyerCode("etudiant@exemple.cd", IP, new Date(t2.getTime() + 2 * 60_000))).envois).toHaveLength(1);
-    expect((await renvoyerCode("etudiant@exemple.cd", IP, new Date(t2.getTime() + 4 * 60_000))).envois).toHaveLength(0);
+    expect((await renvoyerLien("etudiant@exemple.cd", IP, t2)).envois).toHaveLength(1);
+    await envoyerMaintenant((await db.envoiEmail.findMany({ where: { statut: "EN_ATTENTE" } })).map((e) => e.id), t2);
+    expect(await lireLienActivation(nouveau, t2)).toBeNull();
+    const dernier = dernierLien("etudiant@exemple.cd");
+    expect(await lireLienActivation(dernier, t2)).toEqual({ prenom: "Grace" });
+
+    // Limite horaire : 3 renvois par heure.
+    expect((await renvoyerLien("etudiant@exemple.cd", IP, new Date(t2.getTime() + 2 * 60_000))).envois).toHaveLength(1);
+    expect((await renvoyerLien("etudiant@exemple.cd", IP, new Date(t2.getTime() + 4 * 60_000))).envois).toHaveLength(0);
+
+    // Adresse inconnue : même réponse, aucun envoi.
+    expect((await renvoyerLien("inconnu@exemple.cd", IP, t2)).envois).toHaveLength(0);
+    await envoyerMaintenant((await db.envoiEmail.findMany({ where: { statut: "EN_ATTENTE" } })).map((e) => e.id), t2);
+    await activerCompte(dernierLien("etudiant@exemple.cd"), MDP, new Date(t2.getTime() + 5 * 60_000));
+    // Compte déjà activé : plus aucun lien d'activation.
+    expect((await renvoyerLien("etudiant@exemple.cd", IP, new Date(t2.getTime() + 70 * 60_000))).envois).toHaveLength(0);
+  });
+
+  it("une demande refusée, en attente ou retirée ne peut jamais être activée", async () => {
+    const iage = await section("IAGE");
+    const resp = await responsable(iage.id, "resp.iage@exemple.cd");
+
+    // En attente : aucun lien, et aucun lien ne peut être demandé.
+    const d0 = await deposerDemande(etudiant(iage.id, iage.promotionId, "attente@exemple.cd"), null, T0);
+    expect((await renvoyerLien("attente@exemple.cd", IP, T0)).envois).toHaveLength(0);
+    expect(await db.jetonUtilisateur.count({ where: { utilisateurId: d0.utilisateurId, objet: "ACTIVATION_COMPTE" } })).toBe(0);
+
+    // Refusée : aucun lien.
+    const d1 = await deposerDemande(etudiant(iage.id, iage.promotionId, "refus@exemple.cd"), null, T0);
+    const r1 = await db.rattachementSection.findFirstOrThrow({ where: { utilisateurId: d1.utilisateurId } });
+    await envoyerMaintenant(await rejeter(resp, r1.id, "Inconnu de la section", T0), T0);
+    expect(await db.jetonUtilisateur.count({ where: { utilisateurId: d1.utilisateurId, objet: "ACTIVATION_COMPTE" } })).toBe(0);
+    expect((await renvoyerLien("refus@exemple.cd", IP, T0)).envois).toHaveLength(0);
+
+    // Approuvée puis retirée (suspendue) avant l'activation : le lien reçu devient inutilisable.
+    const d2 = await deposerDemande(etudiant(iage.id, iage.promotionId, "retrait@exemple.cd"), null, T0);
+    const r2 = await db.rattachementSection.findFirstOrThrow({ where: { utilisateurId: d2.utilisateurId } });
+    await envoyerMaintenant(await approuver(resp, r2.id, T0), T0);
+    const jeton = dernierLien("retrait@exemple.cd");
+    await db.rattachementSection.update({ where: { id: r2.id }, data: { statut: "SUSPENDU" } });
+    expect(await lireLienActivation(jeton, T0)).toBeNull();
+    await expect(activerCompte(jeton, MDP, T0)).rejects.toThrow("lien_activation_invalide");
+    expect((await db.utilisateur.findUniqueOrThrow({ where: { id: d2.utilisateurId } })).statut).toBe("DEMANDE");
   });
 
   it("rejet et demande de correction, avec motif communiqué", async () => {
@@ -154,33 +206,54 @@ describe("circuit des comptes", () => {
     const r2 = await db.rattachementSection.findFirstOrThrow({ where: { utilisateurId: d2.utilisateurId } });
     await envoyerMaintenant(await rejeter(resp, r2.id, "Inconnu de la section", T0), T0);
     expect(await suivreDemande(d2.numeroDemande, "autre@exemple.cd", IP, T0)).toMatchObject({ sections: [{ etat: "rejetee" }] });
-    expect(await db.codeActivation.count({ where: { utilisateurId: d2.utilisateurId } })).toBe(0);
   });
 
-  it("enseignant multi-sections : chaque section valide séparément, sans nouveau code", async () => {
+  it("enseignant multi-sections : chaque section décide indépendamment, un seul lien", async () => {
+    const iage = await section("IAGE");
+    const geot = await section("GEOT");
+    const stat = await section("STAT");
+    const respIage = await responsable(iage.id, "resp.iage@exemple.cd");
+    const respGeot = await responsable(geot.id, "resp.geot@exemple.cd");
+    const respStat = await responsable(stat.id, "resp.stat@exemple.cd");
+    const d = await deposerDemande(demande.parse({ role: "ENSEIGNANT", nom: "Lumumba", prenom: "Paul", email: "prof@exemple.cd", langue: "fr", sectionIds: [iage.id, geot.id, stat.id], fonctionAcademique: "Chef de travaux" }), null, T0);
+    const rs = await db.rattachementSection.findMany({ where: { utilisateurId: d.utilisateurId } });
+    const rIage = rs.find((x) => x.sectionId === iage.id)!;
+    const rGeot = rs.find((x) => x.sectionId === geot.id)!;
+    const rStat = rs.find((x) => x.sectionId === stat.id)!;
+
+    // IAGE approuve, STAT refuse : le refus de STAT ne bloque pas IAGE.
+    await envoyerMaintenant(await approuver(respIage, rIage.id, T0), T0);
+    await envoyerMaintenant(await rejeter(respStat, rStat.id, "Pas d'enseignement prévu", T0), T0);
+    await activer("prof@exemple.cd", T0);
+    expect(await acces(d.utilisateurId, T0)).toMatchObject({ espace: "enseignant", sections: [iage.id] });
+
+    // GEOT approuve plus tard : accès ouvert directement, sans nouveau lien.
+    const liensAvant = await db.jetonUtilisateur.count({ where: { utilisateurId: d.utilisateurId, objet: "ACTIVATION_COMPTE" } });
+    const t = new Date(T0.getTime() + 3 * J);
+    await envoyerMaintenant(await approuver(respGeot, rGeot.id, t), t);
+    expect(await db.jetonUtilisateur.count({ where: { utilisateurId: d.utilisateurId, objet: "ACTIVATION_COMPTE" } })).toBe(liensAvant);
+    expect(boiteMemoire.at(-1)?.texte).not.toMatch(/jeton=/);
+    expect((await acces(d.utilisateurId, t)).sections.sort()).toEqual([iage.id, geot.id].sort());
+    const g = await db.rattachementSection.findUniqueOrThrow({ where: { id: rGeot.id } });
+    expect(g.valideJusquau?.toISOString()).toBe("2027-12-22T09:00:00.000Z"); // échéance propre à la section
+    expect((await db.rattachementSection.findUniqueOrThrow({ where: { id: rStat.id } })).statut).toBe("REJETE");
+  });
+
+  it("deux sections approuvent avant l'activation : un seul lien active les deux", async () => {
     const iage = await section("IAGE");
     const geot = await section("GEOT");
     const respIage = await responsable(iage.id, "resp.iage@exemple.cd");
     const respGeot = await responsable(geot.id, "resp.geot@exemple.cd");
-    const d = await deposerDemande(demande.parse({ role: "ENSEIGNANT", nom: "Lumumba", prenom: "Paul", email: "prof@exemple.cd", langue: "fr", sectionIds: [iage.id, geot.id], fonctionAcademique: "Chef de travaux" }), null, T0);
+    const d = await deposerDemande(demande.parse({ role: "ENSEIGNANT", nom: "Lumumba", prenom: "Paul", email: "prof@exemple.cd", langue: "fr", sectionIds: [iage.id, geot.id], fonctionAcademique: "Assistant" }), null, T0);
     const rs = await db.rattachementSection.findMany({ where: { utilisateurId: d.utilisateurId } });
-    const rIage = rs.find((x) => x.sectionId === iage.id)!;
-    const rGeot = rs.find((x) => x.sectionId === geot.id)!;
-
-    await envoyerMaintenant(await approuver(respIage, rIage.id, T0), T0);
+    await envoyerMaintenant(await approuver(respIage, rs.find((x) => x.sectionId === iage.id)!.id, T0), T0);
+    await envoyerMaintenant(await approuver(respGeot, rs.find((x) => x.sectionId === geot.id)!.id, T0), T0);
+    expect(await db.jetonUtilisateur.count({ where: { utilisateurId: d.utilisateurId, objet: "ACTIVATION_COMPTE" } })).toBe(1);
     await activer("prof@exemple.cd", T0);
-    expect(await acces(d.utilisateurId, T0)).toMatchObject({ espace: "enseignant", sections: [iage.id] });
-
-    const avant = await db.codeActivation.count({ where: { utilisateurId: d.utilisateurId } });
-    const t = new Date(T0.getTime() + 3 * J);
-    await envoyerMaintenant(await approuver(respGeot, rGeot.id, t), t);
-    expect(await db.codeActivation.count({ where: { utilisateurId: d.utilisateurId } })).toBe(avant);
-    expect((await acces(d.utilisateurId, t)).sections.sort()).toEqual([iage.id, geot.id].sort());
-    const g = await db.rattachementSection.findUniqueOrThrow({ where: { id: rGeot.id } });
-    expect(g.valideJusquau?.toISOString()).toBe("2027-12-22T09:00:00.000Z"); // échéance propre à la section
+    expect((await acces(d.utilisateurId, T0)).sections.sort()).toEqual([iage.id, geot.id].sort());
   });
 
-  it("rappels J-30/J-7/J-0, expiration sans suppression, renouvellement", async () => {
+  it("rappels J-30/J-7/J-0, expiration sans suppression, renouvellement sans code ni lien", async () => {
     const iage = await section("IAGE");
     const resp = await responsable(iage.id, "resp.iage@exemple.cd");
     const d = await deposerDemande(etudiant(iage.id, iage.promotionId), null, T0);
@@ -203,14 +276,12 @@ describe("circuit des comptes", () => {
 
     await demanderRenouvellement(d.utilisateurId, [r.id], apres);
     await envoyerMaintenant(await approuver(resp, r.id, apres), apres);
-    const v = await verifierCode("etudiant@exemple.cd", dernierCode("etudiant@exemple.cd"), IP, apres);
-    expect(v).toMatchObject({ ok: true, renouvellement: true });
-    if (!v.ok) return;
-    await expect(definirMotDePasse(v.jeton, { actuel: "mauvais-mdp-1" }, apres)).rejects.toThrow("mdp_actuel_incorrect");
-    await definirMotDePasse(v.jeton, { actuel: MDP }, apres);
+    expect(boiteMemoire.at(-1)?.texte).not.toMatch(/jeton=/);
     const renouvele = await db.rattachementSection.findUniqueOrThrow({ where: { id: r.id } });
     expect(renouvele.statut).toBe("ACTIF");
     expect(renouvele.valideJusquau?.toISOString()).toBe("2028-12-19T09:01:00.000Z");
+    expect(await acces(d.utilisateurId, apres)).toMatchObject({ espace: "etudiant" });
+    expect((await authentifier("etudiant@exemple.cd", MDP, IP, apres)).ok).toBe(true); // même mot de passe
     expect(await db.decisionRattachement.count({ where: { rattachementId: r.id, decision: "EXPIRE" } })).toBe(1);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajouterMois, calculerAcces, debutNouvellePeriode, etatSuivi, paliersDus, periodeValide, renouvellementExigeCode, type RattachementLu } from "./regles";
+import { ajouterMois, calculerAcces, debutNouvellePeriode, etatSuivi, paliersDus, periodeValide, type RattachementLu } from "./regles";
 
 const J = 86_400_000;
 const now = new Date("2026-12-19T10:00:00Z");
@@ -28,12 +28,6 @@ describe("périodes et accès", () => {
     expect(calculerAcces({ role: "SECRETARIAT_ACADEMIQUE", statut: "ACTIF", rattachements: [] }, now).espace).toBe("secretariat");
   });
 
-  it("un enseignant actif ailleurs renouvelle sans nouveau code ; l'étudiant toujours avec code", () => {
-    const autres = [r({}), r({ id: "r2", sectionId: "s2", statut: "EXPIRE", valideJusquau: new Date(now.getTime() - J) })];
-    expect(renouvellementExigeCode({ role: "ENSEIGNANT", statut: "ACTIF", rattachements: autres }, "r2", now)).toBe(false);
-    expect(renouvellementExigeCode({ role: "ENSEIGNANT", statut: "ACTIF", rattachements: [autres[1]] }, "r2", now)).toBe(true);
-    expect(renouvellementExigeCode({ role: "ETUDIANT", statut: "ACTIF", rattachements: autres }, "r2", now)).toBe(true);
-  });
 });
 
 describe("dates", () => {
@@ -57,9 +51,10 @@ describe("dates", () => {
 });
 
 describe("suivi de la demande", () => {
-  it("distingue code envoyé, code expiré et compte activé", () => {
-    expect(etatSuivi({ statut: "APPROUVE" }, false, { expireLe: new Date(now.getTime() + 60_000) }, now)).toBe("code_envoye");
-    expect(etatSuivi({ statut: "APPROUVE" }, false, null, now)).toBe("code_expire");
+  it("distingue lien envoyé, lien expiré et compte activé", () => {
+    expect(etatSuivi({ statut: "APPROUVE" }, false, { expireLe: new Date(now.getTime() + 60_000) }, now)).toBe("lien_envoye");
+    expect(etatSuivi({ statut: "APPROUVE" }, false, { expireLe: new Date(now.getTime() - 60_000) }, now)).toBe("lien_expire");
+    expect(etatSuivi({ statut: "APPROUVE" }, false, null, now)).toBe("lien_expire");
     expect(etatSuivi({ statut: "ACTIF" }, true, null, now)).toBe("compte_active");
     expect(etatSuivi({ statut: "CORRECTION_DEMANDEE" }, false, null, now)).toBe("correction_demandee");
   });

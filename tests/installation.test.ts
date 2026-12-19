@@ -52,10 +52,11 @@ describe("installation des comptes d'administration", () => {
     expect(await db.session.count({ where: { utilisateurId: a.utilisateurId } })).toBe(0);
 
     const jeton = await ouvrirChangementObligatoire(a.utilisateurId);
-    expect(await lireJetonMotDePasse(jeton)).toMatchObject({ temporaire: true, aDejaUnMotDePasse: false });
-    await expect(definirMotDePasse(jeton, { actuel: iage.motDePasse! })).rejects.toThrow("mdp_identique_temporaire");
-    await expect(definirMotDePasse(jeton, { nouveau: iage.motDePasse! })).rejects.toThrow(ErreurMetier);
-    await definirMotDePasse(jeton, { nouveau: "Fleuve-Congo-2027" });
+    expect(await lireJetonMotDePasse(jeton)).toMatchObject({ temporaire: true });
+    await expect(definirMotDePasse(jeton, iage.motDePasse!)).rejects.toThrow("mdp_identique_temporaire");
+    await expect(definirMotDePasse(jeton, iage.motDePasse!)).rejects.toThrow(ErreurMetier);
+    await definirMotDePasse(jeton, "Fleuve-Congo-2027");
+    await expect(definirMotDePasse(jeton, "Autre-Fleuve-2028")).rejects.toThrow("lien_invalide"); // usage unique
 
     expect((await authentifier(iage.email, iage.motDePasse!, IP)).ok).toBe(false);
     expect(await authentifier(iage.email, "Fleuve-Congo-2027", IP)).toMatchObject({ ok: true, temporaire: false });

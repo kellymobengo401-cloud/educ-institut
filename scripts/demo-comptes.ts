@@ -2,32 +2,30 @@
  * Jeu de comptes de DÉMONSTRATION, sur la base de TEST uniquement (educ_institut_test).
  *   npm run demo:comptes
  * Crée un compte actif par espace (Secrétariat, Section IAGE, Enseignant, Étudiant) en suivant
- * le vrai circuit : création ou demande → approbation → code → mot de passe. Les comptes de la
+ * le vrai circuit : création ou demande → approbation → lien d’activation → mot de passe. Les comptes de la
  * base de test sont d'abord vidés. La base réelle n'est jamais touchée.
  */
 import "./demo-env";
 import { db } from "@/lib/db";
 import { boiteMemoire } from "@/lib/email/transport";
 import { envoyerMaintenant } from "@/lib/email/file-envoi";
-import { definirMotDePasse, verifierCode } from "@/lib/comptes/activation";
+import { activerCompte } from "@/lib/comptes/activation";
 import { sectionsGerees } from "@/lib/comptes/commun";
 import { approuver } from "@/lib/comptes/decisions";
 import { creerCompteGestion, deposerDemande } from "@/lib/comptes/demandes";
 import { demande } from "@/lib/comptes/schemas";
 
 const MDP = "Baobab-Fleuve-2026";
-const IP = "127.0.0.1";
 
-function dernierCode(email: string): string {
-  const m = [...boiteMemoire].reverse().find((x) => x.a === email && /\n {4}\d{6}\n/.test(x.texte));
-  if (!m) throw new Error(`aucun code reçu par ${email}`);
-  return m.texte.match(/\n {4}(\d{6})\n/)![1];
+/** Lien d'activation reçu (lu dans le message, comme le ferait la personne). */
+function dernierLien(email: string): string {
+  const m = [...boiteMemoire].reverse().find((x) => x.a === email && /\/activer\?jeton=/.test(x.texte));
+  if (!m) throw new Error(`aucun lien reçu par ${email}`);
+  return m.texte.match(/\/activer\?jeton=([A-Za-z0-9_-]+)/)![1];
 }
 
 async function activer(email: string) {
-  const v = await verifierCode(email, dernierCode(email), IP, new Date());
-  if (!v.ok) throw new Error(`code refusé pour ${email} : ${v.raison}`);
-  await definirMotDePasse(v.jeton, { nouveau: MDP }, new Date());
+  await activerCompte(dernierLien(email), MDP, new Date());
 }
 
 async function principal() {

@@ -1,71 +1,105 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { egaliteSure, empreinteCode, empreinteJeton, jetonAleatoire } from "@/lib/securite/crypto";
+import { empreinteJeton, jetonAleatoire } from "@/lib/securite/crypto";
 import { compter, derniere, enregistrer, HEURE, JOUR } from "@/lib/securite/limites";
 import { hacherMotDePasse, verifierMotDePasse, verifierPolitique } from "@/lib/securite/mot-de-passe";
-import { ErreurMetier, emettreCode, journal } from "./commun";
+import { ErreurMetier, emettreLienActivation, journal } from "./commun";
 import { ajouterMois, debutNouvellePeriode } from "./regles";
 
+/** Durée du jeton de changement obligatoire (comptes d'administration, après connexion). */
 const JETON_MDP_MINUTES = 10;
 
-/** Le compte a-t-il une approbation administrative en attente d'activation personnelle ? */
+/**
+ * Le compte a-t-il une approbation encore valable, en attente d'activation ?
+ * Une demande refusée, suspendue ou expirée n'en a pas : elle ne peut jamais être activée.
+ */
 async function approbationEnAttente(u: { id: string; role: string; statut: string; origine: string }) {
+  if (u.statut === "ACTIF") return false;
   if (u.role === "SECRETARIAT_ACADEMIQUE") return u.statut === "DEMANDE" && u.origine === "CREEE_PAR_SECRETARIAT";
   return (await db.rattachementSection.count({ where: { utilisateurId: u.id, statut: "APPROUVE" } })) > 0;
 }
 
-export type IssueCode =
-  | { ok: true; jeton: string; renouvellement: boolean }
-  | { ok: false; raison: "invalide" | "trop_de_tentatives" };
+/** Jeton utilisable ? (objet attendu, jamais utilisé, non expiré) */
+async function lireJeton(jeton: string, objet: "ACTIVATION_COMPTE" | "CREATION_MOT_DE_PASSE", maintenant: Date) {
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(jeton)) return null;
+  const j = await db.jetonUtilisateur.findUnique({ where: { jetonHash: empreinteJeton(jeton) }, include: { utilisateur: true } });
+  if (!j || j.objet !== objet || j.utiliseLe || j.expireLe <= maintenant) return null;
+  return j;
+}
 
 /**
- * Vérification du code (étape 5) : bon compte, encore valide, jamais utilisé, compte approuvé.
- * Le message d'échec est identique dans tous les cas pour ne rien révéler.
- * Un code correct NE CONNECTE PAS : il donne un jeton de 10 minutes pour créer le mot de passe.
+ * Page ouverte depuis le bouton « ACTIVER MON COMPTE » de l'e-mail : le lien est-il valable ?
+ * Une simple consultation (ou l'aperçu d'une messagerie) ne consomme jamais le lien.
  */
-export async function verifierCode(email: string, code: string, ip: string, maintenant = new Date()): Promise<IssueCode> {
+export async function lireLienActivation(jeton: string, maintenant = new Date()): Promise<{ prenom: string } | null> {
+  const j = await lireJeton(jeton, "ACTIVATION_COMPTE", maintenant);
+  if (!j || !(await approbationEnAttente(j.utilisateur))) return null;
+  return { prenom: j.utilisateur.prenom };
+}
+
+/**
+ * Activation par le lien reçu après l'approbation : la personne choisit son mot de passe, le
+ * compte devient ACTIF, les rattachements approuvés ouvrent leur période, et le lien est consommé.
+ * Le lien prouve que la personne détient l'adresse e-mail de la demande.
+ */
+export async function activerCompte(jeton: string, nouveau: string, maintenant = new Date()): Promise<{ utilisateurId: string }> {
+  const j = await lireJeton(jeton, "ACTIVATION_COMPTE", maintenant);
+  if (!j || !(await approbationEnAttente(j.utilisateur))) throw new ErreurMetier("lien_activation_invalide");
+  return enregistrerMotDePasse(j.id, j.utilisateur, nouveau, maintenant, "COMPTE_ACTIVE");
+}
+
+/**
+ * Changement obligatoire du mot de passe temporaire d'un compte d'administration installé
+ * (jeton de 10 minutes délivré à la connexion, conservé dans un cookie httpOnly).
+ */
+export async function definirMotDePasse(jeton: string, nouveau: string, maintenant = new Date()): Promise<{ utilisateurId: string }> {
+  const j = await lireJeton(jeton, "CREATION_MOT_DE_PASSE", maintenant);
+  if (!j) throw new ErreurMetier("lien_invalide");
+  return enregistrerMotDePasse(j.id, j.utilisateur, nouveau, maintenant, "MOT_DE_PASSE_CREE");
+}
+
+async function enregistrerMotDePasse(
+  jetonId: string,
+  u: { id: string; role: string; email: string; nom: string; prenom: string; motDePasseHash: string | null; motDePasseTemporaire: boolean; activeLe: Date | null },
+  nouveau: string,
+  maintenant: Date,
+  action: string,
+): Promise<{ utilisateurId: string }> {
   const e = env();
-  const cleIp = `code:ip:${ip}`;
-  if ((await compter(cleIp, HEURE, db, maintenant)) >= 30) return { ok: false, raison: "trop_de_tentatives" };
-  await enregistrer(cleIp, db, maintenant);
-
-  const u = await db.utilisateur.findUnique({ where: { email: email.trim().toLowerCase() } });
-  if (!u) return { ok: false, raison: "invalide" };
-  const c = await db.codeActivation.findUnique({ where: { actifPour: u.id } });
-  if (!c) return { ok: false, raison: "invalide" };
-  if (c.expireLe <= maintenant || !(await approbationEnAttente(u))) {
-    await db.codeActivation.updateMany({ where: { id: c.id, actifPour: u.id }, data: { actifPour: null, invalideLe: maintenant } });
-    return { ok: false, raison: "invalide" };
-  }
-
-  if (!egaliteSure(c.codeHmac, empreinteCode(u.id, code))) {
-    const essais = c.essais + 1;
-    const epuise = essais >= e.ACTIVATION_CODE_MAX_ATTEMPTS;
-    // Mise à jour conditionnelle : deux essais simultanés ne peuvent pas dépasser la limite.
-    await db.codeActivation.updateMany({
-      where: { id: c.id, essais: c.essais, actifPour: u.id },
-      data: epuise ? { essais, actifPour: null, invalideLe: maintenant } : { essais },
-    });
-    return { ok: false, raison: epuise ? "trop_de_tentatives" : "invalide" };
-  }
+  const err = verifierPolitique(nouveau, u);
+  if (err) throw new ErreurMetier(`mdp_${err}`);
+  // Le mot de passe temporaire remis à l'installation ne peut pas être conservé.
+  if (u.motDePasseTemporaire && (await verifierMotDePasse(u.motDePasseHash, nouveau))) throw new ErreurMetier("mdp_identique_temporaire");
+  const empreinte = await hacherMotDePasse(nouveau);
 
   return db.$transaction(async (tx) => {
-    const pris = await tx.codeActivation.updateMany({ where: { id: c.id, actifPour: u.id, utiliseLe: null }, data: { utiliseLe: maintenant, actifPour: null } });
-    if (pris.count !== 1) return { ok: false as const, raison: "invalide" as const };
-    await tx.jetonUtilisateur.updateMany({ where: { utilisateurId: u.id, objet: "CREATION_MOT_DE_PASSE", utiliseLe: null }, data: { utiliseLe: maintenant } });
-    const jeton = jetonAleatoire();
-    await tx.jetonUtilisateur.create({ data: { utilisateurId: u.id, objet: "CREATION_MOT_DE_PASSE", jetonHash: empreinteJeton(jeton), expireLe: new Date(maintenant.getTime() + JETON_MDP_MINUTES * 60_000), creeLe: maintenant } });
-    await journal(tx, { acteurId: u.id, action: "CODE_VERIFIE", entite: "CodeActivation", entiteId: c.id });
-    return { ok: true as const, jeton, renouvellement: c.objet === "RENOUVELLEMENT" };
+    // Usage unique, même en cas de double clic : un seul traitement peut consommer le jeton.
+    const pris = await tx.jetonUtilisateur.updateMany({ where: { id: jetonId, utiliseLe: null, expireLe: { gt: maintenant } }, data: { utiliseLe: maintenant } });
+    if (pris.count !== 1) throw new ErreurMetier(action === "COMPTE_ACTIVE" ? "lien_activation_invalide" : "lien_invalide");
+    await tx.jetonUtilisateur.updateMany({ where: { utilisateurId: u.id, objet: { in: ["ACTIVATION_COMPTE", "CREATION_MOT_DE_PASSE"] }, utiliseLe: null }, data: { utiliseLe: maintenant } });
+    await tx.utilisateur.update({ where: { id: u.id }, data: { motDePasseHash: empreinte, motDePasseTemporaire: false, statut: "ACTIF", activeLe: u.activeLe ?? maintenant } });
+
+    const approuves = await tx.rattachementSection.findMany({ where: { utilisateurId: u.id, statut: "APPROUVE" } });
+    const annuel = u.role === "ETUDIANT" || u.role === "ENSEIGNANT";
+    for (const r of approuves) {
+      const debut = annuel ? debutNouvellePeriode(r.valideJusquau, maintenant) : maintenant;
+      const fin = annuel ? ajouterMois(debut, e.RENEWAL_PERIOD_MONTHS) : null;
+      await tx.rattachementSection.update({ where: { id: r.id }, data: { statut: "ACTIF", valideDepuis: r.valideDepuis ?? maintenant, valideJusquau: fin } });
+      await tx.decisionRattachement.create({ data: { rattachementId: r.id, type: r.valideDepuis ? "RENOUVELLEMENT" : "INSCRIPTION", decision: "ACTIVE", acteurId: u.id, periodeDebut: debut, periodeFin: fin, creeLe: maintenant } });
+    }
+    await tx.session.deleteMany({ where: { utilisateurId: u.id } });
+    await journal(tx, { acteurId: u.id, action, entite: "Utilisateur", entiteId: u.id });
+    return { utilisateurId: u.id };
   });
 }
 
 /**
- * « Recevoir un nouveau code » : 60 s entre deux demandes, 3 par heure, 5 par jour, et seulement
- * si l'approbation de la Section est toujours valable. Réponse identique dans tous les cas.
+ * « Recevoir un nouveau lien d'activation » (lien expiré ou perdu) : 60 s entre deux demandes,
+ * 3 par heure, 5 par jour, seulement si l'approbation de la Section est toujours valable, et
+ * toujours vers l'adresse e-mail du compte. Réponse identique dans tous les cas.
  */
-export async function renvoyerCode(email: string, ip: string, maintenant = new Date()): Promise<{ envois: string[]; limiteIp: boolean }> {
+export async function renvoyerLien(email: string, ip: string, maintenant = new Date()): Promise<{ envois: string[]; limiteIp: boolean }> {
   const e = env();
   const cleIp = `renvoi:ip:${ip}`;
   if ((await compter(cleIp, HEURE, db, maintenant)) >= 10) return { envois: [], limiteIp: true };
@@ -82,62 +116,17 @@ export async function renvoyerCode(email: string, ip: string, maintenant = new D
   return db.$transaction(async (tx) => {
     await enregistrer(cle, tx, maintenant);
     const r = await tx.rattachementSection.findFirst({ where: { utilisateurId: u.id, statut: "APPROUVE" }, select: { sectionId: true } });
-    const envoi = await emettreCode(tx, u, u.statut === "ACTIF" ? "RENOUVELLEMENT" : "ACTIVATION", r?.sectionId ?? null, maintenant);
-    await journal(tx, { acteurId: u.id, action: "CODE_RENVOYE", entite: "Utilisateur", entiteId: u.id });
+    const envoi = await emettreLienActivation(tx, u, r?.sectionId ?? null, maintenant);
+    await journal(tx, { acteurId: u.id, action: "LIEN_ACTIVATION_RENVOYE", entite: "Utilisateur", entiteId: u.id });
     return { envois: [envoi], limiteIp: false };
   });
 }
 
-export type ChoixMotDePasse = { nouveau: string } | { actuel: string };
-
-/**
- * Création du mot de passe (étape 6), ou confirmation du mot de passe lors d'un renouvellement.
- * Le compte devient ACTIF et les rattachements approuvés ouvrent une période de 12 mois.
- */
-export async function definirMotDePasse(jeton: string, choix: ChoixMotDePasse, maintenant = new Date()): Promise<{ utilisateurId: string }> {
-  const e = env();
-  const j = await db.jetonUtilisateur.findUnique({ where: { jetonHash: empreinteJeton(jeton) }, include: { utilisateur: true } });
-  if (!j || j.objet !== "CREATION_MOT_DE_PASSE" || j.utiliseLe || j.expireLe <= maintenant) throw new ErreurMetier("lien_invalide");
-  const u = j.utilisateur;
-
-  let empreinte = u.motDePasseHash;
-  if ("nouveau" in choix) {
-    const err = verifierPolitique(choix.nouveau, u);
-    if (err) throw new ErreurMetier(`mdp_${err}`);
-    // Le mot de passe temporaire remis à l'installation ne peut pas être conservé.
-    if (u.motDePasseTemporaire && (await verifierMotDePasse(u.motDePasseHash, choix.nouveau))) throw new ErreurMetier("mdp_identique_temporaire");
-    empreinte = await hacherMotDePasse(choix.nouveau);
-  } else if (u.motDePasseTemporaire) {
-    throw new ErreurMetier("mdp_identique_temporaire");
-  } else if (!(await verifierMotDePasse(u.motDePasseHash, choix.actuel))) {
-    throw new ErreurMetier("mdp_actuel_incorrect");
-  }
-
-  return db.$transaction(async (tx) => {
-    const pris = await tx.jetonUtilisateur.updateMany({ where: { id: j.id, utiliseLe: null }, data: { utiliseLe: maintenant } });
-    if (pris.count !== 1) throw new ErreurMetier("lien_invalide");
-    await tx.utilisateur.update({ where: { id: u.id }, data: { motDePasseHash: empreinte, motDePasseTemporaire: false, statut: "ACTIF", activeLe: u.activeLe ?? maintenant } });
-
-    const approuves = await tx.rattachementSection.findMany({ where: { utilisateurId: u.id, statut: "APPROUVE" } });
-    const annuel = u.role === "ETUDIANT" || u.role === "ENSEIGNANT";
-    for (const r of approuves) {
-      const debut = annuel ? debutNouvellePeriode(r.valideJusquau, maintenant) : maintenant;
-      const fin = annuel ? ajouterMois(debut, e.RENEWAL_PERIOD_MONTHS) : null;
-      await tx.rattachementSection.update({ where: { id: r.id }, data: { statut: "ACTIF", valideDepuis: r.valideDepuis ?? maintenant, valideJusquau: fin } });
-      await tx.decisionRattachement.create({ data: { rattachementId: r.id, type: r.valideDepuis ? "RENOUVELLEMENT" : "INSCRIPTION", decision: "ACTIVE", acteurId: u.id, periodeDebut: debut, periodeFin: fin, creeLe: maintenant } });
-    }
-    if ("nouveau" in choix) await tx.session.deleteMany({ where: { utilisateurId: u.id } });
-    await journal(tx, { acteurId: u.id, action: "nouveau" in choix ? "MOT_DE_PASSE_CREE" : "MOT_DE_PASSE_CONFIRME", entite: "Utilisateur", entiteId: u.id });
-    return { utilisateurId: u.id };
-  });
-}
-
-/** Lit le jeton de création de mot de passe (page « Créer mon mot de passe »). */
+/** Lit le jeton de changement obligatoire (page « Créer mon mot de passe » des comptes d'administration). */
 export async function lireJetonMotDePasse(jeton: string, maintenant = new Date()) {
-  const j = await db.jetonUtilisateur.findUnique({ where: { jetonHash: empreinteJeton(jeton) }, include: { utilisateur: { select: { prenom: true, motDePasseHash: true, motDePasseTemporaire: true } } } });
-  if (!j || j.objet !== "CREATION_MOT_DE_PASSE" || j.utiliseLe || j.expireLe <= maintenant) return null;
-  const temporaire = j.utilisateur.motDePasseTemporaire;
-  return { prenom: j.utilisateur.prenom, aDejaUnMotDePasse: !!j.utilisateur.motDePasseHash && !temporaire, temporaire };
+  const j = await lireJeton(jeton, "CREATION_MOT_DE_PASSE", maintenant);
+  if (!j) return null;
+  return { prenom: j.utilisateur.prenom, temporaire: j.utilisateur.motDePasseTemporaire };
 }
 
 /**

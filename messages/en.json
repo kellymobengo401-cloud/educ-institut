@@ -242,7 +242,6 @@
     "section_requise": "Choose your section.",
     "promotion_requise": "Choose your class year.",
     "sections_requises": "Choose at least one section.",
-    "code_format": "The code has 6 digits.",
     "motif_requis": "Give a reason (at least 3 characters).",
     "email_utilise": "A request or an account already exists with this address. Use “Track my request” or sign in.",
     "matricule_utilise": "This student number is already linked to an account. Contact your section.",
@@ -252,7 +251,7 @@
     "decision_impossible": "This request has already been handled.",
     "introuvable": "Item not found.",
     "erreur_interne": "An error occurred. Please try again.",
-    "lien_invalide": "This link is no longer valid. Verify your code again.",
+    "lien_invalide": "This step is no longer valid. Sign in again to start over.",
     "non_autorise": "Action not allowed.",
     "rien_a_renouveler": "Nothing to renew at the moment.",
     "trop_de_tentatives": "Too many attempts. Wait a few minutes before trying again.",
@@ -262,20 +261,18 @@
     "mdp_contient_identite": "The password must not contain your name or email address.",
     "mdp_trop_courant": "This password is too common. Choose another one.",
     "mdp_differents": "The two passwords do not match.",
-    "mdp_actuel_incorrect": "Current password is incorrect.",
     "mdp_identique_temporaire": "Choose a password different from the temporary one.",
     "envoi_non_renvoyable": "This email cannot be resent.",
     "adresse_non_modifiable": "The address of an active account cannot be changed here.",
     "connexion_invalide": "Incorrect email or password, or account not activated yet.",
     "suivi_introuvable": "No request matches this information.",
-    "code_invalide": "Invalid or expired code.",
-    "code_bloque": "Too many attempts: this code is blocked. Request a new code.",
-    "renvoi_non_disponible": "Only emails containing a code can be resent.",
+    "renvoi_non_disponible": "Only activation e-mails can be resent.",
     "titre_court": "Title too short (at least 3 characters).",
     "contenu_court": "Content too short (at least 10 characters).",
     "public_requis": "Choose at least one audience.",
     "date_passee": "The scheduled date must be in the future.",
-    "non_modifiable": "This publication can no longer be edited."
+    "non_modifiable": "This publication can no longer be edited.",
+    "lien_activation_invalide": "This activation link is no longer valid. Request a new link below."
   },
   "compte": {
     "champs": {
@@ -290,7 +287,6 @@
       "sections": "Teaching sections",
       "fonction": "Academic position",
       "motDePasse": "Password",
-      "code": "Code received by email",
       "numero": "Request number",
       "choisir": "Choose…",
       "facultatif": "optional"
@@ -303,13 +299,13 @@
       "mediaTexte": "One sign-in for your courses, your activities and ISS/KIN communications.",
       "pasDeCompte": "No account yet?",
       "creer": "Submit a request",
-      "codeRecu": "Received an activation code?",
-      "activer": "Activate my account",
+      "codeRecu": "Activation link expired?",
+      "activer": "Get a new link",
       "suivre": "Track my request",
       "invalide": "Incorrect email or password, or account not activated yet."
     },
     "inscription": {
-      "introEtudiant": "Your request is sent to your section. Once approved, you will receive an email code to activate your account.",
+      "introEtudiant": "Your request is sent to your section. As soon as it is approved, you receive an e-mail with a link to activate your account.",
       "introEnseignant": "Choose the sections where you teach: each one reviews your request separately.",
       "identite": "Identity",
       "etudes": "Studies",
@@ -322,11 +318,11 @@
       "etapes": {
         "a": "You send your request.",
         "b": "Your section reviews it.",
-        "c": "You receive a code by email.",
-        "d": "You create your password."
+        "c": "You receive an activation link by e-mail.",
+        "d": "You create your password and access your space."
       },
       "succesTitre": "Request sent",
-      "succesTexte": "Your request number is {numero}. Keep it: with your email address, it lets you track your request.",
+      "succesTexte": "Your section will review your request. As soon as it is approved, you will receive an e-mail with the “ACTIVATE MY ACCOUNT” button. For your information, your request number is {numero}.",
       "succesEmail": "An acknowledgement is sent to you by email."
     },
     "suivi": {
@@ -341,34 +337,31 @@
         "correction_demandee": "Correction requested",
         "rejetee": "Declined",
         "approuvee": "Approved",
-        "code_envoye": "Approved, code sent by email",
-        "code_expire": "Approved, code expired: request a new code",
         "compte_active": "Account activated",
         "renouvellement_demande": "Renewal requested",
         "expire": "Access expired",
-        "suspendu": "Access suspended"
-      }
+        "suspendu": "Access suspended",
+        "lien_envoye": "Approved: activation link sent by e-mail",
+        "lien_expire": "Approved: link expired, request a new one"
+      },
+      "lienDansEmail": "Open the e-mail “Your EDUC_INSTITUT registration request has been approved!” and click “ACTIVATE MY ACCOUNT”."
     },
     "activer": {
-      "intro": "Enter your request's email address and the 6-digit code you received. The code is valid for 30 minutes.",
-      "bouton": "Verify the code",
-      "nouveauCode": "Get a new code",
-      "invalide": "Invalid or expired code.",
-      "bloque": "Too many attempts: this code is blocked. Request a new code.",
-      "nouveauEnvoye": "If an approved request matches this address, a new code has just been sent. Wait at least 60 seconds before asking again (3 per hour at most).",
-      "jamaisTransmis": "The code is never given by phone or by the section: it only arrives by email."
+      "intro": "Hello {prenom}, your request has been approved. Choose your personal password to access your account.",
+      "bouton": "Confirm and access my account",
+      "nouveauEnvoye": "If an approved request matches this address, a new activation link has just been sent. Wait at least 60 seconds before asking again (3 per hour at most).",
+      "introNouveauLien": "Your activation link has expired or was already used? Enter your request's e-mail address: if it has been approved, a new link will be sent to you.",
+      "lienInvalide": "This activation link is no longer valid: it was already used, it expired, or a newer link replaced it.",
+      "nouveauLien": "Get a new link"
     },
     "motDePasse": {
       "intro": "Hello {prenom}, choose your account password.",
-      "introRenouvellement": "Hello {prenom}, confirm your current password to reactivate your access.",
       "introTemporaire": "Hello {prenom}, for security reasons, replace the temporary password you were given with your own password before accessing your space.",
       "nouveau": "New password",
       "confirmation": "Confirm password",
-      "actuel": "Current password",
       "regles": "At least 10 characters, at least one letter and one digit, without your name or email address.",
       "bouton": "Save and open my space",
-      "boutonConfirmer": "Confirm and open my space",
-      "lienInvalide": "This step is no longer valid (10 minutes). Verify your code again."
+      "lienInvalide": "This step is no longer valid (10 minutes). Sign in again with your temporary password."
     },
     "correction": {
       "intro": "Your section asks you to correct your request.",
@@ -476,31 +469,31 @@
       "identite": "Identity",
       "profil": "Profile",
       "historique": "Decision history",
-      "dernierEnvoi": "Last code email",
+      "dernierEnvoi": "Last activation e-mail",
       "decision": "Decision",
       "motif": "Reason (sent to the applicant)",
       "prendre": "Take in charge",
-      "approuver": "Approve and send the code",
+      "approuver": "Approve and send the activation link",
       "corriger": "Request a correction",
       "rejeter": "Decline",
       "approuverRenouvellement": "Approve the renewal",
       "fait": {
         "prendre": "Request taken in charge.",
-        "approuver": "Request approved. The code is sent by email: you never see it.",
+        "approuver": "Request approved. The activation link is sent to the person by e-mail.",
         "corriger": "Correction request sent.",
         "rejeter": "Request declined, reason sent."
       },
       "cloturee": "No decision possible: this request has already been handled.",
-      "codeNote": "The activation code is never visible to the section: it goes straight to the applicant by email.",
+      "codeNote": "The activation link is never visible to the section: it goes straight to the person's e-mail address.",
       "demandeLe": "Requested on {date}",
       "origine": "Origin"
     },
     "nouveauCompte": {
-      "intro": "Create the request of a person in your section. It counts as your section's approval; the person receives their code by email and creates their own password.",
+      "intro": "Create the request of a person from your section. It counts as your section's approval; the person receives an activation link by e-mail and creates their own password.",
       "profil": "Profile",
       "langue": "Email language",
-      "creer": "Create and send the code",
-      "succes": "Account created (request {numero}). The activation code has been sent by email.",
+      "creer": "Create and send the activation link",
+      "succes": "Account created (request {numero}). The activation link has been sent by e-mail.",
       "enseignantNote": "For a teacher, the request only covers your section; the other sections decide separately."
     },
     "listes": {
@@ -510,15 +503,15 @@
       "aucunJournal": "No recorded action."
     },
     "envois": {
-      "intro": "Emails Brevo could not deliver. Correct the address if needed, then resend: a new code replaces the old one.",
+      "intro": "E-mails Brevo could not deliver. Correct the address if needed, then resend: a new activation link replaces the old one.",
       "nouvelleAdresse": "Corrected address (optional)",
       "renvoyer": "Resend",
-      "renvoye": "New code sent."
+      "renvoye": "New link sent."
     },
     "responsables": {
-      "intro": "A section manager approves the requests of their section. Their account is activated by code, like every account.",
+      "intro": "A section manager validates their section's requests. Their account is activated by a link sent by e-mail.",
       "creer": "Create the manager account",
-      "succes": "Account created. The activation code has been sent by email.",
+      "succes": "Account created. The activation link has been sent by e-mail.",
       "aucun": "No manager yet.",
       "nouveau": "New manager"
     },
