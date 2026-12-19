@@ -1,12 +1,11 @@
 // =============================================================================
 // EDUC_INSTITUT — Modèle de données
-// Référence : docs/01 (modèle initial), docs/02 (D1–D28), docs/04 (D29–D43).
+// Référence : docs/01, docs/02 (D1–D28), docs/04 (D29–D43), docs/05 à 07 (ISS/KIN uniquement).
 //
-// Cloisonnement :
-//   - toute donnée d'un établissement porte `etablissementId` ;
-//   - toute donnée propre à une section porte aussi `sectionId` ;
-//   - ces identifiants proviennent TOUJOURS de la session côté serveur, jamais du client ;
-//   - des politiques PostgreSQL (RLS) ajoutent une seconde barrière (lot L2).
+// Un seul établissement : l'ISS/KIN (docs/05, migration M2). Ses informations sont dans
+// `ParametresInstitut` (une seule ligne).
+// Cloisonnement entre sections : toute donnée propre à une section porte `sectionId`,
+// toujours déduit de la session côté serveur, jamais fourni par le navigateur.
 // Aucune suppression physique des historiques académiques ni des justificatifs.
 // =============================================================================
 
@@ -24,10 +23,8 @@ datasource db {
 // ----------------------------------------------------------------------------
 
 enum Role {
-  PLATEFORME            // Groupe KEDO (D1) — aucun accès aux données académiques
-  ADMIN_ETABLISSEMENT   // D29 — structure et statistiques globales uniquement (D30)
-  SECTION_RESPONSABLE   // responsable d'une section (compte personnel, D31)
-  SECTION_DELEGUE       // délégué d'une section (D21)
+  SECTION_RESPONSABLE // responsable d'une section (compte personnel, D31)
+  SECTION_DELEGUE // délégué d'une section (D21)
   ENSEIGNANT
   ETUDIANT
 }
@@ -36,12 +33,6 @@ enum StatutCompte {
   EN_ATTENTE
   ACTIF
   REFUSE
-  SUSPENDU
-}
-
-enum StatutEtablissement {
-  EN_PREPARATION
-  ACTIF
   SUSPENDU
 }
 
@@ -124,131 +115,98 @@ enum SourceBordereau {
   IMPORT
 }
 
-enum PerimetreAssistance {
-  SECTION
-  CONFIGURATION_ETABLISSEMENT
-}
-
-enum StatutAssistance {
-  DEMANDE
-  AUTORISE
-  REFUSE
-  REVOQUE
-  EXPIRE
-}
-
 // ----------------------------------------------------------------------------
-// Organisation : établissements, sections, promotions
+// Organisation : sections, promotions
 // ----------------------------------------------------------------------------
 
-model Etablissement {
-  id        String              @id @default(uuid())
-  nom       String
-  sigle     String              @unique
-  prefixeCode String            @unique // ex. ISSKIN, sert à générer les codes de section (P1)
-  ville     String?
-  pays      String              @default("RDC")
-  statut    StatutEtablissement @default(EN_PREPARATION)
-  creeLe    DateTime            @default(now())
-
-  sections          Section[]
-  annees            AnneeAcademique[]
-  modelesPromotions ModelePromotion[]
-  typesFrais        TypeFrais[]
-  utilisateurs      Utilisateur[]
-  publications      Publication[]
-  accesAssistance   AccesAssistance[]
+/// Informations de l'établissement unique (ISS/KIN). Une seule ligne, d'identifiant "ISSKIN".
+model ParametresInstitut {
+  id    String   @id @default("ISSKIN")
+  nom   String
+  sigle String
+  ville String?
+  pays  String   @default("RDC")
+  majLe DateTime @default(now()) @updatedAt
 }
 
 model Section {
-  id              String   @id @default(uuid())
-  etablissementId String
-  nom             String
-  code            String   @unique // généré par le système, non modifiable (P1)
-  actif           Boolean  @default(true)
-  creeLe          DateTime @default(now())
+  id     String   @id @default(uuid())
+  nom    String
+  code   String   @unique // généré par le système, non modifiable (P1)
+  actif  Boolean  @default(true)
+  creeLe DateTime @default(now())
 
-  etablissement  Etablissement         @relation(fields: [etablissementId], references: [id])
-  promotions     Promotion[]
-  matieres       Matiere[]
-  cours          Cours[]
-  rattachements  RattachementSection[]
-  etudiants      ProfilEtudiant[]
-  permissions    PermissionDelegue[]
-  publications   Publication[]
-  bordereaux     Bordereau[]
-  feuillesNotes  FeuilleNotes[]
+  promotions    Promotion[]
+  matieres      Matiere[]
+  cours         Cours[]
+  rattachements RattachementSection[]
+  etudiants     ProfilEtudiant[]
+  permissions   PermissionDelegue[]
+  bordereaux    Bordereau[]
+  feuillesNotes FeuilleNotes[]
+  publications  Publication[]
 
-  @@unique([etablissementId, nom])
-  @@index([etablissementId])
+  @@unique([nom])
 }
 
 model AnneeAcademique {
-  id              String   @id @default(uuid())
-  etablissementId String
-  libelle         String   // ex. 2026-2027
-  active          Boolean  @default(false)
+  id      String  @id @default(uuid())
+  libelle String // ex. 2026-2027
+  active  Boolean @default(false)
 
-  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
-  cours         Cours[]
-  bordereaux    Bordereau[]
+  cours      Cours[]
+  bordereaux Bordereau[]
 
-  @@unique([etablissementId, libelle])
+  @@unique([libelle])
 }
 
 model ModelePromotion {
-  id              String @id @default(uuid())
-  etablissementId String
-  libelle         String // L1, L2, L3, M1, M2…
-  ordre           Int
+  id      String @id @default(uuid())
+  libelle String // L1, L2, L3, M1, M2…
+  ordre   Int
 
-  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
-
-  @@unique([etablissementId, libelle])
+  @@unique([libelle])
 }
 
 model Promotion {
-  id              String  @id @default(uuid())
-  etablissementId String
-  sectionId       String
-  libelle         String  // L1, L2…
-  ordre           Int
-  actif           Boolean @default(true)
+  id        String  @id @default(uuid())
+  sectionId String
+  libelle   String // L1, L2…
+  ordre     Int
+  actif     Boolean @default(true)
 
-  section   Section          @relation(fields: [sectionId], references: [id])
+  section   Section              @relation(fields: [sectionId], references: [id])
   etudiants ProfilEtudiant[]
   cours     Cours[]
   demandes  DemandeAffectation[]
 
   @@unique([sectionId, libelle])
-  @@index([etablissementId, sectionId])
+  @@index([sectionId])
 }
 
 model Matiere {
-  id              String  @id @default(uuid())
-  etablissementId String
-  sectionId       String
-  intitule        String
-  code            String?
-  actif           Boolean @default(true)
+  id        String  @id @default(uuid())
+  sectionId String
+  intitule  String
+  code      String?
+  actif     Boolean @default(true)
 
   section  Section              @relation(fields: [sectionId], references: [id])
   cours    Cours[]
   demandes DemandeAffectation[]
 
   @@unique([sectionId, intitule])
-  @@index([etablissementId, sectionId])
+  @@index([sectionId])
 }
 
 /// Une matière enseignée dans une promotion, pour une année et un semestre.
 model Cours {
-  id              String @id @default(uuid())
-  etablissementId String
-  sectionId       String
-  matiereId       String
-  promotionId     String
-  anneeId         String
-  semestre        Int
+  id          String @id @default(uuid())
+  sectionId   String
+  matiereId   String
+  promotionId String
+  anneeId     String
+  semestre    Int
 
   section       Section                 @relation(fields: [sectionId], references: [id])
   matiere       Matiere                 @relation(fields: [matiereId], references: [id])
@@ -260,7 +218,7 @@ model Cours {
   feuillesNotes FeuilleNotes[]
 
   @@unique([matiereId, promotionId, anneeId, semestre])
-  @@index([etablissementId, sectionId])
+  @@index([sectionId])
 }
 
 // ----------------------------------------------------------------------------
@@ -268,42 +226,40 @@ model Cours {
 // ----------------------------------------------------------------------------
 
 model Utilisateur {
-  id              String       @id @default(uuid())
-  etablissementId String?      // nul uniquement pour le rôle PLATEFORME (contrainte vérifiée en L2)
-  role            Role
-  statut          StatutCompte @default(EN_ATTENTE)
-  motifStatut     String?
-  email           String       @unique // identifiant de connexion (D7)
-  telephone       String?
-  nom             String
-  postnom         String?
-  prenom          String
-  motDePasseHash  String?      // Argon2id ; nul tant qu'une invitation n'est pas activée
-  langue          String       @default("fr")
-  creeLe          DateTime     @default(now())
-  archiveLe       DateTime?    // suppression contrôlée : archivage, jamais d'effacement des historiques
+  id             String       @id @default(uuid())
+  role           Role
+  statut         StatutCompte @default(EN_ATTENTE)
+  motifStatut    String?
+  email          String       @unique // identifiant de connexion (D7)
+  telephone      String?
+  nom            String
+  postnom        String?
+  prenom         String
+  motDePasseHash String? // Argon2id ; nul tant qu'une invitation n'est pas activée
+  langue         String       @default("fr")
+  creeLe         DateTime     @default(now())
+  archiveLe      DateTime? // suppression contrôlée : archivage, jamais d'effacement des historiques
 
-  etablissement   Etablissement?        @relation(fields: [etablissementId], references: [id])
-  sessions        Session[]
-  jetons          JetonReinitialisation[]
-  invitations     Invitation[]
-  permissions     PermissionDelegue[]
-  profilEtudiant  ProfilEtudiant?
+  sessions         Session[]
+  jetons           JetonReinitialisation[]
+  invitations      Invitation[]
+  permissions      PermissionDelegue[]
+  profilEtudiant   ProfilEtudiant?
   profilEnseignant ProfilEnseignant?
-  rattachements   RattachementSection[]
-  notifications   Notification[]
+  rattachements    RattachementSection[]
+  notifications    Notification[]
 
-  @@index([etablissementId, role, statut])
+  @@index([role, statut])
 }
 
 model Session {
-  id           String   @id @default(uuid())
+  id            String   @id @default(uuid())
   utilisateurId String
-  jetonHash    String   @unique // seul le condensé du jeton est stocké
-  expireLe     DateTime
-  creeLe       DateTime @default(now())
-  ip           String?
-  agent        String?
+  jetonHash     String   @unique // seul le condensé du jeton est stocké
+  expireLe      DateTime
+  creeLe        DateTime @default(now())
+  ip            String?
+  agent         String?
 
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
 }
@@ -345,24 +301,22 @@ model PermissionDelegue {
 }
 
 model ProfilEtudiant {
-  utilisateurId   String  @id
-  etablissementId String
-  sectionId       String
-  promotionId     String
-  matricule       String?
+  utilisateurId String  @id
+  sectionId     String
+  promotionId   String
+  matricule     String?
 
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
   section     Section     @relation(fields: [sectionId], references: [id])
   promotion   Promotion   @relation(fields: [promotionId], references: [id])
 
-  @@unique([etablissementId, matricule])
-  @@index([etablissementId, sectionId, promotionId])
+  @@unique([matricule])
+  @@index([sectionId, promotionId])
 }
 
 model ProfilEnseignant {
-  utilisateurId       String @id
-  etablissementId     String
-  fonctionAcademique  String
+  utilisateurId      String @id
+  fonctionAcademique String
 
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
 }
@@ -385,23 +339,23 @@ model RattachementSection {
 
 /// Matières et promotions déclarées par un enseignant : de simples demandes (D4).
 model DemandeAffectation {
-  id            String         @id @default(uuid())
-  enseignantId  String
-  sectionId     String
-  matiereId     String
-  promotionId   String
-  statut        StatutDecision @default(EN_ATTENTE)
+  id           String         @id @default(uuid())
+  enseignantId String
+  sectionId    String
+  matiereId    String
+  promotionId  String
+  statut       StatutDecision @default(EN_ATTENTE)
 
   matiere   Matiere   @relation(fields: [matiereId], references: [id])
   promotion Promotion @relation(fields: [promotionId], references: [id])
 }
 
 model AffectationEnseignant {
-  id           String   @id @default(uuid())
-  coursId      String
-  enseignantId String
+  id            String   @id @default(uuid())
+  coursId       String
+  enseignantId  String
   confirmeParId String
-  confirmeLe   DateTime @default(now())
+  confirmeLe    DateTime @default(now())
 
   cours Cours @relation(fields: [coursId], references: [id])
 
@@ -426,7 +380,6 @@ model ChangementSection {
 
 model Fichier {
   id              String   @id @default(uuid())
-  etablissementId String
   sectionId       String?
   cleStockage     String   @unique // chemin interne, hors de l'espace public
   nomOriginal     String
@@ -442,21 +395,20 @@ model Fichier {
 }
 
 model Support {
-  id              String    @id @default(uuid())
-  etablissementId String
-  sectionId       String
-  coursId         String
-  titre           String
-  description     String?
-  fichierId       String
-  auteurId        String
-  publieLe        DateTime  @default(now())
-  archiveLe       DateTime?
+  id          String    @id @default(uuid())
+  sectionId   String
+  coursId     String
+  titre       String
+  description String?
+  fichierId   String
+  auteurId    String
+  publieLe    DateTime  @default(now())
+  archiveLe   DateTime?
 
   cours   Cours   @relation(fields: [coursId], references: [id])
   fichier Fichier @relation(fields: [fichierId], references: [id])
 
-  @@index([etablissementId, sectionId, coursId])
+  @@index([sectionId, coursId])
 }
 
 // ----------------------------------------------------------------------------
@@ -464,26 +416,25 @@ model Support {
 // ----------------------------------------------------------------------------
 
 model Activite {
-  id               String         @id @default(uuid())
-  etablissementId  String
-  sectionId        String
-  coursId          String
-  type             TypeActivite
-  titre            String
-  description      String?
-  dureeMinutes     Int?
-  ouvreLe          DateTime?
-  fermeLe          DateTime?
-  regleResultats   RegleResultats @default(IMMEDIAT)
-  statut           StatutActivite @default(BROUILLON)
-  supportSourceId  String?        // PDF de référence éventuel (aucune publication sans validation de l'enseignant)
-  auteurId         String
+  id              String         @id @default(uuid())
+  sectionId       String
+  coursId         String
+  type            TypeActivite
+  titre           String
+  description     String?
+  dureeMinutes    Int?
+  ouvreLe         DateTime?
+  fermeLe         DateTime?
+  regleResultats  RegleResultats @default(IMMEDIAT)
+  statut          StatutActivite @default(BROUILLON)
+  supportSourceId String? // PDF de référence éventuel (aucune publication sans validation de l'enseignant)
+  auteurId        String
 
-  cours      Cours      @relation(fields: [coursId], references: [id])
+  cours      Cours       @relation(fields: [coursId], references: [id])
   questions  Question[]
   tentatives Tentative[]
 
-  @@index([etablissementId, sectionId, coursId])
+  @@index([sectionId, coursId])
 }
 
 model Question {
@@ -494,10 +445,10 @@ model Question {
   points     Decimal      @db.Decimal(6, 2)
   ordre      Int
 
-  activite         Activite          @relation(fields: [activiteId], references: [id], onDelete: Cascade)
-  choix            ChoixReponse[]
+  activite          Activite          @relation(fields: [activiteId], references: [id], onDelete: Cascade)
+  choix             ChoixReponse[]
   reponsesAcceptees ReponseAcceptee[]
-  reponses         ReponseEtudiant[]
+  reponses          ReponseEtudiant[]
 }
 
 model ChoixReponse {
@@ -537,13 +488,13 @@ model Tentative {
 }
 
 model ReponseEtudiant {
-  id             String   @id @default(uuid())
-  tentativeId    String
-  questionId     String
-  contenu        String
-  pointsAuto     Decimal? @db.Decimal(6, 2)
-  pointsManuels  Decimal? @db.Decimal(6, 2)
-  corrigeParId   String?
+  id            String   @id @default(uuid())
+  tentativeId   String
+  questionId    String
+  contenu       String
+  pointsAuto    Decimal? @db.Decimal(6, 2)
+  pointsManuels Decimal? @db.Decimal(6, 2)
+  corrigeParId  String?
 
   tentative Tentative @relation(fields: [tentativeId], references: [id], onDelete: Cascade)
   question  Question  @relation(fields: [questionId], references: [id])
@@ -556,27 +507,26 @@ model ReponseEtudiant {
 // ----------------------------------------------------------------------------
 
 model FeuilleNotes {
-  id               String        @id @default(uuid())
-  etablissementId  String
-  sectionId        String
-  coursId          String
+  id                String        @id @default(uuid())
+  sectionId         String
+  coursId           String
   libelleEvaluation String
-  baremeMax        Decimal       @db.Decimal(6, 2)
-  statut           StatutFeuille @default(BROUILLON)
-  enseignantId     String
-  creeLe           DateTime      @default(now())
+  baremeMax         Decimal       @db.Decimal(6, 2)
+  statut            StatutFeuille @default(BROUILLON)
+  enseignantId      String
+  creeLe            DateTime      @default(now())
 
-  section       Section                 @relation(fields: [sectionId], references: [id])
-  cours         Cours                   @relation(fields: [coursId], references: [id])
-  notes         Note[]
-  historique    HistoriqueFeuilleNotes[]
+  section        Section                  @relation(fields: [sectionId], references: [id])
+  cours          Cours                    @relation(fields: [coursId], references: [id])
+  notes          Note[]
+  historique     HistoriqueFeuilleNotes[]
   rectifications DemandeRectification[]
 
-  @@index([etablissementId, sectionId, statut])
+  @@index([sectionId, statut])
 }
 
 model Note {
-  id          String  @id @default(uuid())
+  id          String   @id @default(uuid())
   feuilleId   String
   etudiantId  String
   valeur      Decimal? @db.Decimal(6, 2) // nul = absence (avec observation)
@@ -590,13 +540,13 @@ model Note {
 
 /// Chaque valeur d'une note est conservée : une rectification n'efface jamais l'ancienne note (D25).
 model NoteVersion {
-  id         String   @id @default(uuid())
-  noteId     String
-  version    Int
-  valeur     Decimal? @db.Decimal(6, 2)
-  auteurId   String
-  motif      String?
-  creeLe     DateTime @default(now())
+  id       String   @id @default(uuid())
+  noteId   String
+  version  Int
+  valeur   Decimal? @db.Decimal(6, 2)
+  auteurId String
+  motif    String?
+  creeLe   DateTime @default(now())
 
   note Note @relation(fields: [noteId], references: [id])
 
@@ -616,14 +566,14 @@ model HistoriqueFeuilleNotes {
 }
 
 model DemandeRectification {
-  id           String         @id @default(uuid())
-  feuilleId    String
-  demandeurId  String
-  motif        String
-  statut       StatutDecision @default(EN_ATTENTE)
-  decideurId   String?
-  decideLe     DateTime?
-  creeLe       DateTime       @default(now())
+  id          String         @id @default(uuid())
+  feuilleId   String
+  demandeurId String
+  motif       String
+  statut      StatutDecision @default(EN_ATTENTE)
+  decideurId  String?
+  decideLe    DateTime?
+  creeLe      DateTime       @default(now())
 
   feuille FeuilleNotes @relation(fields: [feuilleId], references: [id])
 }
@@ -633,20 +583,18 @@ model DemandeRectification {
 // ----------------------------------------------------------------------------
 
 model Publication {
-  id              String            @id @default(uuid())
-  etablissementId String
-  sectionId       String?           // nul pour un communiqué d'établissement (D38)
-  promotionId     String?
-  portee          PorteePublication
-  type            TypePublication
-  titre           String
-  contenu         String
-  auteurId        String
-  publieLe        DateTime          @default(now())
+  id          String            @id @default(uuid())
+  sectionId   String? // nul pour un communiqué d'établissement (D38)
+  promotionId String?
+  portee      PorteePublication
+  type        TypePublication
+  titre       String
+  contenu     String
+  auteurId    String
+  publieLe    DateTime          @default(now())
 
-  etablissement Etablissement      @relation(fields: [etablissementId], references: [id])
-  section       Section?           @relation(fields: [sectionId], references: [id])
-  images        PublicationImage[] // réservé à la section / à l'établissement, jamais aux enseignants
+  section Section?           @relation(fields: [sectionId], references: [id])
+  images  PublicationImage[] // réservé à la section / à l'établissement, jamais aux enseignants
 }
 
 model PublicationImage {
@@ -663,7 +611,7 @@ model Notification {
   id            String    @id @default(uuid())
   utilisateurId String
   type          String
-  cleMessage    String    // clé de traduction : le texte s'affiche dans la langue de l'utilisateur
+  cleMessage    String // clé de traduction : le texte s'affiche dans la langue de l'utilisateur
   parametres    Json?
   lien          String?
   luLe          DateTime?
@@ -679,20 +627,17 @@ model Notification {
 // ----------------------------------------------------------------------------
 
 model TypeFrais {
-  id              String  @id @default(uuid())
-  etablissementId String
-  libelle         String
-  actif           Boolean @default(true)
+  id      String  @id @default(uuid())
+  libelle String
+  actif   Boolean @default(true)
 
-  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
-  bordereaux    Bordereau[]
+  bordereaux Bordereau[]
 
-  @@unique([etablissementId, libelle])
+  @@unique([libelle])
 }
 
 model Bordereau {
   id              String          @id @default(uuid())
-  etablissementId String
   sectionId       String
   etudiantId      String
   typeFraisId     String
@@ -707,7 +652,7 @@ model Bordereau {
   annee     AnneeAcademique    @relation(fields: [anneeId], references: [id])
   versions  BordereauVersion[]
 
-  @@index([etablissementId, sectionId, statut])
+  @@index([sectionId, statut])
   @@index([etudiantId])
 }
 
@@ -720,10 +665,10 @@ model BordereauVersion {
   source         SourceBordereau
   datePaiement   DateTime        @db.Date
   reference      String?
-  montant        String?         // facultatif (D42), tel que lu ou saisi (ex. « 150 USD »)
-  banque         String?         // facultatif (D42)
-  champsLus      Json?           // valeurs proposées par la lecture automatique (D43)
-  champsModifies Json?           // champs corrigés par l'étudiant avant enregistrement
+  montant        String? // facultatif (D42), tel que lu ou saisi (ex. « 150 USD »)
+  banque         String? // facultatif (D42)
+  champsLus      Json? // valeurs proposées par la lecture automatique (D43)
+  champsModifies Json? // champs corrigés par l'étudiant avant enregistrement
   statut         StatutBordereau @default(DEPOSE)
   motif          String?
   verifieParId   String?
@@ -737,35 +682,15 @@ model BordereauVersion {
 }
 
 // ----------------------------------------------------------------------------
-// Assistance et traçabilité
+// Traçabilité
 // ----------------------------------------------------------------------------
-
-/// D24, D27, D40 : lecture seule, 24 h maximum, sans téléchargement, autorisation préalable.
-model AccesAssistance {
-  id              String              @id @default(uuid())
-  etablissementId String
-  sectionId       String?             // requis si périmètre SECTION
-  perimetre       PerimetreAssistance
-  modules         String[]
-  motif           String
-  demandeurId     String
-  statut          StatutAssistance    @default(DEMANDE)
-  autoriseParId   String?
-  debutLe         DateTime?
-  finLe           DateTime?
-  revoqueLe       DateTime?
-  creeLe          DateTime            @default(now())
-
-  etablissement Etablissement @relation(fields: [etablissementId], references: [id])
-}
 
 /// Journal en ajout seul : aucune modification ni suppression.
 model JournalAudit {
   id              String   @id @default(uuid())
-  etablissementId String?  // nul pour les actions de niveau plateforme
+  etablissementId String? // historique uniquement : établissement d'origine des lignes écrites avant M2
   sectionId       String?
   acteurId        String?
-  accesAssistanceId String? // renseigné si l'action a eu lieu pendant un accès d'assistance
   action          String
   entite          String
   entiteId        String?
@@ -774,5 +699,6 @@ model JournalAudit {
   ip              String?
   creeLe          DateTime @default(now())
 
-  @@index([etablissementId, sectionId, creeLe])
+  @@index([sectionId, creeLe])
+  @@index([entite, entiteId])
 }
