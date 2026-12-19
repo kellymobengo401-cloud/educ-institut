@@ -1,6 +1,7 @@
-import { FlaskConical, Home } from "lucide-react";
+import { Home, LogOut } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { actionDeconnexion } from "@/app/actions/public";
 import { Brand } from "@/components/brand/Brand";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { AppShell } from "@/components/shell/AppShell";
@@ -9,22 +10,28 @@ import { NotificationsBell } from "@/components/shell/NotificationsBell";
 import { Icon } from "@/components/ui/Icon";
 import { Link } from "@/i18n/navigation";
 import { NAVIGATION, isSpace } from "@/config/navigation";
+import { exigerEspace } from "@/lib/auth/session";
+import { nomComplet } from "@/lib/comptes/commun";
 
 /**
- * Mise en page commune aux cinq espaces (plateforme, établissement, section, enseignant, étudiant).
- * Lot L1 : structure et navigation uniquement. Le lot L2 ajoute l'authentification ; chaque
- * utilisateur ne pourra alors ouvrir que l'espace de son rôle, vérifié côté serveur.
+ * Mise en page commune aux quatre espaces (Secrétariat, Section, Enseignant, Étudiant).
+ * Garde côté serveur : connexion obligatoire et espace correspondant au rôle et aux rattachements
+ * valides (recalculés à chaque requête). Chaque page et chaque action revérifient l'accès.
  */
 export default async function SpaceLayout({ children, params }: LayoutProps<"/[locale]/[espace]">) {
   const { locale, espace } = await params;
   if (!isSpace(espace)) notFound();
   setRequestLocale(locale);
+  const session = await exigerEspace(espace, locale);
   const t = await getTranslations();
   const base = `/${espace}`;
+  const u = session.utilisateur;
+  const sections = u.rattachements.filter((r) => session.acces.sections.includes(r.sectionId)).map((r) => r.section.nom);
+  const sousTitre = espace === "secretariat" ? "ISS/KIN" : sections.join(" · ") || "ISS/KIN";
 
   const sidebar = (
     <>
-      <div className="sidebar__space"><strong>{t(`spaces.${espace}.label`)}</strong>{espace === "plateforme" ? t("spaces.plateforme.org") : t("brand.name")}</div>
+      <div className="sidebar__space"><strong>{t(`spaces.${espace}.label`)}</strong>{sousTitre}</div>
       <nav className="nav">
         {NAVIGATION[espace].map((group) => (
           <div key={group.group} style={{ display: "contents" }}>
@@ -46,11 +53,12 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
 
   const topbarRight = (
     <>
-      <span className="test-flag" title={t("common.testDataHint")}>
-        <Icon as={FlaskConical} /><span className="test-flag__txt">{t("common.testData")}</span>
-      </span>
+      <span className="muted" style={{ fontSize: 13.5 }}>{t("shell.signedInAs", { nom: nomComplet(u) })}</span>
       <LanguageSwitcher />
       <NotificationsBell labels={{ title: t("shell.notifications"), empty: t("shell.noNotifications"), soon: t("shell.notifSoon") }} />
+      <form action={actionDeconnexion.bind(null, locale)}>
+        <button type="submit" className="icon-btn" aria-label={t("shell.logout")} title={t("shell.logout")}><Icon as={LogOut} /></button>
+      </form>
     </>
   );
 

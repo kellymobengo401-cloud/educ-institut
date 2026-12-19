@@ -134,3 +134,24 @@ export async function renvoyerEnvoi(acteur: Acteur, envoiId: string, nouvelleAdr
     throw new ErreurMetier("renvoi_non_disponible");
   });
 }
+
+/**
+ * Renvoi, par le Secrétariat, du code d'un compte de gestion qu'il a créé (responsable de section
+ * ou Secrétariat) dont l'e-mail a échoué. Les comptes étudiants et enseignants restent du ressort des sections.
+ */
+export async function renvoyerCodeGestion(acteurId: string, envoiId: string, nouvelleAdresse?: string, maintenant = new Date()) {
+  return db.$transaction(async (tx) => {
+    const e = await tx.envoiEmail.findUnique({ where: { id: envoiId }, include: { utilisateur: true } });
+    if (!e?.utilisateur || e.modele !== "ACTIVATION") throw new ErreurMetier("introuvable");
+    let u = e.utilisateur;
+    if (u.role !== "SECTION_RESPONSABLE" && u.role !== "SECRETARIAT_ACADEMIQUE") throw new ErreurMetier("hors_perimetre");
+    if (e.statut !== "ECHEC" || u.statut === "ACTIF") throw new ErreurMetier("decision_impossible");
+    if (nouvelleAdresse && nouvelleAdresse !== u.email) {
+      if (await tx.utilisateur.findUnique({ where: { email: nouvelleAdresse } })) throw new ErreurMetier("email_utilise");
+      await journal(tx, { acteurId, action: "ADRESSE_CORRIGEE", entite: "Utilisateur", entiteId: u.id, avant: { email: u.email }, apres: { email: nouvelleAdresse } });
+      u = await tx.utilisateur.update({ where: { id: u.id }, data: { email: nouvelleAdresse } });
+    }
+    await journal(tx, { acteurId, action: "ENVOI_RELANCE", entite: "EnvoiEmail", entiteId: e.id, avant: { erreur: e.derniereErreur } });
+    return [await emettreCode(tx, u, "ACTIVATION", e.sectionId, maintenant)];
+  });
+}

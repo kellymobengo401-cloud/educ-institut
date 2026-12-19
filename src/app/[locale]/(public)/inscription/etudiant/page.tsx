@@ -1,23 +1,21 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AuthHeader } from "@/components/layout/AuthHeader";
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import { actionInscription } from "@/app/actions/public";
+import { FormInscriptionEtudiant } from "@/components/comptes/FormulairesPublics";
+import { PageCompte } from "@/components/comptes/PageCompte";
+import { sectionsOuvertes } from "@/lib/comptes/referentiel";
 
 export async function generateMetadata() {
   const t = await getTranslations("pages");
   return { title: t("signupStudent") };
 }
 
-/** Écran livré au lot L2 (authentification et comptes). */
 export default async function Page({ params }: PageProps<"/[locale]/inscription/etudiant">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("pages");
+  const [t, tp, sections] = await Promise.all([getTranslations("compte.inscription"), getTranslations("pages"), sectionsOuvertes()]);
   return (
-    <>
-      <AuthHeader />
-      <main className="container" style={{ padding: "40px 0 64px" }}>
-        <ComingSoon title={t("signupStudent")} lot="L2" />
-      </main>
-    </>
+    <PageCompte titre={tp("signupStudent")} intro={t("introEtudiant")} etapes>
+      <FormInscriptionEtudiant action={actionInscription.bind(null, locale)} sections={sections} />
+    </PageCompte>
   );
 }

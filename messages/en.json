@@ -113,8 +113,7 @@
   },
   "placeholder": {
     "title": "Screen in preparation",
-    "text": "This screen will be delivered in lot {lot}, as per the approved development plan.",
-    "authNotice": "Authentication and access control arrive in lot L2. Until then, this space only shows its navigation structure."
+    "text": "This screen will be delivered in lot {lot}, as per the approved development plan."
   },
   "shell": {
     "mainNav": "Main navigation",
@@ -125,18 +124,11 @@
     "myProfile": "My profile",
     "settings": "Settings",
     "publicSite": "Public site",
-    "notifSoon": "The notification centre is delivered in lot L7."
+    "notifSoon": "The notification centre is delivered in lot L7.",
+    "logout": "Sign out",
+    "signedInAs": "Signed in: {nom}"
   },
   "spaces": {
-    "plateforme": {
-      "label": "Platform administration",
-      "org": "Groupe KEDO",
-      "dashboardTitle": "Platform administration"
-    },
-    "etablissement": {
-      "label": "Institution space",
-      "dashboardTitle": "Dashboard, Institution"
-    },
     "section": {
       "label": "Section space",
       "dashboardTitle": "Dashboard, Section"
@@ -148,11 +140,14 @@
     "etudiant": {
       "label": "Student space",
       "dashboardTitle": "Dashboard, Student"
+    },
+    "secretariat": {
+      "label": "Academic Secretariat",
+      "dashboardTitle": "Dashboard, Academic Secretariat"
     }
   },
   "navGroups": {
     "pilotage": "Overview",
-    "system": "System",
     "accounts": "Accounts",
     "academic": "Academic",
     "content": "Content",
@@ -165,8 +160,6 @@
   },
   "navItems": {
     "dashboard": "Dashboard",
-    "institutions": "Institutions",
-    "platformLog": "Platform log",
     "settings": "Settings",
     "requests": "Registration requests",
     "students": "Students",
@@ -187,16 +180,16 @@
     "activities": "Exercises and quizzes",
     "myGrades": "My grades",
     "progress": "Progress",
-    "institutionAdmins": "Institution administrators",
     "sections": "Sections",
-    "promotionModels": "Class templates",
-    "academicYears": "Academic years",
-    "feeTypes": "Fee types",
-    "institutionAnnouncements": "Institution announcements",
-    "institutionLog": "Institution log",
     "receipts": "Payment slips",
-    "sectionAnnouncements": "Section announcements",
-    "myReceipts": "My payment slips"
+    "sectionAnnouncements": "Section publications",
+    "myReceipts": "My payment slips",
+    "sectionAdmins": "Section managers",
+    "publicationsReview": "Publications to review",
+    "secretariatAnnouncements": "General announcements",
+    "newAccount": "Create an account",
+    "emailFailures": "Undelivered emails",
+    "renewal": "Renewal"
   },
   "status": {
     "account": {
@@ -227,8 +220,305 @@
     "retry": "Try again"
   },
   "pages": {
-    "login": "Log in",
+    "login": "Sign in",
     "signupStudent": "Student registration",
-    "signupTeacher": "Teacher registration"
+    "signupTeacher": "Teacher registration",
+    "track": "Track my request",
+    "activate": "Activate my account",
+    "password": "Create my password",
+    "correct": "Correct my request",
+    "renew": "Renew my access"
+  },
+  "erreurs": {
+    "requis": "This field is required.",
+    "trop_long": "Text too long.",
+    "email_invalide": "Invalid email address.",
+    "telephone_invalide": "Invalid phone number.",
+    "section_requise": "Choose your section.",
+    "promotion_requise": "Choose your class year.",
+    "sections_requises": "Choose at least one section.",
+    "code_format": "The code has 6 digits.",
+    "motif_requis": "Give a reason (at least 3 characters).",
+    "email_utilise": "A request or an account already exists with this address. Use “Track my request” or sign in.",
+    "matricule_utilise": "This student number is already linked to an account. Contact your section.",
+    "section_invalide": "Invalid section.",
+    "promotion_invalide": "This class year does not belong to the chosen section.",
+    "hors_perimetre": "This action is outside your section.",
+    "decision_impossible": "This request has already been handled.",
+    "introuvable": "Item not found.",
+    "erreur_interne": "An error occurred. Please try again.",
+    "lien_invalide": "This link is no longer valid. Verify your code again.",
+    "non_autorise": "Action not allowed.",
+    "rien_a_renouveler": "Nothing to renew at the moment.",
+    "trop_de_tentatives": "Too many attempts. Wait a few minutes before trying again.",
+    "mdp_trop_court": "At least 10 characters.",
+    "mdp_trop_long": "At most 128 characters.",
+    "mdp_lettres_chiffres": "Use at least one letter and one digit.",
+    "mdp_contient_identite": "The password must not contain your name or email address.",
+    "mdp_trop_courant": "This password is too common. Choose another one.",
+    "mdp_differents": "The two passwords do not match.",
+    "mdp_actuel_incorrect": "Current password is incorrect.",
+    "envoi_non_renvoyable": "This email cannot be resent.",
+    "adresse_non_modifiable": "The address of an active account cannot be changed here.",
+    "connexion_invalide": "Incorrect email or password, or account not activated yet.",
+    "suivi_introuvable": "No request matches this information.",
+    "code_invalide": "Invalid or expired code.",
+    "code_bloque": "Too many attempts: this code is blocked. Request a new code.",
+    "renvoi_non_disponible": "Only emails containing a code can be resent."
+  },
+  "compte": {
+    "champs": {
+      "nom": "Last name",
+      "postnom": "Middle name",
+      "prenom": "First name",
+      "email": "Email address",
+      "telephone": "Phone",
+      "section": "Section",
+      "promotion": "Class year",
+      "matricule": "Student number",
+      "sections": "Teaching sections",
+      "fonction": "Academic position",
+      "motDePasse": "Password",
+      "code": "Code received by email",
+      "numero": "Request number",
+      "choisir": "Choose…",
+      "facultatif": "optional"
+    },
+    "connexion": {
+      "titre": "Sign in",
+      "intro": "Sign in with your account's email address.",
+      "bouton": "Sign in",
+      "mediaTitre": "Welcome to your academic space",
+      "mediaTexte": "One sign-in for your courses, your activities and ISS/KIN communications.",
+      "pasDeCompte": "No account yet?",
+      "creer": "Submit a request",
+      "codeRecu": "Received an activation code?",
+      "activer": "Activate my account",
+      "suivre": "Track my request",
+      "invalide": "Incorrect email or password, or account not activated yet."
+    },
+    "inscription": {
+      "introEtudiant": "Your request is sent to your section. Once approved, you will receive an email code to activate your account.",
+      "introEnseignant": "Choose the sections where you teach: each one reviews your request separately.",
+      "identite": "Identity",
+      "etudes": "Studies",
+      "enseignement": "Teaching",
+      "matriculeAide": "If you already have one.",
+      "sectionsAide": "You can choose several.",
+      "fonctionAide": "For example: professor, senior lecturer, assistant.",
+      "envoyer": "Send my request",
+      "etapesTitre": "How does registration work?",
+      "etapes": {
+        "a": "You send your request.",
+        "b": "Your section reviews it.",
+        "c": "You receive a code by email.",
+        "d": "You create your password."
+      },
+      "succesTitre": "Request sent",
+      "succesTexte": "Your request number is {numero}. Keep it: with your email address, it lets you track your request.",
+      "succesEmail": "An acknowledgement is sent to you by email."
+    },
+    "suivi": {
+      "intro": "Enter your request number and the email address you used.",
+      "bouton": "See my request status",
+      "introuvable": "No request matches this information.",
+      "deposeeLe": "Request submitted on {date}",
+      "motif": "Reason: {motif}",
+      "etats": {
+        "en_attente": "Awaiting review",
+        "en_verification": "Under review",
+        "correction_demandee": "Correction requested",
+        "rejetee": "Declined",
+        "approuvee": "Approved",
+        "code_envoye": "Approved, code sent by email",
+        "code_expire": "Approved, code expired: request a new code",
+        "compte_active": "Account activated",
+        "renouvellement_demande": "Renewal requested",
+        "expire": "Access expired",
+        "suspendu": "Access suspended"
+      }
+    },
+    "activer": {
+      "intro": "Enter your request's email address and the 6-digit code you received. The code is valid for 30 minutes.",
+      "bouton": "Verify the code",
+      "nouveauCode": "Get a new code",
+      "invalide": "Invalid or expired code.",
+      "bloque": "Too many attempts: this code is blocked. Request a new code.",
+      "nouveauEnvoye": "If an approved request matches this address, a new code has just been sent. Wait at least 60 seconds before asking again (3 per hour at most).",
+      "jamaisTransmis": "The code is never given by phone or by the section: it only arrives by email."
+    },
+    "motDePasse": {
+      "intro": "Hello {prenom}, choose your account password.",
+      "introRenouvellement": "Hello {prenom}, confirm your current password to reactivate your access.",
+      "nouveau": "New password",
+      "confirmation": "Confirm password",
+      "actuel": "Current password",
+      "regles": "At least 10 characters, at least one letter and one digit, without your name or email address.",
+      "bouton": "Save and open my space",
+      "boutonConfirmer": "Confirm and open my space",
+      "lienInvalide": "This step is no longer valid (10 minutes). Verify your code again."
+    },
+    "correction": {
+      "intro": "Your section asks you to correct your request.",
+      "bouton": "Send my corrected request",
+      "succes": "Your corrected request has been sent to your section.",
+      "lienInvalide": "This correction link is no longer valid."
+    },
+    "renouveler": {
+      "intro": "Your access is valid for 12 months per section. Request its renewal: your section will check your attachment.",
+      "aucun": "Nothing to renew at the moment.",
+      "echeance": "Due: {date}",
+      "expire": "Expired on {date}",
+      "demande": "Renewal requested on {date}",
+      "bouton": "Request renewal",
+      "envoye": "Your renewal request has been sent.",
+      "connexionRequise": "Sign in to renew your access.",
+      "aucunEspace": "Your access is not open at the moment: it has expired or is awaiting a decision. Your data is kept."
+    }
+  },
+  "gestion": {
+    "statuts": {
+      "EN_ATTENTE": "Pending",
+      "EN_VERIFICATION": "Under review",
+      "CORRECTION_DEMANDEE": "Correction requested",
+      "APPROUVE": "Approved, awaiting activation",
+      "ACTIF": "Active",
+      "REJETE": "Declined",
+      "RENOUVELLEMENT_DEMANDE": "Renewal requested",
+      "EXPIRE": "Expired",
+      "SUSPENDU": "Suspended"
+    },
+    "envoiStatuts": {
+      "EN_ATTENTE": "Pending",
+      "ACCEPTE": "Accepted by Brevo",
+      "DELIVRE": "Delivered",
+      "A_REESSAYER": "Retry scheduled",
+      "ECHEC": "Failed",
+      "DEV_FICHIER": "Development mode (not sent)"
+    },
+    "roles": {
+      "ETUDIANT": "Student",
+      "ENSEIGNANT": "Teacher",
+      "SECTION_RESPONSABLE": "Section manager",
+      "SECTION_DELEGUE": "Delegate",
+      "SECRETARIAT_ACADEMIQUE": "Academic Secretariat"
+    },
+    "origines": {
+      "INSCRIPTION_EN_LIGNE": "Online registration",
+      "CREEE_PAR_SECTION": "Created by the section",
+      "CREEE_PAR_SECRETARIAT": "Created by the Secretariat"
+    },
+    "decisions": {
+      "PRISE_EN_CHARGE": "Taken in charge",
+      "APPROUVE": "Approved",
+      "REJETE": "Declined",
+      "CORRECTION_DEMANDEE": "Correction requested",
+      "CORRIGEE_PAR_DEMANDEUR": "Corrected by the applicant",
+      "ACTIVE": "Account activated",
+      "EXPIRE": "Access expired",
+      "SUSPENDU": "Suspended",
+      "REACTIVE": "Reactivated"
+    },
+    "colonnes": {
+      "numero": "Request no.",
+      "nom": "Name",
+      "role": "Profile",
+      "section": "Section",
+      "statut": "Status",
+      "date": "Date",
+      "echeance": "Due date",
+      "promotion": "Class year",
+      "email": "Email",
+      "modele": "Message",
+      "erreur": "Error",
+      "action": "Action",
+      "acteur": "By",
+      "detail": "Detail",
+      "fonction": "Position",
+      "activeLe": "Activated on"
+    },
+    "tableau": {
+      "demandes": "Requests to handle",
+      "enAttenteActivation": "Approved accounts awaiting activation",
+      "etudiants": "Active students",
+      "enseignants": "Active teachers",
+      "echecs": "Undelivered emails",
+      "echeances": "Access due within 30 days",
+      "responsables": "Active managers",
+      "sections": "Active sections",
+      "voir": "View",
+      "modeEmail": "Development email mode: no real email is sent (local files). Real sending through Brevo will be enabled after the domain is configured and a real test succeeds."
+    },
+    "demandes": {
+      "filtres": {
+        "a_traiter": "To handle",
+        "correction": "Correction requested",
+        "approuvees": "Approved",
+        "actives": "Active",
+        "refusees": "Declined",
+        "toutes": "All"
+      },
+      "aucune": "No request in this category.",
+      "retour": "Back to requests",
+      "ouvrir": "Open",
+      "identite": "Identity",
+      "profil": "Profile",
+      "historique": "Decision history",
+      "dernierEnvoi": "Last code email",
+      "decision": "Decision",
+      "motif": "Reason (sent to the applicant)",
+      "prendre": "Take in charge",
+      "approuver": "Approve and send the code",
+      "corriger": "Request a correction",
+      "rejeter": "Decline",
+      "approuverRenouvellement": "Approve the renewal",
+      "fait": {
+        "prendre": "Request taken in charge.",
+        "approuver": "Request approved. The code is sent by email: you never see it.",
+        "corriger": "Correction request sent.",
+        "rejeter": "Request declined, reason sent."
+      },
+      "cloturee": "No decision possible: this request has already been handled.",
+      "codeNote": "The activation code is never visible to the section: it goes straight to the applicant by email.",
+      "demandeLe": "Requested on {date}",
+      "origine": "Origin"
+    },
+    "nouveauCompte": {
+      "intro": "Create the request of a person in your section. It counts as your section's approval; the person receives their code by email and creates their own password.",
+      "profil": "Profile",
+      "langue": "Email language",
+      "creer": "Create and send the code",
+      "succes": "Account created (request {numero}). The activation code has been sent by email.",
+      "enseignantNote": "For a teacher, the request only covers your section; the other sections decide separately."
+    },
+    "listes": {
+      "aucunEtudiant": "No student yet.",
+      "aucunEnseignant": "No teacher yet.",
+      "aucunEnvoi": "No undelivered email.",
+      "aucunJournal": "No recorded action."
+    },
+    "envois": {
+      "intro": "Emails Brevo could not deliver. Correct the address if needed, then resend: a new code replaces the old one.",
+      "nouvelleAdresse": "Corrected address (optional)",
+      "renvoyer": "Resend",
+      "renvoye": "New code sent."
+    },
+    "responsables": {
+      "intro": "A section manager approves the requests of their section. Their account is activated by code, like every account.",
+      "creer": "Create the manager account",
+      "succes": "Account created. The activation code has been sent by email.",
+      "aucun": "No manager yet.",
+      "nouveau": "New manager"
+    },
+    "sections": {
+      "intro": "The 8 official ISS/KIN sections. Deactivated sections no longer appear in forms; their history is kept.",
+      "code": "Code",
+      "desactivee": "Deactivated",
+      "active": "Active",
+      "promotions": "Class years"
+    },
+    "journal": {
+      "intro": "The last 200 recorded actions."
+    }
   }
 }

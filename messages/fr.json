@@ -113,8 +113,7 @@
   },
   "placeholder": {
     "title": "Écran en préparation",
-    "text": "Cet écran sera livré au lot {lot}, conformément au plan de développement validé.",
-    "authNotice": "L'authentification et le contrôle des accès arrivent au lot L2. En attendant, cet espace n'affiche que sa structure de navigation."
+    "text": "Cet écran sera livré au lot {lot}, conformément au plan de développement validé."
   },
   "shell": {
     "mainNav": "Navigation principale",
@@ -125,18 +124,11 @@
     "myProfile": "Mon profil",
     "settings": "Paramètres",
     "publicSite": "Site public",
-    "notifSoon": "Le centre de notifications est livré au lot L7."
+    "notifSoon": "Le centre de notifications est livré au lot L7.",
+    "logout": "Déconnexion",
+    "signedInAs": "Connecté : {nom}"
   },
   "spaces": {
-    "plateforme": {
-      "label": "Administration plateforme",
-      "org": "Groupe KEDO",
-      "dashboardTitle": "Administration plateforme"
-    },
-    "etablissement": {
-      "label": "Espace Établissement",
-      "dashboardTitle": "Tableau de bord, Établissement"
-    },
     "section": {
       "label": "Espace Section",
       "dashboardTitle": "Tableau de bord, Section"
@@ -148,11 +140,14 @@
     "etudiant": {
       "label": "Espace Étudiant",
       "dashboardTitle": "Tableau de bord, Étudiant"
+    },
+    "secretariat": {
+      "label": "Secrétariat académique",
+      "dashboardTitle": "Tableau de bord, Secrétariat académique"
     }
   },
   "navGroups": {
     "pilotage": "Pilotage",
-    "system": "Système",
     "accounts": "Comptes",
     "academic": "Académique",
     "content": "Contenus",
@@ -165,8 +160,6 @@
   },
   "navItems": {
     "dashboard": "Tableau de bord",
-    "institutions": "Établissements",
-    "platformLog": "Journal plateforme",
     "settings": "Paramètres",
     "requests": "Demandes d'inscription",
     "students": "Étudiants",
@@ -182,21 +175,21 @@
     "quizzes": "Interrogations",
     "corrections": "Corrections",
     "officialGrades": "Notes officielles",
-    "announcements": "Communiqués",
+    "announcements": "Annonces",
     "profile": "Profil",
     "activities": "Exercices et interrogations",
     "myGrades": "Mes notes",
     "progress": "Progression",
-    "institutionAdmins": "Administrateurs d’établissement",
     "sections": "Sections",
-    "promotionModels": "Modèles de promotions",
-    "academicYears": "Années académiques",
-    "feeTypes": "Types de frais",
-    "institutionAnnouncements": "Communiqués d’établissement",
-    "institutionLog": "Journal d’établissement",
     "receipts": "Bordereaux",
-    "sectionAnnouncements": "Communiqués de section",
-    "myReceipts": "Mes bordereaux"
+    "sectionAnnouncements": "Publications de la section",
+    "myReceipts": "Mes bordereaux",
+    "sectionAdmins": "Responsables de section",
+    "publicationsReview": "Publications à examiner",
+    "secretariatAnnouncements": "Annonces générales",
+    "newAccount": "Créer un compte",
+    "emailFailures": "E-mails non remis",
+    "renewal": "Renouvellement"
   },
   "status": {
     "account": {
@@ -229,6 +222,303 @@
   "pages": {
     "login": "Connexion",
     "signupStudent": "Inscription étudiant",
-    "signupTeacher": "Inscription enseignant"
+    "signupTeacher": "Inscription enseignant",
+    "track": "Suivre ma demande",
+    "activate": "Activer mon compte",
+    "password": "Créer mon mot de passe",
+    "correct": "Corriger ma demande",
+    "renew": "Renouveler mon accès"
+  },
+  "erreurs": {
+    "requis": "Ce champ est obligatoire.",
+    "trop_long": "Texte trop long.",
+    "email_invalide": "Adresse e-mail invalide.",
+    "telephone_invalide": "Numéro de téléphone invalide.",
+    "section_requise": "Choisissez votre section.",
+    "promotion_requise": "Choisissez votre promotion.",
+    "sections_requises": "Choisissez au moins une section.",
+    "code_format": "Le code comporte 6 chiffres.",
+    "motif_requis": "Indiquez un motif (3 caractères au moins).",
+    "email_utilise": "Une demande ou un compte existe déjà avec cette adresse. Utilisez « Suivre ma demande » ou la connexion.",
+    "matricule_utilise": "Ce matricule est déjà associé à un compte. Contactez votre section.",
+    "section_invalide": "Section invalide.",
+    "promotion_invalide": "Cette promotion n'appartient pas à la section choisie.",
+    "hors_perimetre": "Cette action ne relève pas de votre section.",
+    "decision_impossible": "Cette demande a déjà été traitée.",
+    "introuvable": "Élément introuvable.",
+    "erreur_interne": "Une erreur est survenue. Veuillez réessayer.",
+    "lien_invalide": "Ce lien n'est plus valable. Recommencez la vérification du code.",
+    "non_autorise": "Action non autorisée.",
+    "rien_a_renouveler": "Aucun accès à renouveler pour le moment.",
+    "trop_de_tentatives": "Trop de tentatives. Patientez quelques minutes avant de réessayer.",
+    "mdp_trop_court": "10 caractères minimum.",
+    "mdp_trop_long": "128 caractères maximum.",
+    "mdp_lettres_chiffres": "Utilisez au moins une lettre et un chiffre.",
+    "mdp_contient_identite": "Le mot de passe ne doit pas contenir votre nom ou votre adresse e-mail.",
+    "mdp_trop_courant": "Ce mot de passe est trop courant. Choisissez-en un autre.",
+    "mdp_differents": "Les deux mots de passe ne sont pas identiques.",
+    "mdp_actuel_incorrect": "Mot de passe actuel incorrect.",
+    "envoi_non_renvoyable": "Cet e-mail ne peut pas être renvoyé.",
+    "adresse_non_modifiable": "L'adresse d'un compte déjà actif ne peut pas être modifiée ici.",
+    "connexion_invalide": "Adresse e-mail ou mot de passe incorrect, ou compte pas encore activé.",
+    "suivi_introuvable": "Aucune demande ne correspond à ces informations.",
+    "code_invalide": "Code invalide ou expiré.",
+    "code_bloque": "Trop d’essais : ce code est bloqué. Demandez un nouveau code.",
+    "renvoi_non_disponible": "Seuls les e-mails contenant un code peuvent être renvoyés."
+  },
+  "compte": {
+    "champs": {
+      "nom": "Nom",
+      "postnom": "Postnom",
+      "prenom": "Prénom",
+      "email": "Adresse e-mail",
+      "telephone": "Téléphone",
+      "section": "Section",
+      "promotion": "Promotion",
+      "matricule": "Matricule",
+      "sections": "Sections d'enseignement",
+      "fonction": "Fonction académique",
+      "motDePasse": "Mot de passe",
+      "code": "Code reçu par e-mail",
+      "numero": "Numéro de demande",
+      "choisir": "Choisir…",
+      "facultatif": "facultatif"
+    },
+    "connexion": {
+      "titre": "Connexion",
+      "intro": "Connectez-vous avec l'adresse e-mail de votre compte.",
+      "bouton": "Se connecter",
+      "mediaTitre": "Bienvenue sur votre espace académique",
+      "mediaTexte": "Une seule connexion pour vos cours, vos activités et les communications de l'ISS/KIN.",
+      "pasDeCompte": "Pas encore de compte ?",
+      "creer": "Faire une demande",
+      "codeRecu": "Vous avez reçu un code d'activation ?",
+      "activer": "Activer mon compte",
+      "suivre": "Suivre ma demande",
+      "invalide": "Adresse e-mail ou mot de passe incorrect, ou compte pas encore activé."
+    },
+    "inscription": {
+      "introEtudiant": "Votre demande est transmise à votre section. Après validation, vous recevrez par e-mail un code pour activer votre compte.",
+      "introEnseignant": "Choisissez les sections où vous enseignez : chacune vérifie votre demande séparément.",
+      "identite": "Identité",
+      "etudes": "Études",
+      "enseignement": "Enseignement",
+      "matriculeAide": "Si vous en avez déjà un.",
+      "sectionsAide": "Vous pouvez en choisir plusieurs.",
+      "fonctionAide": "Par exemple : professeur, chef de travaux, assistant.",
+      "envoyer": "Envoyer ma demande",
+      "etapesTitre": "Comment se passe l'inscription ?",
+      "etapes": {
+        "a": "Vous envoyez votre demande.",
+        "b": "Votre section la vérifie.",
+        "c": "Vous recevez un code par e-mail.",
+        "d": "Vous créez votre mot de passe."
+      },
+      "succesTitre": "Demande envoyée",
+      "succesTexte": "Votre numéro de demande est {numero}. Conservez-le : avec votre adresse e-mail, il vous permet de suivre votre demande.",
+      "succesEmail": "Un accusé de réception vous est adressé par e-mail."
+    },
+    "suivi": {
+      "intro": "Saisissez votre numéro de demande et l'adresse e-mail utilisée.",
+      "bouton": "Voir l'état de ma demande",
+      "introuvable": "Aucune demande ne correspond à ces informations.",
+      "deposeeLe": "Demande déposée le {date}",
+      "motif": "Motif : {motif}",
+      "etats": {
+        "en_attente": "En attente d'examen",
+        "en_verification": "En cours de vérification",
+        "correction_demandee": "Correction demandée",
+        "rejetee": "Refusée",
+        "approuvee": "Approuvée",
+        "code_envoye": "Approuvée, code envoyé par e-mail",
+        "code_expire": "Approuvée, code expiré : demandez un nouveau code",
+        "compte_active": "Compte activé",
+        "renouvellement_demande": "Renouvellement demandé",
+        "expire": "Accès expiré",
+        "suspendu": "Accès suspendu"
+      }
+    },
+    "activer": {
+      "intro": "Saisissez l'adresse e-mail de votre demande et le code à 6 chiffres reçu. Le code est valable 30 minutes.",
+      "bouton": "Vérifier le code",
+      "nouveauCode": "Recevoir un nouveau code",
+      "invalide": "Code invalide ou expiré.",
+      "bloque": "Trop d'essais : ce code est bloqué. Demandez un nouveau code.",
+      "nouveauEnvoye": "Si une demande approuvée correspond à cette adresse, un nouveau code vient d'être envoyé. Attendez au moins 60 secondes avant une nouvelle demande (3 par heure au maximum).",
+      "jamaisTransmis": "Le code n'est jamais communiqué par téléphone ni par la section : il n'arrive que par e-mail."
+    },
+    "motDePasse": {
+      "intro": "Bonjour {prenom}, choisissez le mot de passe de votre compte.",
+      "introRenouvellement": "Bonjour {prenom}, confirmez votre mot de passe actuel pour réactiver votre accès.",
+      "nouveau": "Nouveau mot de passe",
+      "confirmation": "Confirmer le mot de passe",
+      "actuel": "Mot de passe actuel",
+      "regles": "10 caractères minimum, au moins une lettre et un chiffre, sans votre nom ni votre adresse e-mail.",
+      "bouton": "Enregistrer et ouvrir mon espace",
+      "boutonConfirmer": "Confirmer et ouvrir mon espace",
+      "lienInvalide": "Cette étape n'est plus valable (10 minutes). Vérifiez à nouveau votre code."
+    },
+    "correction": {
+      "intro": "Votre section vous demande de corriger votre demande.",
+      "bouton": "Renvoyer ma demande corrigée",
+      "succes": "Votre demande corrigée a été transmise à votre section.",
+      "lienInvalide": "Ce lien de correction n'est plus valable."
+    },
+    "renouveler": {
+      "intro": "Votre accès est valable 12 mois par section. Demandez son renouvellement : votre section vérifiera votre rattachement.",
+      "aucun": "Aucun accès à renouveler pour le moment.",
+      "echeance": "Échéance : {date}",
+      "expire": "Expiré le {date}",
+      "demande": "Renouvellement demandé le {date}",
+      "bouton": "Demander le renouvellement",
+      "envoye": "Votre demande de renouvellement a été transmise.",
+      "connexionRequise": "Connectez-vous pour renouveler votre accès.",
+      "aucunEspace": "Votre accès n'est pas ouvert pour le moment : il est expiré ou en attente d'une décision. Vos données sont conservées."
+    }
+  },
+  "gestion": {
+    "statuts": {
+      "EN_ATTENTE": "En attente",
+      "EN_VERIFICATION": "En vérification",
+      "CORRECTION_DEMANDEE": "Correction demandée",
+      "APPROUVE": "Approuvée, activation en attente",
+      "ACTIF": "Actif",
+      "REJETE": "Refusée",
+      "RENOUVELLEMENT_DEMANDE": "Renouvellement demandé",
+      "EXPIRE": "Expiré",
+      "SUSPENDU": "Suspendu"
+    },
+    "envoiStatuts": {
+      "EN_ATTENTE": "En attente",
+      "ACCEPTE": "Accepté par Brevo",
+      "DELIVRE": "Délivré",
+      "A_REESSAYER": "Nouvel essai prévu",
+      "ECHEC": "Échec",
+      "DEV_FICHIER": "Mode développement (non envoyé)"
+    },
+    "roles": {
+      "ETUDIANT": "Étudiant",
+      "ENSEIGNANT": "Enseignant",
+      "SECTION_RESPONSABLE": "Responsable de section",
+      "SECTION_DELEGUE": "Délégué",
+      "SECRETARIAT_ACADEMIQUE": "Secrétariat académique"
+    },
+    "origines": {
+      "INSCRIPTION_EN_LIGNE": "Inscription en ligne",
+      "CREEE_PAR_SECTION": "Créée par la section",
+      "CREEE_PAR_SECRETARIAT": "Créée par le Secrétariat"
+    },
+    "decisions": {
+      "PRISE_EN_CHARGE": "Prise en charge",
+      "APPROUVE": "Approuvée",
+      "REJETE": "Refusée",
+      "CORRECTION_DEMANDEE": "Correction demandée",
+      "CORRIGEE_PAR_DEMANDEUR": "Corrigée par le demandeur",
+      "ACTIVE": "Compte activé",
+      "EXPIRE": "Accès expiré",
+      "SUSPENDU": "Suspendu",
+      "REACTIVE": "Réactivé"
+    },
+    "colonnes": {
+      "numero": "N° de demande",
+      "nom": "Nom",
+      "role": "Profil",
+      "section": "Section",
+      "statut": "Statut",
+      "date": "Date",
+      "echeance": "Échéance",
+      "promotion": "Promotion",
+      "email": "E-mail",
+      "modele": "Message",
+      "erreur": "Erreur",
+      "action": "Action",
+      "acteur": "Auteur",
+      "detail": "Détail",
+      "fonction": "Fonction",
+      "activeLe": "Activé le"
+    },
+    "tableau": {
+      "demandes": "Demandes à traiter",
+      "enAttenteActivation": "Comptes approuvés, activation en attente",
+      "etudiants": "Étudiants actifs",
+      "enseignants": "Enseignants actifs",
+      "echecs": "E-mails non remis",
+      "echeances": "Accès arrivant à échéance (30 jours)",
+      "responsables": "Responsables actifs",
+      "sections": "Sections actives",
+      "voir": "Voir",
+      "modeEmail": "Mode e-mail de développement : aucun e-mail réel n'est envoyé (fichiers locaux). L'envoi réel par Brevo sera activé après la configuration du domaine et un test réel."
+    },
+    "demandes": {
+      "filtres": {
+        "a_traiter": "À traiter",
+        "correction": "Correction demandée",
+        "approuvees": "Approuvées",
+        "actives": "Actives",
+        "refusees": "Refusées",
+        "toutes": "Toutes"
+      },
+      "aucune": "Aucune demande dans cette catégorie.",
+      "retour": "Retour aux demandes",
+      "ouvrir": "Ouvrir",
+      "identite": "Identité",
+      "profil": "Profil",
+      "historique": "Historique des décisions",
+      "dernierEnvoi": "Dernier e-mail de code",
+      "decision": "Décision",
+      "motif": "Motif (communiqué au demandeur)",
+      "prendre": "Prendre en charge",
+      "approuver": "Approuver et envoyer le code",
+      "corriger": "Demander une correction",
+      "rejeter": "Refuser",
+      "approuverRenouvellement": "Approuver le renouvellement",
+      "fait": {
+        "prendre": "Demande prise en charge.",
+        "approuver": "Demande approuvée. Le code est envoyé par e-mail : vous ne le voyez jamais.",
+        "corriger": "Demande de correction envoyée.",
+        "rejeter": "Demande refusée, motif communiqué."
+      },
+      "cloturee": "Aucune décision possible : cette demande est déjà traitée.",
+      "codeNote": "Le code d'activation n'est jamais visible par la section : il part directement par e-mail.",
+      "demandeLe": "Demandée le {date}",
+      "origine": "Origine"
+    },
+    "nouveauCompte": {
+      "intro": "Créez la demande d'une personne de votre section. Elle vaut approbation pour votre section ; la personne reçoit son code par e-mail et crée elle-même son mot de passe.",
+      "profil": "Profil",
+      "langue": "Langue des e-mails",
+      "creer": "Créer et envoyer le code",
+      "succes": "Compte créé (demande {numero}). Le code d'activation a été envoyé par e-mail.",
+      "enseignantNote": "Pour un enseignant, la demande ne concerne que votre section ; les autres sections décident séparément."
+    },
+    "listes": {
+      "aucunEtudiant": "Aucun étudiant pour le moment.",
+      "aucunEnseignant": "Aucun enseignant pour le moment.",
+      "aucunEnvoi": "Aucun e-mail non remis.",
+      "aucunJournal": "Aucune action enregistrée."
+    },
+    "envois": {
+      "intro": "E-mails que Brevo n'a pas pu remettre. Corrigez l'adresse si besoin, puis renvoyez : un nouveau code remplace l'ancien.",
+      "nouvelleAdresse": "Adresse corrigée (facultatif)",
+      "renvoyer": "Renvoyer",
+      "renvoye": "Nouveau code envoyé."
+    },
+    "responsables": {
+      "intro": "Le responsable d'une section valide les demandes de sa section. Son compte est activé par code, comme tous les comptes.",
+      "creer": "Créer le compte du responsable",
+      "succes": "Compte créé. Le code d'activation a été envoyé par e-mail.",
+      "aucun": "Aucun responsable pour le moment.",
+      "nouveau": "Nouveau responsable"
+    },
+    "sections": {
+      "intro": "Les 8 sections officielles de l'ISS/KIN. Les sections désactivées ne figurent plus dans les formulaires ; leur historique est conservé.",
+      "code": "Code",
+      "desactivee": "Désactivée",
+      "active": "Active",
+      "promotions": "Promotions"
+    },
+    "journal": {
+      "intro": "Les 200 dernières actions enregistrées."
+    }
   }
 }

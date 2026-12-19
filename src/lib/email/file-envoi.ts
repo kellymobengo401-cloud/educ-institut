@@ -72,7 +72,14 @@ export async function traiterEnvoi(id: string, maintenant = new Date()): Promise
     return "echec";
   }
 
-  const parametres = dechiffrer<ParametresModele>(env0.contenuChiffre);
+  let parametres: ParametresModele;
+  try {
+    parametres = dechiffrer<ParametresModele>(env0.contenuChiffre);
+  } catch {
+    // Clé de chiffrement changée ou contenu altéré : échec définitif de CET envoi, sans bloquer la file.
+    await db.envoiEmail.update({ where: { id }, data: { statut: "ECHEC", echecLe: maintenant, contenuChiffre: null, derniereErreur: "Contenu illisible (clé de chiffrement différente ou contenu altéré) : renvoyer depuis l'écran des e-mails non remis." } });
+    return "echec";
+  }
   const message = rendre(parametres, env0.langue as Langue, env().APP_URL);
   const r = await envoyer({ email: env0.destinataire, nom: env0.nomDestinataire }, message, env0.modele.toLowerCase(), env0.cleUnicite);
 
@@ -103,7 +110,15 @@ export async function traiterFile(maintenant = new Date(), limite = 50) {
     select: { id: true },
   });
   const bilan: Record<Issue, number> = { accepte: 0, dev: 0, reessai: 0, echec: 0, ignore: 0 };
-  for (const { id } of ids) bilan[await traiterEnvoi(id, maintenant)]++;
+  for (const { id } of ids) {
+    try {
+      bilan[await traiterEnvoi(id, maintenant)]++;
+    } catch (e) {
+      // Une erreur imprévue sur un envoi ne doit jamais bloquer les suivants.
+      console.error("[file-envoi]", id, e instanceof Error ? e.message : e);
+      bilan.ignore++;
+    }
+  }
   return bilan;
 }
 
