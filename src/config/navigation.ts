@@ -38,6 +38,10 @@ export interface NavItem {
   segment: string;
   /** Lot du plan de développement qui livre cet écran. */
   lot: string;
+  /** Section : groupe de droits nécessaire à un délégué (absent = visible de tous). */
+  groupe?: "COMPTES" | "REFERENTIEL" | "NOTES" | "SUPPORTS" | "PUBLICATIONS" | "BORDEREAUX";
+  /** Section : réservé au responsable de section (jamais aux délégués). */
+  responsable?: true;
 }
 
 export interface NavGroup {
@@ -62,34 +66,44 @@ export const NAVIGATION: Record<Space, NavGroup[]> = {
     { group: "administration", items: [
       { key: "auditLog", icon: ScrollText, segment: "journal", lot: "L2" },
     ] },
+    { group: "account", items: [
+      { key: "notifications", icon: Bell, segment: "notifications", lot: "L3" },
+      { key: "profile", icon: User, segment: "profil", lot: "L3" },
+      { key: "settings", icon: Settings, segment: "parametres", lot: "L3" },
+    ] },
   ],
   section: [
     { group: "pilotage", items: [
       { key: "dashboard", icon: LayoutDashboard, segment: "", lot: "L2" },
     ] },
     { group: "accounts", items: [
-      { key: "requests", icon: UserCheck, segment: "demandes", lot: "L2" },
-      { key: "newAccount", icon: UserPlus, segment: "nouveau-compte", lot: "L2" },
-      { key: "students", icon: GraduationCap, segment: "etudiants", lot: "L2" },
-      { key: "teachers", icon: Presentation, segment: "enseignants", lot: "L2" },
-      { key: "emailFailures", icon: MailWarning, segment: "envois", lot: "L2" },
-      { key: "delegates", icon: ShieldCheck, segment: "delegues", lot: "L3" },
+      { key: "requests", icon: UserCheck, segment: "demandes", lot: "L2", groupe: "COMPTES" },
+      { key: "newAccount", icon: UserPlus, segment: "nouveau-compte", lot: "L2", groupe: "COMPTES" },
+      { key: "students", icon: GraduationCap, segment: "etudiants", lot: "L2", groupe: "COMPTES" },
+      { key: "teachers", icon: Presentation, segment: "enseignants", lot: "L2", groupe: "COMPTES" },
+      { key: "emailFailures", icon: MailWarning, segment: "envois", lot: "L2", groupe: "COMPTES" },
+      { key: "delegates", icon: ShieldCheck, segment: "delegues", lot: "L3", responsable: true },
     ] },
     { group: "academic", items: [
-      { key: "promotions", icon: Layers, segment: "promotions", lot: "L3" },
-      { key: "subjects", icon: BookOpen, segment: "matieres", lot: "L3" },
-      { key: "courses", icon: Library, segment: "cours", lot: "L3" },
-      { key: "timetable", icon: CalendarDays, segment: "emploi-du-temps", lot: "L3" },
-      { key: "gradeValidation", icon: ClipboardCheck, segment: "notes", lot: "L6" },
-      { key: "receipts", icon: Receipt, segment: "bordereaux", lot: "L4-bis" },
+      { key: "promotions", icon: Layers, segment: "promotions", lot: "L3", groupe: "REFERENTIEL" },
+      { key: "subjects", icon: BookOpen, segment: "matieres", lot: "L3", groupe: "REFERENTIEL" },
+      { key: "courses", icon: Library, segment: "cours", lot: "L3", groupe: "REFERENTIEL" },
+      { key: "timetable", icon: CalendarDays, segment: "emploi-du-temps", lot: "L3", groupe: "REFERENTIEL" },
+      { key: "gradeValidation", icon: ClipboardCheck, segment: "notes", lot: "L6", groupe: "NOTES" },
+      { key: "receipts", icon: Receipt, segment: "bordereaux", lot: "L4-bis", groupe: "BORDEREAUX" },
     ] },
     { group: "content", items: [
-      { key: "sectionAnnouncements", icon: Send, segment: "publications", lot: "L2" },
+      { key: "sectionAnnouncements", icon: Send, segment: "publications", lot: "L2", groupe: "PUBLICATIONS" },
       { key: "announcements", icon: Megaphone, segment: "annonces", lot: "L2" },
-      { key: "materials", icon: FolderOpen, segment: "supports", lot: "L4" },
+      { key: "materials", icon: FolderOpen, segment: "supports", lot: "L4", groupe: "SUPPORTS" },
     ] },
     { group: "administration", items: [
-      { key: "auditLog", icon: ScrollText, segment: "journal", lot: "L2" },
+      { key: "auditLog", icon: ScrollText, segment: "journal", lot: "L2", responsable: true },
+    ] },
+    { group: "account", items: [
+      { key: "notifications", icon: Bell, segment: "notifications", lot: "L3" },
+      { key: "profile", icon: User, segment: "profil", lot: "L3" },
+      { key: "settings", icon: Settings, segment: "parametres", lot: "L3" },
     ] },
   ],
   enseignant: [

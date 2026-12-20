@@ -9,7 +9,7 @@ type Action = (etat: EtatClient, fd: FormData) => Promise<EtatClient>;
 const INITIAL: EtatClient = {};
 
 /** Erreurs de champs renvoyées par le serveur (codes traduits). */
-function ErreursChamps({ etat }: { etat: EtatClient }) {
+export function ErreursChamps({ etat }: { etat: EtatClient }) {
   const t = useTranslations("erreurs");
   const tc = useTranslations("peda.champs");
   if (!etat.champs) return null;
@@ -28,11 +28,15 @@ export function FormAction({ action, succes, children, className = "form-stack",
   action: Action; succes?: string; children: ReactNode; className?: string; confirmer?: string; multipart?: boolean; reinitialiser?: boolean; style?: React.CSSProperties;
 }) {
   const [etat, envoyer] = useActionState(action, INITIAL);
+  const ref = useRef<HTMLFormElement>(null);
   // React vide automatiquement le formulaire après l'action (« reinitialiser » documente l'intention).
+  // En cas d'ERREUR, les valeurs saisies (renvoyées par le serveur) sont remises : rien n'est à retaper.
   void reinitialiser;
+  void multipart;
+  useEffect(() => { restaurerSaisie(ref.current, etat); }, [etat]);
   const d = etat.donnees as { erreurs?: number } | undefined;
   return (
-    <form action={envoyer} className={className} style={style} encType={multipart ? "multipart/form-data" : undefined}
+    <form ref={ref} action={envoyer} className={className} style={style}
       onSubmit={(e) => { if (confirmer && !window.confirm(confirmer)) e.preventDefault(); }}>
       {etat.ok && succes && !d?.erreurs && <Alerte type="success">{succes}</Alerte>}
       <MessageNotes etat={etat} />
@@ -41,6 +45,21 @@ export function FormAction({ action, succes, children, className = "form-stack",
       {children}
     </form>
   );
+}
+
+/** Remet dans le formulaire les valeurs renvoyées par le serveur après une erreur (hors fichiers et mots de passe). */
+export function restaurerSaisie(f: HTMLFormElement | null, etat: EtatClient) {
+  const v = etat.valeurs;
+  if (!f || !v || etat.ok || (!etat.erreur && !etat.champs)) return;
+  const elements = Array.from(f.elements) as (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[];
+  const parNom = new Map<string, number>();
+  for (const el of elements) if (el.name) parNom.set(el.name, (parNom.get(el.name) ?? 0) + 1);
+  for (const el of elements) {
+    if (!el.name || el.type === "file" || el.type === "hidden" || el.type === "password" || el.type === "submit") continue;
+    const val = v[el.name];
+    if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) el.checked = val !== undefined && val.split(",").includes(el.value);
+    else if (val !== undefined && parNom.get(el.name) === 1) el.value = val;
+  }
 }
 
 function MessageNotes({ etat }: { etat: EtatClient }) {

@@ -32,6 +32,7 @@ export default async function Page({ params }: PageProps<"/[locale]/connexion">)
             <p>{t("intro")}</p>
             <FormConnexion action={actionConnexion.bind(null, locale)} />
             <div style={{ marginTop: 20, display: "grid", gap: 8, fontSize: 14, color: "var(--text-2)", textAlign: "center" }}>
+              <span><Link href="/mot-de-passe-oublie">{t("oublie")}</Link></span>
               <span>{t("pasDeCompte")} <Link href="/profils">{t("creer")}</Link></span>
               <span>{t("codeRecu")} <Link href="/activer">{t("activer")}</Link></span>
               <span><Link href="/suivre-ma-demande">{t("suivre")}</Link></span>

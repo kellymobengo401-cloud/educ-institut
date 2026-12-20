@@ -8,7 +8,7 @@ import { sectionsPour } from "@/lib/pedagogie/acces";
 import { organisationSection } from "@/lib/pedagogie/organisation";
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/matieres">) {
-  const { session } = await pageEspace(params, ["section"] as const);
+  const { session } = await pageEspace(params, ["section"] as const, "REFERENTIEL");
   const t = await getTranslations("peda");
   const sections = await sectionsPour(session, "REFERENTIEL");
   const o = await organisationSection(sections);

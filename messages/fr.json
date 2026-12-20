@@ -237,7 +237,8 @@
     "activate": "Activer mon compte",
     "password": "Créer mon mot de passe",
     "correct": "Corriger ma demande",
-    "renew": "Renouveler mon accès"
+    "renew": "Renouveler mon accès",
+    "forgotten": "Mot de passe oublié"
   },
   "erreurs": {
     "requis": "Ce champ est obligatoire.",
@@ -247,7 +248,7 @@
     "section_requise": "Choisissez votre section.",
     "promotion_requise": "Choisissez votre promotion.",
     "sections_requises": "Choisissez au moins une section.",
-    "motif_requis": "Indiquez un motif (3 caractères au moins).",
+    "motif_requis": "Choisissez un motif (et précisez-le pour « Autre motif »).",
     "email_utilise": "Une demande ou un compte existe déjà avec cette adresse. Utilisez « Suivre ma demande » ou la connexion.",
     "matricule_utilise": "Ce matricule est déjà associé à un compte. Contactez votre section.",
     "section_invalide": "Section invalide.",
@@ -327,7 +328,15 @@
     "ia_document_refuse": "Le document n'a pas pu être lu par l'IA (trop long, protégé ou illisible).",
     "ia_sans_resultat": "L'IA n'a proposé aucune question exploitable. Réessayez avec une autre indication.",
     "mdp_actuel_incorrect": "Mot de passe actuel incorrect.",
-    "mdp_identique": "Le nouveau mot de passe doit être différent de l'actuel."
+    "mdp_identique": "Le nouveau mot de passe doit être différent de l'actuel.",
+    "groupes_requis": "Cochez au moins un droit.",
+    "date_future": "La date de paiement ne peut pas être dans le futur.",
+    "bordereau_verifie": "Ce bordereau est déjà vérifié : il ne peut plus être remplacé.",
+    "type_frais_invalide": "Choisissez un type de frais.",
+    "libelle_autre_requis": "Précisez de quels frais il s'agit.",
+    "deja_verifie": "Ce bordereau a déjà été traité.",
+    "annee_absente": "Aucune année académique active.",
+    "lecture_impossible": "La lecture automatique n'est pas possible pour ce fichier : remplissez les champs vous-même."
   },
   "compte": {
     "champs": {
@@ -357,7 +366,8 @@
       "codeRecu": "Lien d'activation expiré ?",
       "activer": "Recevoir un nouveau lien",
       "suivre": "Suivre ma demande",
-      "invalide": "Adresse e-mail ou mot de passe incorrect, ou compte pas encore activé."
+      "invalide": "Adresse e-mail ou mot de passe incorrect, ou compte pas encore activé.",
+      "oublie": "Mot de passe oublié ?"
     },
     "inscription": {
       "introEtudiant": "Votre demande est transmise à votre section. Dès qu'elle est approuvée, vous recevez par e-mail un lien pour activer votre compte.",
@@ -433,7 +443,16 @@
       "bouton": "Demander le renouvellement",
       "envoye": "Votre demande de renouvellement a été transmise.",
       "connexionRequise": "Connectez-vous pour renouveler votre accès.",
-      "aucunEspace": "Votre accès n'est pas ouvert pour le moment : il est expiré ou en attente d'une décision. Vos données sont conservées."
+      "aucunEspace": "Votre accès n'est pas ouvert pour le moment : il est expiré ou en attente d'une décision. Vos données sont conservées.",
+      "delegueRetire": "Votre accès de délégué a été retiré par le responsable de la section. Votre historique est conservé ; contactez votre responsable si vous pensez qu'il s'agit d'une erreur."
+    },
+    "oublie": {
+      "intro": "Indiquez l'adresse e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe (valable 30 minutes).",
+      "bouton": "Recevoir le lien",
+      "envoye": "Si un compte actif correspond à cette adresse, un e-mail vient d'y être envoyé. Pensez à vérifier les courriers indésirables.",
+      "introNouveau": "Bonjour {prenom}, choisissez votre nouveau mot de passe. Vos autres sessions seront fermées.",
+      "enregistrer": "Enregistrer et ouvrir mon espace",
+      "lienInvalide": "Ce lien n'est plus valable (déjà utilisé ou expiré après 30 minutes). Demandez-en un nouveau ci-dessous."
     }
   },
   "gestion": {
@@ -579,6 +598,46 @@
     },
     "journal": {
       "intro": "Les 200 dernières actions enregistrées."
+    },
+    "delegues": {
+      "intro": "Confiez une partie de la gestion de vos sections à des délégués : chacun a son propre compte et uniquement les droits que vous cochez. Vous pouvez les modifier ou les retirer à tout moment.",
+      "nouveau": "Nouveau délégué",
+      "creer": "Créer le délégué et envoyer le lien d'activation",
+      "cree": "Délégué créé : un lien d'activation a été envoyé à son adresse e-mail.",
+      "droits": "Droits accordés",
+      "activationNote": "Le délégué reçoit un lien d'activation (48 h) et choisit lui-même son mot de passe. Le journal d'audit et cet écran restent réservés au responsable.",
+      "aucun": "Aucun délégué pour le moment.",
+      "activationAttente": "Activation en attente",
+      "enregistrerDroits": "Enregistrer les droits",
+      "droitsEnregistres": "Droits enregistrés.",
+      "retirer": "Retirer tous les droits",
+      "retire": "Accès du délégué retiré.",
+      "confirmerRetrait": "Retirer tous les droits de ce délégué ? Son accès à la section sera suspendu (l'historique est conservé).",
+      "champs": {
+        "nom": "Nom",
+        "postnom": "Postnom (facultatif)",
+        "prenom": "Prénom",
+        "email": "Adresse e-mail",
+        "telephone": "Téléphone (facultatif)",
+        "langue": "Langue",
+        "section": "Section"
+      },
+      "groupes": {
+        "COMPTES": "Comptes",
+        "REFERENTIEL": "Organisation des cours",
+        "NOTES": "Validation des notes",
+        "SUPPORTS": "Supports de cours",
+        "PUBLICATIONS": "Publications",
+        "BORDEREAUX": "Bordereaux"
+      },
+      "aides": {
+        "COMPTES": "Demandes d'inscription, nouveaux comptes, listes des étudiants et enseignants, e-mails non remis.",
+        "REFERENTIEL": "Promotions, matières, cours, attributions aux enseignants et emploi du temps.",
+        "NOTES": "Valider ou retourner les notes, décider des rectifications.",
+        "SUPPORTS": "Consulter les supports publiés par les enseignants.",
+        "PUBLICATIONS": "Rédiger et publier les communications de la section (circuit du Secrétariat).",
+        "BORDEREAUX": "Vérifier les bordereaux déposés par les étudiants."
+      }
     }
   },
   "notifications": {
@@ -602,7 +661,9 @@
     "information_cours": "Information de cours en {cours} : « {titre} ».",
     "notes_soumises": "Notes à valider : {evaluation} ({cours}).",
     "rectification_demandee": "Demande de rectification de notes : {evaluation} ({cours}).",
-    "renouvellement_proche": "Votre rattachement à {section} expire le {echeance} (dans {jours} jours) : pensez à le renouveler."
+    "renouvellement_proche": "Votre rattachement à {section} expire le {echeance} (dans {jours} jours) : pensez à le renouveler.",
+    "bordereau_verifie": "Votre bordereau « {type} » a été vérifié par la section.",
+    "bordereau_non_conforme": "Votre bordereau « {type} » est non conforme. Consultez le motif et déposez un nouveau justificatif."
   },
   "publications": {
     "statuts": {
@@ -1217,5 +1278,83 @@
       "moyenneOfficielle": "Moyenne des notes officielles",
       "note": "Moyennes ramenées sur 20, à titre indicatif : seules les notes validées par la Section font foi."
     }
+  },
+  "bordereaux": {
+    "introEtudiant": "Déposez ici la photo ou le PDF de vos bordereaux de paiement. La section les vérifie ; vous êtes averti(e) du résultat.",
+    "acces": "Aucun paiement n'est effectué dans EDUC_INSTITUT : payez à la banque, puis déposez la preuve. L'état d'un bordereau ne bloque jamais votre accès à la plateforme.",
+    "nouveau": "Déposer un bordereau",
+    "aucunEtudiant": "Vous n'avez encore déposé aucun bordereau.",
+    "remplacer": "Remplacer le justificatif",
+    "remplacerNonConforme": "Déposer un nouveau justificatif",
+    "historique": "Versions précédentes ({n})",
+    "version": "Version {n}",
+    "deposeLe": "déposé le {date}",
+    "verifieLe": "Décision de la section le {date}",
+    "voir": "Voir le justificatif",
+    "copiePdf": "Télécharger la copie PDF",
+    "motif": "Motif",
+    "statuts": {
+      "DEPOSE": "À vérifier",
+      "VERIFIE": "Vérifié",
+      "NON_CONFORME": "Non conforme"
+    },
+    "introSection": "Bordereaux déposés par les étudiants de vos sections. Ouvrez le justificatif, puis marquez-le vérifié ou non conforme (motif obligatoire). Rien n'est validé automatiquement.",
+    "tous": "Tous",
+    "aucunSection": "Aucun bordereau ne correspond à ces critères.",
+    "filtres": {
+      "promotion": "Promotion",
+      "etat": "État",
+      "recherche": "Étudiant",
+      "rechercheAide": "Nom, e-mail ou matricule",
+      "appliquer": "Filtrer"
+    },
+    "marquerVerifie": "Marquer vérifié",
+    "verifieOk": "Bordereau marqué vérifié ; l'étudiant est averti.",
+    "declarerNonConforme": "Déclarer non conforme",
+    "confirmerNonConforme": "Confirmer : non conforme",
+    "nonConformeOk": "Bordereau déclaré non conforme ; l'étudiant est averti et peut déposer un nouveau justificatif.",
+    "nonConformeAide": "L'étudiant verra le motif et pourra déposer un nouveau justificatif. L'ancienne version reste conservée.",
+    "precision": "Précision (facultative, obligatoire pour « Autre motif »)",
+    "motifs": {
+      "illisible": "Justificatif illisible",
+      "date_absente": "Date de paiement absente ou différente",
+      "mauvais_type": "Ne correspond pas au type de frais",
+      "montant_incoherent": "Montant incohérent",
+      "doublon": "Bordereau déjà déposé",
+      "autre": "Autre motif"
+    },
+    "depot": {
+      "photo": "Prendre une photo",
+      "importer": "Importer un fichier",
+      "preparation": "Préparation de l'image…",
+      "apercu": "Aperçu du justificatif",
+      "sourcePhoto": "photo prise dans l'application",
+      "sourceImport": "fichier importé",
+      "formats": "Photo (JPEG, PNG) ou PDF, 4 Mo au plus. Les photos sont automatiquement allégées avant l'envoi.",
+      "type": "Type de frais",
+      "choisir": "— Choisir —",
+      "libelleAutre": "Précisez les frais",
+      "date": "Date de paiement",
+      "reference": "Référence (facultatif)",
+      "montant": "Montant (facultatif)",
+      "montantExemple": "ex. 150 USD",
+      "banque": "Banque (facultatif)",
+      "bouton": "Déposer le bordereau",
+      "boutonRemplacer": "Déposer ce nouveau justificatif",
+      "depose": "Bordereau déposé : la section va le vérifier.",
+      "remplace": "Nouveau justificatif déposé ; l'ancien reste dans l'historique.",
+      "lireAuto": "Lire automatiquement",
+      "lectureEnCours": "Lecture en cours…",
+      "lectureOk": "Champs proposés par la lecture automatique : vérifiez-les et corrigez-les si besoin avant d'enregistrer.",
+      "lectureVide": "Aucune information n'a pu être lue sur cette photo : remplissez les champs vous-même."
+    },
+    "champ": {
+      "date": "Date de paiement",
+      "reference": "Référence",
+      "montant": "Montant",
+      "banque": "Banque"
+    },
+    "traceCorrigee": "Lecture automatique utilisée ; champs corrigés par l'étudiant : {champs}.",
+    "traceIdentique": "Lecture automatique utilisée ; aucun champ corrigé par l'étudiant."
   }
 }

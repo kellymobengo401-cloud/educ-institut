@@ -15,7 +15,7 @@ const FAIT: Record<string, string> = { APPROUVE: "approuver", CORRECTION_DEMANDE
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/demandes/[id]">) {
   const { id } = await params;
-  const { locale, session } = await pageEspace(params, ["section"] as const);
+  const { locale, session } = await pageEspace(params, ["section"] as const, "COMPTES");
   const d = await detailDemande(session.gerees, id);
   if (!d) notFound();
   const { r, envoi, acteurs } = d;

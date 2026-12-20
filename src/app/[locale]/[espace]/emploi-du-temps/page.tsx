@@ -16,7 +16,7 @@ import { publicationsVisibles } from "@/lib/publications/lecture";
  * Rien n'est inventé : sans créneau saisi, l'écran le dit.
  */
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/emploi-du-temps">) {
-  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const);
+  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const, "REFERENTIEL");
   const t = await getTranslations("peda");
   const tj = await getTranslations("peda.jours");
   const filtre = espace === "enseignant" ? filtreCoursEnseignant(acteurEnseignant(session)) : espace === "etudiant" ? filtreCoursEtudiant(await acteurEtudiant(session)) : { sectionId: { in: await sectionsPour(session, "REFERENTIEL") } };

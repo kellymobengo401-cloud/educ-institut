@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { activerCompte, authentifier, definirMotDePasse, ouvrirChangementObligatoire, renvoyerLien } from "@/lib/comptes/activation";
+import { activerCompte, authentifier, definirMotDePasse, demanderReinitialisation, ouvrirChangementObligatoire, reinitialiserMotDePasse, renvoyerLien } from "@/lib/comptes/activation";
 import { ErreurMetier } from "@/lib/comptes/commun";
 import { corrigerDemande, deposerDemande } from "@/lib/comptes/demandes";
 import { demanderRenouvellement } from "@/lib/comptes/renouvellement";
@@ -87,6 +87,28 @@ export async function actionNouveauLien(_p: EtatFormulaire, fd: FormData): Promi
   await envoyerMaintenant(r.envois);
   // Réponse identique, qu'un compte existe ou non (aucune information divulguée).
   return { info: "nouveau_lien", valeurs: { email: texte(fd, "email") } };
+}
+
+/** « Mot de passe oublié » : réponse identique, qu'un compte existe ou non. */
+export async function actionDemanderReinitialisation(_p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
+  const r = await demanderReinitialisation(texte(fd, "email"), await adresseIp());
+  await envoyerMaintenant(r.envois);
+  return { info: "reinit_envoye", valeurs: { email: texte(fd, "email") } };
+}
+
+/** Nouveau mot de passe depuis le lien reçu par e-mail ; l'espace s'ouvre ensuite. */
+export async function actionReinitialiser(locale: string, jeton: string, _p: EtatFormulaire, fd: FormData): Promise<EtatFormulaire> {
+  if (texte(fd, "nouveau") !== texte(fd, "confirmation")) return { champs: { confirmation: "mdp_differents" } };
+  let utilisateurId: string;
+  try {
+    ({ utilisateurId } = await reinitialiserMotDePasse(jeton, texte(fd, "nouveau")));
+  } catch (e) {
+    if (e instanceof ErreurMetier && e.code.startsWith("mdp_")) return { champs: { nouveau: e.code } };
+    return versEtat(e);
+  }
+  await ouvrirSession(utilisateurId);
+  const s = await lireSession();
+  redirect(`/${langue(locale)}${s ? destination(s) : "/connexion"}`);
 }
 
 /** Changement obligatoire du mot de passe temporaire (comptes d'administration installés). */

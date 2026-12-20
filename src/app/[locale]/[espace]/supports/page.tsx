@@ -14,7 +14,7 @@ import { coursEnseignant, supportsEtudiant } from "@/lib/pedagogie/lecture";
 const ACCEPT = EXTENSIONS_ACCEPTEES.map((e) => `.${e}`).join(",");
 
 export default async function Page({ params, searchParams }: PageProps<"/[locale]/[espace]/supports">) {
-  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const);
+  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const, "SUPPORTS");
   const t = await getTranslations("peda");
   const sp = await searchParams;
   const max = env().FICHIER_MAX_MO;

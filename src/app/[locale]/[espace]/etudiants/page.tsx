@@ -8,7 +8,7 @@ import { listeMembres } from "@/lib/comptes/vues";
 import { dateCourte, tonStatut } from "@/lib/format";
 
 export default async function Page({ params, searchParams }: PageProps<"/[locale]/[espace]/etudiants">) {
-  const { locale, session, espace } = await pageEspace(params, ["section", "enseignant"] as const);
+  const { locale, session, espace } = await pageEspace(params, ["section", "enseignant"] as const, "COMPTES");
   if (espace === "enseignant") return <ListeEtudiantsEnseignant session={session} cours={String((await searchParams).cours ?? "")} />;
   const [t, tn, lignes] = await Promise.all([getTranslations("gestion"), getTranslations("navItems"), listeMembres(session.gerees, "ETUDIANT")]);
   return (

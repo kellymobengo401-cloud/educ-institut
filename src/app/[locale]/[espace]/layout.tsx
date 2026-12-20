@@ -11,6 +11,7 @@ import { NotificationsBell } from "@/components/shell/NotificationsBell";
 import { Icon } from "@/components/ui/Icon";
 import { Link } from "@/i18n/navigation";
 import { NAVIGATION, isSpace } from "@/config/navigation";
+import { groupesDelegue } from "@/lib/comptes/delegues";
 import { exigerEspace } from "@/lib/auth/session";
 import { nomComplet } from "@/lib/comptes/commun";
 import { dateHeure } from "@/lib/format";
@@ -38,11 +39,17 @@ export default async function SpaceLayout({ children, params }: LayoutProps<"/[l
     lien: n.lien?.startsWith("/annonces") ? `/${espace}${n.lien}` : n.lien,
   }));
 
+  // Délégué de section : seulement les rubriques des groupes accordés (jamais celles du responsable).
+  const groupes = u.role === "SECTION_DELEGUE" ? await groupesDelegue(u.id, session.acces.sections) : null;
+  const menu = NAVIGATION[espace]
+    .map((g) => ({ ...g, items: g.items.filter((i) => !groupes || (!i.responsable && (!i.groupe || groupes.includes(i.groupe)))) }))
+    .filter((g) => g.items.length);
+
   const sidebar = (
     <>
       <div className="sidebar__space"><strong>{t(`spaces.${espace}.label`)}</strong>{sousTitre}</div>
       <nav className="nav">
-        {NAVIGATION[espace].map((group) => (
+        {menu.map((group) => (
           <div key={group.group} style={{ display: "contents" }}>
             <div className="nav__label">{t(`navGroups.${group.group}`)}</div>
             {group.items.map((item) => (

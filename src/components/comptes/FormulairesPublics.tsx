@@ -184,8 +184,22 @@ export function FormNouveauLien({ action }: { action: Action }) {
   );
 }
 
+/** « Mot de passe oublié » : demande du lien. */
+export function FormMotDePasseOublie({ action }: { action: Action }) {
+  const t = useTranslations("compte");
+  const [etat, envoyer] = useActionState(action, INITIAL);
+  return (
+    <form action={envoyer} className="form-stack" noValidate>
+      <ErreurFormulaire etat={etat} />
+      {etat.info && <Alerte type="info">{t("oublie.envoye")}</Alerte>}
+      <Champ nom="email" label={t("champs.email")} type="email" requis autoComplete="email" etat={etat} />
+      <BoutonEnvoi>{t("oublie.bouton")}</BoutonEnvoi>
+    </form>
+  );
+}
+
 /** Changement obligatoire du mot de passe temporaire (comptes d'administration). */
-export function FormMotDePasse({ action }: { action: Action }) {
+export function FormMotDePasse({ action, bouton }: { action: Action; bouton?: string }) {
   const t = useTranslations("compte.motDePasse");
   const [etat, envoyer] = useActionState(action, INITIAL);
   return (
@@ -193,7 +207,7 @@ export function FormMotDePasse({ action }: { action: Action }) {
       <ErreurFormulaire etat={etat} />
       <Champ nom="nouveau" label={t("nouveau")} type="password" requis autoComplete="new-password" aide={t("regles")} etat={etat} />
       <Champ nom="confirmation" label={t("confirmation")} type="password" requis autoComplete="new-password" etat={etat} />
-      <BoutonEnvoi>{t("bouton")}</BoutonEnvoi>
+      <BoutonEnvoi>{bouton ?? t("bouton")}</BoutonEnvoi>
     </form>
   );
 }

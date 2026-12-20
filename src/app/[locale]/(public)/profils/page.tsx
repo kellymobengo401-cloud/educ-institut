@@ -33,9 +33,9 @@ export default async function ProfilesPage({ params }: PageProps<"/[locale]/prof
           <p>{t("subtitle")}</p>
         </div>
         <div className="profiles">
-          {profiles.map((p) => (
+          {profiles.map((p, i) => (
             <article className="card profile-card" key={p.key}>
-              <Image className="profile-card__photo" src={p.photo} alt={t(`${p.key}.alt`)} width={900} height={675} sizes="(max-width: 760px) 120px, 380px" />
+              <Image className="profile-card__photo" src={p.photo} alt={t(`${p.key}.alt`)} width={900} height={675} sizes="(max-width: 760px) 120px, 380px" loading={i < 4 ? "eager" : "lazy"} />
               <div className="profile-card__body">
                 <div className="profile-card__ico"><Icon as={p.icon} /></div>
                 <h2>{t(`${p.key}.title`)}</h2>

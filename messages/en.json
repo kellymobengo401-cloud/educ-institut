@@ -237,7 +237,8 @@
     "activate": "Activate my account",
     "password": "Create my password",
     "correct": "Correct my request",
-    "renew": "Renew my access"
+    "renew": "Renew my access",
+    "forgotten": "Forgotten password"
   },
   "erreurs": {
     "requis": "This field is required.",
@@ -247,7 +248,7 @@
     "section_requise": "Choose your section.",
     "promotion_requise": "Choose your class year.",
     "sections_requises": "Choose at least one section.",
-    "motif_requis": "Give a reason (at least 3 characters).",
+    "motif_requis": "Choose a reason (and give details for “Other reason”).",
     "email_utilise": "A request or an account already exists with this address. Use “Track my request” or sign in.",
     "matricule_utilise": "This student number is already linked to an account. Contact your section.",
     "section_invalide": "Invalid section.",
@@ -327,7 +328,15 @@
     "ia_document_refuse": "The AI could not read the document (too long, protected or unreadable).",
     "ia_sans_resultat": "The AI suggested no usable question. Try again with other instructions.",
     "mdp_actuel_incorrect": "Current password is incorrect.",
-    "mdp_identique": "The new password must be different from the current one."
+    "mdp_identique": "The new password must be different from the current one.",
+    "groupes_requis": "Tick at least one right.",
+    "date_future": "The payment date cannot be in the future.",
+    "bordereau_verifie": "This slip has already been checked and can no longer be replaced.",
+    "type_frais_invalide": "Choose a fee type.",
+    "libelle_autre_requis": "Specify which fee this is.",
+    "deja_verifie": "This slip has already been processed.",
+    "annee_absente": "No active academic year.",
+    "lecture_impossible": "Automatic reading is not possible for this file: please fill in the fields yourself."
   },
   "compte": {
     "champs": {
@@ -357,7 +366,8 @@
       "codeRecu": "Activation link expired?",
       "activer": "Get a new link",
       "suivre": "Track my request",
-      "invalide": "Incorrect email or password, or account not activated yet."
+      "invalide": "Incorrect email or password, or account not activated yet.",
+      "oublie": "Forgot your password?"
     },
     "inscription": {
       "introEtudiant": "Your request is sent to your section. As soon as it is approved, you receive an e-mail with a link to activate your account.",
@@ -433,7 +443,16 @@
       "bouton": "Request renewal",
       "envoye": "Your renewal request has been sent.",
       "connexionRequise": "Sign in to renew your access.",
-      "aucunEspace": "Your access is not open at the moment: it has expired or is awaiting a decision. Your data is kept."
+      "aucunEspace": "Your access is not open at the moment: it has expired or is awaiting a decision. Your data is kept.",
+      "delegueRetire": "Your delegate access has been removed by the section head. Your history is kept; contact your section head if you think this is a mistake."
+    },
+    "oublie": {
+      "intro": "Enter your account's email address: you will receive a link to choose a new password (valid for 30 minutes).",
+      "bouton": "Send me the link",
+      "envoye": "If an active account matches this address, an email has just been sent to it. Check your spam folder too.",
+      "introNouveau": "Hello {prenom}, choose your new password. Your other sessions will be signed out.",
+      "enregistrer": "Save and open my space",
+      "lienInvalide": "This link is no longer valid (already used or expired after 30 minutes). Request a new one below."
     }
   },
   "gestion": {
@@ -579,6 +598,46 @@
     },
     "journal": {
       "intro": "The last 200 recorded actions."
+    },
+    "delegues": {
+      "intro": "Delegate part of your sections' management: each delegate has their own account and only the rights you tick. You can change or remove them at any time.",
+      "nouveau": "New delegate",
+      "creer": "Create the delegate and send the activation link",
+      "cree": "Delegate created: an activation link has been sent to their email address.",
+      "droits": "Rights granted",
+      "activationNote": "The delegate receives an activation link (48 h) and chooses their own password. The audit log and this screen stay reserved to the section head.",
+      "aucun": "No delegates yet.",
+      "activationAttente": "Activation pending",
+      "enregistrerDroits": "Save rights",
+      "droitsEnregistres": "Rights saved.",
+      "retirer": "Remove all rights",
+      "retire": "Delegate access removed.",
+      "confirmerRetrait": "Remove all rights from this delegate? Their access to the section will be suspended (history is kept).",
+      "champs": {
+        "nom": "Last name",
+        "postnom": "Middle name (optional)",
+        "prenom": "First name",
+        "email": "Email address",
+        "telephone": "Phone (optional)",
+        "langue": "Language",
+        "section": "Section"
+      },
+      "groupes": {
+        "COMPTES": "Accounts",
+        "REFERENTIEL": "Course organisation",
+        "NOTES": "Grade approval",
+        "SUPPORTS": "Course materials",
+        "PUBLICATIONS": "Announcements",
+        "BORDEREAUX": "Payment slips"
+      },
+      "aides": {
+        "COMPTES": "Registration requests, new accounts, student and teacher lists, undelivered emails.",
+        "REFERENTIEL": "Classes, subjects, courses, teacher assignments and timetable.",
+        "NOTES": "Approve or return grades, rule on corrections.",
+        "SUPPORTS": "View materials posted by teachers.",
+        "PUBLICATIONS": "Write and publish section announcements (Secretariat approval process).",
+        "BORDEREAUX": "Check payment slips submitted by students."
+      }
     }
   },
   "notifications": {
@@ -602,7 +661,9 @@
     "information_cours": "Course update in {cours}: “{titre}”.",
     "notes_soumises": "Grades awaiting approval: {evaluation} ({cours}).",
     "rectification_demandee": "Grade correction request: {evaluation} ({cours}).",
-    "renouvellement_proche": "Your affiliation with {section} expires on {echeance} (in {jours} days): please renew it."
+    "renouvellement_proche": "Your affiliation with {section} expires on {echeance} (in {jours} days): please renew it.",
+    "bordereau_verifie": "Your payment slip “{type}” has been checked by your section.",
+    "bordereau_non_conforme": "Your payment slip “{type}” is not compliant. See the reason and submit a new proof."
   },
   "publications": {
     "statuts": {
@@ -1217,5 +1278,83 @@
       "moyenneOfficielle": "Average of official grades",
       "note": "Averages converted to a 20-point scale, for information only: only grades approved by the section are official."
     }
+  },
+  "bordereaux": {
+    "introEtudiant": "Submit a photo or PDF of your payment slips here. Your section checks them and you are notified of the result.",
+    "acces": "No payment is made in EDUC_INSTITUT: pay at the bank, then submit the proof. The status of a slip never blocks your access to the platform.",
+    "nouveau": "Submit a payment slip",
+    "aucunEtudiant": "You have not submitted any payment slip yet.",
+    "remplacer": "Replace the proof",
+    "remplacerNonConforme": "Submit a new proof",
+    "historique": "Previous versions ({n})",
+    "version": "Version {n}",
+    "deposeLe": "submitted on {date}",
+    "verifieLe": "Section decision on {date}",
+    "voir": "View the proof",
+    "copiePdf": "Download PDF copy",
+    "motif": "Reason",
+    "statuts": {
+      "DEPOSE": "To check",
+      "VERIFIE": "Checked",
+      "NON_CONFORME": "Not compliant"
+    },
+    "introSection": "Payment slips submitted by students of your sections. Open the proof, then mark it checked or not compliant (reason required). Nothing is approved automatically.",
+    "tous": "All",
+    "aucunSection": "No payment slip matches these criteria.",
+    "filtres": {
+      "promotion": "Class",
+      "etat": "Status",
+      "recherche": "Student",
+      "rechercheAide": "Name, email or student ID",
+      "appliquer": "Filter"
+    },
+    "marquerVerifie": "Mark as checked",
+    "verifieOk": "Slip marked as checked; the student has been notified.",
+    "declarerNonConforme": "Mark as not compliant",
+    "confirmerNonConforme": "Confirm: not compliant",
+    "nonConformeOk": "Slip marked as not compliant; the student has been notified and can submit a new proof.",
+    "nonConformeAide": "The student will see the reason and can submit a new proof. The previous version is kept.",
+    "precision": "Details (optional, required for “Other reason”)",
+    "motifs": {
+      "illisible": "Unreadable proof",
+      "date_absente": "Payment date missing or different",
+      "mauvais_type": "Does not match the fee type",
+      "montant_incoherent": "Inconsistent amount",
+      "doublon": "Slip already submitted",
+      "autre": "Other reason"
+    },
+    "depot": {
+      "photo": "Take a photo",
+      "importer": "Upload a file",
+      "preparation": "Preparing the image…",
+      "apercu": "Proof preview",
+      "sourcePhoto": "photo taken in the app",
+      "sourceImport": "uploaded file",
+      "formats": "Photo (JPEG, PNG) or PDF, 4 MB max. Photos are automatically reduced before sending.",
+      "type": "Fee type",
+      "choisir": "— Choose —",
+      "libelleAutre": "Specify the fee",
+      "date": "Payment date",
+      "reference": "Reference (optional)",
+      "montant": "Amount (optional)",
+      "montantExemple": "e.g. 150 USD",
+      "banque": "Bank (optional)",
+      "bouton": "Submit the slip",
+      "boutonRemplacer": "Submit this new proof",
+      "depose": "Slip submitted: your section will check it.",
+      "remplace": "New proof submitted; the previous one stays in the history.",
+      "lireAuto": "Read automatically",
+      "lectureEnCours": "Reading…",
+      "lectureOk": "Fields suggested by automatic reading: check and correct them if needed before saving.",
+      "lectureVide": "No information could be read from this photo: please fill in the fields yourself."
+    },
+    "champ": {
+      "date": "Payment date",
+      "reference": "Reference",
+      "montant": "Amount",
+      "banque": "Bank"
+    },
+    "traceCorrigee": "Automatic reading used; fields corrected by the student: {champs}.",
+    "traceIdentique": "Automatic reading used; no field corrected by the student."
   }
 }

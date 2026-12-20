@@ -4,7 +4,8 @@ import { env } from "@/lib/env";
 import { empreinteJeton, jetonAleatoire } from "@/lib/securite/crypto";
 import { compter, derniere, enregistrer, HEURE, JOUR } from "@/lib/securite/limites";
 import { hacherMotDePasse, verifierMotDePasse, verifierPolitique } from "@/lib/securite/mot-de-passe";
-import { ErreurMetier, emettreLienActivation, journal } from "./commun";
+import { ErreurMetier, emettreLienActivation, journal, nomComplet } from "./commun";
+import { enfiler } from "@/lib/email/file-envoi";
 import { ajouterMois, debutNouvellePeriode } from "./regles";
 
 /** Durée du jeton de changement obligatoire (comptes d'administration, après connexion). */
@@ -21,7 +22,7 @@ async function approbationEnAttente(u: { id: string; role: string; statut: strin
 }
 
 /** Jeton utilisable ? (objet attendu, jamais utilisé, non expiré) */
-async function lireJeton(jeton: string, objet: "ACTIVATION_COMPTE" | "CREATION_MOT_DE_PASSE", maintenant: Date) {
+async function lireJeton(jeton: string, objet: "ACTIVATION_COMPTE" | "CREATION_MOT_DE_PASSE" | "REINITIALISATION_MOT_DE_PASSE", maintenant: Date) {
   if (!/^[A-Za-z0-9_-]{20,128}$/.test(jeton)) return null;
   const j = await db.jetonUtilisateur.findUnique({ where: { jetonHash: empreinteJeton(jeton) }, include: { utilisateur: true } });
   if (!j || j.objet !== objet || j.utiliseLe || j.expireLe <= maintenant) return null;
@@ -77,7 +78,7 @@ async function enregistrerMotDePasse(
     // Usage unique, même en cas de double clic : un seul traitement peut consommer le jeton.
     const pris = await tx.jetonUtilisateur.updateMany({ where: { id: jetonId, utiliseLe: null, expireLe: { gt: maintenant } }, data: { utiliseLe: maintenant } });
     if (pris.count !== 1) throw new ErreurMetier(action === "COMPTE_ACTIVE" ? "lien_activation_invalide" : "lien_invalide");
-    await tx.jetonUtilisateur.updateMany({ where: { utilisateurId: u.id, objet: { in: ["ACTIVATION_COMPTE", "CREATION_MOT_DE_PASSE"] }, utiliseLe: null }, data: { utiliseLe: maintenant } });
+    await tx.jetonUtilisateur.updateMany({ where: { utilisateurId: u.id, objet: { in: ["ACTIVATION_COMPTE", "CREATION_MOT_DE_PASSE", "REINITIALISATION_MOT_DE_PASSE"] }, utiliseLe: null }, data: { utiliseLe: maintenant } });
     await tx.utilisateur.update({ where: { id: u.id }, data: { motDePasseHash: empreinte, motDePasseTemporaire: false, statut: "ACTIF", activeLe: u.activeLe ?? maintenant } });
 
     const approuves = await tx.rattachementSection.findMany({ where: { utilisateurId: u.id, statut: "APPROUVE" } });
@@ -141,6 +142,54 @@ export async function ouvrirChangementObligatoire(utilisateurId: string, mainten
     await journal(tx, { acteurId: utilisateurId, action: "CHANGEMENT_MOT_DE_PASSE_EXIGE", entite: "Utilisateur", entiteId: utilisateurId });
     return jeton;
   });
+}
+
+/** Durée du lien « Mot de passe oublié » (annoncée dans l'e-mail). */
+const JETON_REINIT_MINUTES = 30;
+
+/**
+ * « Mot de passe oublié » : lien à usage unique (30 min) envoyé UNIQUEMENT à l'adresse du compte,
+ * pour un compte ACTIF. Mêmes limites que le renvoi du lien d'activation. Réponse identique
+ * qu'un compte existe ou non (aucune information divulguée).
+ */
+export async function demanderReinitialisation(email: string, ip: string, maintenant = new Date()): Promise<{ envois: string[] }> {
+  const e = env();
+  const cleIp = `reinit:ip:${ip}`;
+  if ((await compter(cleIp, HEURE, db, maintenant)) >= 10) return { envois: [] };
+  await enregistrer(cleIp, db, maintenant);
+  const u = await db.utilisateur.findUnique({ where: { email: email.trim().toLowerCase() } });
+  if (!u || u.statut !== "ACTIF") return { envois: [] };
+  const cle = `reinit:utilisateur:${u.id}`;
+  const dernier = await derniere(cle);
+  if (dernier && maintenant.getTime() - dernier.getTime() < e.CODE_RESEND_COOLDOWN_SECONDS * 1000) return { envois: [] };
+  if ((await compter(cle, HEURE, db, maintenant)) >= e.CODE_RESEND_PER_HOUR) return { envois: [] };
+  if ((await compter(cle, JOUR, db, maintenant)) >= e.CODE_RESEND_PER_DAY) return { envois: [] };
+  return db.$transaction(async (tx) => {
+    await enregistrer(cle, tx, maintenant);
+    await tx.jetonUtilisateur.updateMany({ where: { utilisateurId: u.id, objet: "REINITIALISATION_MOT_DE_PASSE", utiliseLe: null }, data: { utiliseLe: maintenant } });
+    const jeton = jetonAleatoire();
+    const j = await tx.jetonUtilisateur.create({ data: { utilisateurId: u.id, objet: "REINITIALISATION_MOT_DE_PASSE", jetonHash: empreinteJeton(jeton), expireLe: new Date(maintenant.getTime() + JETON_REINIT_MINUTES * 60_000), creeLe: maintenant } });
+    const langue = u.langue === "en" ? "en" : "fr";
+    const envoi = await enfiler(tx, {
+      parametres: { modele: "REINITIALISATION_MOT_DE_PASSE", nom: u.prenom, lien: `${e.APP_URL}/${langue}/mot-de-passe-oublie?jeton=${jeton}` },
+      destinataire: u.email, nomDestinataire: nomComplet(u), langue: u.langue, utilisateurId: u.id, sectionId: null, cleUnicite: `reinit:${j.id}`,
+    });
+    await journal(tx, { acteurId: u.id, action: "REINITIALISATION_DEMANDEE", entite: "Utilisateur", entiteId: u.id });
+    return { envois: [envoi] };
+  });
+}
+
+/** Lien « Mot de passe oublié » encore valable ? (la consultation ne le consomme pas) */
+export async function lireJetonReinitialisation(jeton: string, maintenant = new Date()) {
+  const j = await lireJeton(jeton, "REINITIALISATION_MOT_DE_PASSE", maintenant);
+  return j ? { prenom: j.utilisateur.prenom } : null;
+}
+
+/** Nouveau mot de passe choisi depuis le lien : toutes les sessions ouvertes sont fermées. */
+export async function reinitialiserMotDePasse(jeton: string, nouveau: string, maintenant = new Date()): Promise<{ utilisateurId: string }> {
+  const j = await lireJeton(jeton, "REINITIALISATION_MOT_DE_PASSE", maintenant);
+  if (!j || j.utilisateur.statut !== "ACTIF") throw new ErreurMetier("lien_invalide");
+  return enregistrerMotDePasse(j.id, j.utilisateur, nouveau, maintenant, "MOT_DE_PASSE_REINITIALISE");
 }
 
 /** Connexion par e-mail et mot de passe, avec limites anti-devinette (par IP et par compte). */

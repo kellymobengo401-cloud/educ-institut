@@ -12,7 +12,7 @@ import { activitesEnseignant, coursEnseignant, feuillesEnseignant, noms } from "
 import { notesOfficielles } from "@/lib/pedagogie/notes";
 
 export default async function Page({ params, searchParams }: PageProps<"/[locale]/[espace]/notes">) {
-  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const);
+  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const, "NOTES");
   const t = await getTranslations("peda");
   const sp = await searchParams;
 

@@ -13,7 +13,7 @@ import { acteurEnseignant, exigerCoursEnseignant, sectionsPour } from "@/lib/ped
 import { etudiantsDuCours, noms } from "@/lib/pedagogie/lecture";
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/notes/[id]">) {
-  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant"] as const);
+  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant"] as const, "NOTES");
   const { id } = await params;
   const t = await getTranslations("peda");
   const f = await db.feuilleNotes.findUnique({

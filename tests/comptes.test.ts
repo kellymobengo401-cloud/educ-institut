@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { boiteMemoire } from "@/lib/email/transport";
 import { envoyerMaintenant } from "@/lib/email/file-envoi";
-import { activerCompte, authentifier, lireLienActivation, renvoyerLien } from "@/lib/comptes/activation";
+import { activerCompte, authentifier, demanderReinitialisation, lireJetonReinitialisation, lireLienActivation, reinitialiserMotDePasse, renvoyerLien } from "@/lib/comptes/activation";
 import { ErreurMetier, sectionsGerees, type Acteur } from "@/lib/comptes/commun";
 import { approuver, demanderCorrection, rejeter } from "@/lib/comptes/decisions";
 import { creerCompteGestion, deposerDemande } from "@/lib/comptes/demandes";
@@ -283,5 +283,31 @@ describe("circuit des comptes (activation par lien)", () => {
     expect(await acces(d.utilisateurId, apres)).toMatchObject({ espace: "etudiant" });
     expect((await authentifier("etudiant@exemple.cd", MDP, IP, apres)).ok).toBe(true); // même mot de passe
     expect(await db.decisionRattachement.count({ where: { rattachementId: r.id, decision: "EXPIRE" } })).toBe(1);
+  });
+
+  it("mot de passe oublié : lien de 30 min à usage unique, sessions fermées, aucune information divulguée", async () => {
+    const iage = await section("IAGE");
+    const resp = await responsable(iage.id, "resp.oubli@exemple.cd");
+    await db.session.create({ data: { utilisateurId: resp.id, jetonHash: "x".repeat(64), expireLe: new Date(T0.getTime() + J), creeLe: T0 } });
+    const avant = boiteMemoire.length;
+    // Adresse inconnue : même réponse, aucun e-mail.
+    expect((await demanderReinitialisation("inconnu@exemple.cd", IP, T0)).envois).toHaveLength(0);
+    const r = await demanderReinitialisation("RESP.oubli@exemple.cd ", IP, T0);
+    await envoyerMaintenant(r.envois, T0);
+    expect(boiteMemoire.length).toBe(avant + 1);
+    const mail = boiteMemoire.at(-1)!;
+    expect(mail.a).toBe("resp.oubli@exemple.cd");
+    const jeton = mail.texte.match(/\/mot-de-passe-oublie\?jeton=([A-Za-z0-9_-]+)/)![1];
+    expect(await lireJetonReinitialisation(jeton, T0)).toEqual({ prenom: "Test" });
+    // Délai de 60 s entre deux demandes.
+    expect((await demanderReinitialisation("resp.oubli@exemple.cd", IP, new Date(T0.getTime() + 10_000))).envois).toHaveLength(0);
+    // Expiré après 30 minutes.
+    await expect(reinitialiserMotDePasse(jeton, "Nouveau-Fleuve-77", new Date(T0.getTime() + 31 * 60_000))).rejects.toThrow("lien_invalide");
+    await reinitialiserMotDePasse(jeton, "Nouveau-Fleuve-77", new Date(T0.getTime() + 5 * 60_000));
+    await expect(reinitialiserMotDePasse(jeton, "Autre-Fleuve-78", new Date(T0.getTime() + 6 * 60_000))).rejects.toThrow("lien_invalide");
+    expect((await authentifier("resp.oubli@exemple.cd", MDP, IP, T0)).ok).toBe(false);
+    expect((await authentifier("resp.oubli@exemple.cd", "Nouveau-Fleuve-77", IP, T0)).ok).toBe(true);
+    expect(await db.session.count({ where: { utilisateurId: resp.id } })).toBe(0);
+    expect(await db.journalAudit.count({ where: { action: "MOT_DE_PASSE_REINITIALISE", acteurId: resp.id } })).toBe(1);
   });
 });

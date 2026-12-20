@@ -6,6 +6,7 @@ import { VuePublication } from "@/components/publications/VuePublication";
 import { EnTete } from "@/components/ui/EnTete";
 import { Link } from "@/i18n/navigation";
 import { pageEspace } from "@/lib/auth/page";
+import { sectionsPour } from "@/lib/pedagogie/acces";
 import { db } from "@/lib/db";
 import { etapesPossibles, modifiable } from "@/lib/publications/etapes";
 import { detailPublication } from "@/lib/publications/lecture";
@@ -14,11 +15,11 @@ import { sectionsOuvertes } from "@/lib/comptes/referentiel";
 /** Publication de l'organisme connecté : Section (les siennes) ou Secrétariat (ses annonces). */
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/publications/[id]">) {
   const { id } = await params;
-  const { locale, espace, session } = await pageEspace(params, ["section", "secretariat"] as const);
+  const { locale, espace, session } = await pageEspace(params, ["section", "secretariat"] as const, "PUBLICATIONS");
   const d = await detailPublication(id);
   if (!d) notFound();
   const { p } = d;
-  const autorise = espace === "section" ? p.origine === "SECTION" && !!p.sectionId && session.gerees.includes(p.sectionId) : p.origine === "SECRETARIAT";
+  const autorise = espace === "section" ? p.origine === "SECTION" && !!p.sectionId && (await sectionsPour(session, "PUBLICATIONS")).includes(p.sectionId) : p.origine === "SECRETARIAT";
   if (!autorise) notFound();
   const t = await getTranslations("publications");
   const [sections, promotions] = await Promise.all([

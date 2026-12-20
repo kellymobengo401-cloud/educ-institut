@@ -5,6 +5,7 @@ import { z } from "zod";
 import { lireSession, type SessionLue } from "@/lib/auth/session";
 import { ErreurMetier } from "@/lib/comptes/commun";
 import { db } from "@/lib/db";
+import { sectionsPour } from "@/lib/pedagogie/acces";
 import { ciblage, contenuPublication, creerPublication, deciderPublication, modifierPublication, programmer, publier, retirer, soumettre, type ActeurPublication, type DecisionSecretariat } from "@/lib/publications/circuit";
 import { versEtat, type EtatFormulaire } from "./formulaires";
 
@@ -13,7 +14,8 @@ const texte = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 async function acteur(): Promise<{ s: SessionLue; a: ActeurPublication }> {
   const s = await lireSession();
   if (!s || (s.acces.espace !== "section" && s.acces.espace !== "secretariat")) throw new ErreurMetier("non_autorise");
-  return { s, a: { id: s.utilisateur.id, espace: s.acces.espace, sectionsGerees: s.gerees } };
+  const sectionsGerees = s.acces.espace === "section" ? await sectionsPour(s, "PUBLICATIONS") : s.gerees;
+  return { s, a: { id: s.utilisateur.id, espace: s.acces.espace, sectionsGerees } };
 }
 
 /** Heure saisie à Kinshasa (UTC+1, sans heure d'été) → instant UTC. */

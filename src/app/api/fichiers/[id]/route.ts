@@ -1,12 +1,14 @@
 import { db } from "@/lib/db";
 import { lireSession } from "@/lib/auth/session";
 import { sectionsPour } from "@/lib/pedagogie/acces";
+import { bordereauDuFichier } from "@/lib/bordereaux";
 
 /**
  * Téléchargement d'un fichier pédagogique, APRÈS contrôle des droits :
  * - étudiant : support NON archivé d'un cours de sa promotion (année active, rattachement actif) ;
  * - enseignant : support d'un cours qui lui est attribué dans une section active ;
- * - section : support d'une section administrée (groupe SUPPORTS).
+ * - section : support d'une section administrée (groupe SUPPORTS) ;
+ * - bordereau : l'étudiant qui l'a déposé, ou la Section (groupe BORDEREAUX), quel que soit l'état (D35, P2).
  * Réponse 404 dans tous les autres cas (aucune information sur l'existence du fichier).
  */
 export async function GET(_req: Request, ctx: RouteContext<"/api/fichiers/[id]">) {
@@ -27,6 +29,11 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/fichiers/[id]">
     } else if (s.acces.espace === "section") {
       autorise ||= (await sectionsPour(s, "SUPPORTS")).includes(c.sectionId);
     }
+  }
+  if (!autorise && !supports.length) {
+    const b = (await bordereauDuFichier(id))?.bordereau;
+    if (b && s.acces.espace === "etudiant") autorise = b.etudiantId === u.id;
+    else if (b && s.acces.espace === "section") autorise = (await sectionsPour(s, "BORDEREAUX")).includes(b.sectionId);
   }
   if (!autorise) return refus;
   const f = await db.fichier.findUnique({ where: { id }, include: { contenu: true } });

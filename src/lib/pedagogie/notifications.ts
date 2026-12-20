@@ -12,11 +12,12 @@ export const CATEGORIES_NOTIFICATION = {
   rectification_decidee: "notes", support_publie: "cours", activite_publiee: "evaluations",
   resultats_publies: "evaluations", information_cours: "cours", notes_soumises: "notes",
   rectification_demandee: "notes", renouvellement_proche: "comptes",
+  bordereau_verifie: "comptes", bordereau_non_conforme: "comptes",
 } as const;
 export type TypeNotification = keyof typeof CATEGORIES_NOTIFICATION;
 export const CATEGORIES = ["cours", "evaluations", "notes", "comptes"] as const;
 /** Ne peuvent pas être désactivées : elles conditionnent l'accès ou une note officielle. */
-export const OBLIGATOIRES: TypeNotification[] = ["notes_retournees", "notes_validees", "renouvellement_proche", "rattachement_valide", "cours_attribue"];
+export const OBLIGATOIRES: TypeNotification[] = ["notes_retournees", "notes_validees", "renouvellement_proche", "rattachement_valide", "cours_attribue", "bordereau_non_conforme"];
 
 export function categoriesDesactivees(prefs: unknown): string[] {
   const d = (prefs as { desactivees?: unknown } | null)?.desactivees;

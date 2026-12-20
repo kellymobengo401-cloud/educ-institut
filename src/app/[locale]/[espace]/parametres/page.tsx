@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { CATEGORIES, categoriesDesactivees } from "@/lib/pedagogie/notifications";
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/parametres">) {
-  const { session } = await pageEspace(params, ["enseignant", "etudiant"] as const);
+  const { session } = await pageEspace(params, ["secretariat", "section", "enseignant", "etudiant"] as const);
   const t = await getTranslations("peda");
   const u = await db.utilisateur.findUniqueOrThrow({ where: { id: session.utilisateur.id }, select: { prefsNotifications: true } });
   const off = categoriesDesactivees(u.prefsNotifications);

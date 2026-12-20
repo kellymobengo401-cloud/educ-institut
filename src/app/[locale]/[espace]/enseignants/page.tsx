@@ -7,7 +7,7 @@ import { listeMembres } from "@/lib/comptes/vues";
 import { dateCourte, tonStatut } from "@/lib/format";
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/enseignants">) {
-  const { locale, session } = await pageEspace(params, ["section"] as const);
+  const { locale, session } = await pageEspace(params, ["section"] as const, "COMPTES");
   const [t, tn, lignes] = await Promise.all([getTranslations("gestion"), getTranslations("navItems"), listeMembres(session.gerees, "ENSEIGNANT")]);
   return (
     <>

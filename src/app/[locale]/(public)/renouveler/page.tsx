@@ -25,6 +25,17 @@ export default async function Page({ params }: PageProps<"/[locale]/renouveler">
       </PageCompte>
     );
   }
+  // Un délégué dont le responsable a retiré tous les droits n'a rien à « renouveler » : message dédié.
+  if (s.utilisateur.role === "SECTION_DELEGUE" && !s.acces.espace) {
+    return (
+      <PageCompte titre={tp("renew")}>
+        <Alerte type="warning">{t("delegueRetire")}</Alerte>
+        <form action={actionDeconnexion.bind(null, locale)} style={{ marginTop: 20 }}>
+          <button className="btn btn--ghost" type="submit">{tc("logout")}</button>
+        </form>
+      </PageCompte>
+    );
+  }
   return (
     <PageCompte titre={tp("renew")} intro={t("intro")} large>
       {!s.acces.espace && <div style={{ marginBottom: 16 }}><Alerte type="warning">{t("aucunEspace")}</Alerte></div>}

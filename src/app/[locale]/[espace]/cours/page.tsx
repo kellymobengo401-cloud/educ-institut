@@ -10,7 +10,7 @@ import { coursEnseignant, coursEtudiant, noms } from "@/lib/pedagogie/lecture";
 import { enseignantsAttribuables, organisationSection } from "@/lib/pedagogie/organisation";
 
 export default async function Page({ params, searchParams }: PageProps<"/[locale]/[espace]/cours">) {
-  const { espace, session } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const);
+  const { espace, session } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const, "REFERENTIEL");
   const t = await getTranslations("peda");
   const filtre = String((await searchParams).section ?? "");
 

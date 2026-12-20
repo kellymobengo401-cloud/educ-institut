@@ -11,7 +11,7 @@ import { acteurEnseignant } from "@/lib/pedagogie/acces";
 import { coursEnseignant } from "@/lib/pedagogie/lecture";
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/profil">) {
-  const { espace, session, locale } = await pageEspace(params, ["enseignant", "etudiant"] as const);
+  const { espace, session, locale } = await pageEspace(params, ["secretariat", "section", "enseignant", "etudiant"] as const);
   const t = await getTranslations("peda");
   const g = await getTranslations("gestion");
   const u = await db.utilisateur.findUniqueOrThrow({ where: { id: session.utilisateur.id }, include: { profilEnseignant: true, profilEtudiant: { include: { promotion: true, section: true } }, rattachements: { include: { section: true }, orderBy: { section: { nom: "asc" } } } } });
@@ -27,12 +27,12 @@ export default async function Page({ params }: PageProps<"/[locale]/[espace]/pro
         </dl>
         <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>{t("profil.identiteGeree")}</p>
       </Carte>
-      <Carte titre={t("profil.rattachements")}>
+      {u.rattachements.length > 0 && <Carte titre={t("profil.rattachements")}>
         <div className="table-wrap"><table className="table">
           <thead><tr><th>{t("colonnes.section")}</th><th>{t("colonnes.statut")}</th><th>{t("sections.activeLe")}</th><th>{t("sections.expireLe")}</th></tr></thead>
           <tbody>{u.rattachements.map((r) => <tr key={r.id}><td>{r.section.nom}</td><td><Badge ton={tonStatut(r.statut)}>{g(`statuts.${r.statut}`)}</Badge></td><td>{dateCourte(r.valideDepuis, locale)}</td><td>{dateCourte(r.valideJusquau, locale)}</td></tr>)}</tbody>
         </table></div>
-      </Carte>
+      </Carte>}
       {espace === "enseignant" && (
         <Carte titre={t("profil.matieres")}>
           {cours.length === 0 ? <p className="muted" style={{ margin: 0 }}>{t("cours.aucunAttribue")}</p> : <ul style={{ margin: 0, paddingLeft: 18 }}>{cours.map((c) => <li key={c.id}>{libelleCours(c)}</li>)}</ul>}

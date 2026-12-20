@@ -5,13 +5,15 @@ import { ListePublications } from "@/components/publications/ListePublications";
 import { EnTete } from "@/components/ui/EnTete";
 import { pageEspace } from "@/lib/auth/page";
 import { db } from "@/lib/db";
+import { sectionsPour } from "@/lib/pedagogie/acces";
 import { publicationsDeSection } from "@/lib/publications/lecture";
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/publications">) {
-  const { locale, session } = await pageEspace(params, ["section"] as const);
+  const { locale, session } = await pageEspace(params, ["section"] as const, "PUBLICATIONS");
+  const gerees = await sectionsPour(session, "PUBLICATIONS");
   const [t, tn, lignes, promotions] = await Promise.all([
-    getTranslations("publications"), getTranslations("navItems"), publicationsDeSection(session.gerees),
-    db.promotion.findMany({ where: { sectionId: { in: session.gerees }, actif: true }, orderBy: { ordre: "asc" }, select: { id: true, libelle: true } }),
+    getTranslations("publications"), getTranslations("navItems"), publicationsDeSection(gerees),
+    db.promotion.findMany({ where: { sectionId: { in: gerees }, actif: true }, orderBy: { ordre: "asc" }, select: { id: true, libelle: true } }),
   ]);
   return (
     <>

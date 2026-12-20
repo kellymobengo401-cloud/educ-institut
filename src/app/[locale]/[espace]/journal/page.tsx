@@ -6,7 +6,7 @@ import { dateHeure } from "@/lib/format";
 
 /** Journal d'audit : celui des sections administrées (Section) ou l'ensemble (Secrétariat). */
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/journal">) {
-  const { locale, espace, session } = await pageEspace(params, ["section", "secretariat"] as const);
+  const { locale, espace, session } = await pageEspace(params, ["section", "secretariat"] as const, "responsable");
   const [t, tn, { lignes, acteurs }] = await Promise.all([getTranslations("gestion"), getTranslations("navItems"), journal(espace === "section" ? session.gerees : null)]);
   return (
     <>

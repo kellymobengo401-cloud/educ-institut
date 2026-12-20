@@ -8,7 +8,7 @@ import { dateHeure } from "@/lib/format";
 
 /** E-mails non remis : ceux des sections administrées (Section) ou des comptes de gestion (Secrétariat). */
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/envois">) {
-  const { locale, espace, session } = await pageEspace(params, ["section", "secretariat"] as const);
+  const { locale, espace, session } = await pageEspace(params, ["section", "secretariat"] as const, "COMPTES");
   const [t, tn, lignes] = await Promise.all([getTranslations("gestion"), getTranslations("navItems"), envoisEnEchec(espace === "section" ? session.gerees : "gestion")]);
   return (
     <>

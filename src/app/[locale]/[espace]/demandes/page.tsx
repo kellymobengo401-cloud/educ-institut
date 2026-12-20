@@ -7,7 +7,7 @@ import { FILTRES_DEMANDES, listeDemandes, type FiltreDemandes } from "@/lib/comp
 import { dateCourte, tonStatut } from "@/lib/format";
 
 export default async function Page({ params, searchParams }: PageProps<"/[locale]/[espace]/demandes">) {
-  const { locale, session } = await pageEspace(params, ["section"] as const);
+  const { locale, session } = await pageEspace(params, ["section"] as const, "COMPTES");
   const f = String((await searchParams).filtre ?? "a_traiter");
   const filtre: FiltreDemandes = f in FILTRES_DEMANDES ? (f as FiltreDemandes) : "a_traiter";
   const [t, tn, lignes] = await Promise.all([getTranslations("gestion"), getTranslations("navItems"), listeDemandes(session.gerees, filtre)]);

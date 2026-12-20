@@ -19,7 +19,7 @@ import { etudiantsDuCours, noms } from "@/lib/pedagogie/lecture";
 const JOURS = [1, 2, 3, 4, 5, 6, 7];
 
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/cours/[id]">) {
-  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const);
+  const { espace, session, locale } = await pageEspace(params, ["section", "enseignant", "etudiant"] as const, "REFERENTIEL");
   const { id } = await params;
   const t = await getTranslations("peda");
   const tj = await getTranslations("peda.jours");

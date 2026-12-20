@@ -7,7 +7,7 @@ import { organisationSection } from "@/lib/pedagogie/organisation";
 
 /** Promotions officielles de la section (L1 à M2) : effectifs et nombre de cours. */
 export default async function Page({ params }: PageProps<"/[locale]/[espace]/promotions">) {
-  const { session } = await pageEspace(params, ["section"] as const);
+  const { session } = await pageEspace(params, ["section"] as const, "REFERENTIEL");
   const t = await getTranslations("peda");
   const o = await organisationSection(await sectionsPour(session, "REFERENTIEL"));
   return (
