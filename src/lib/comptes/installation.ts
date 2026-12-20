@@ -89,3 +89,51 @@ export async function installerComptesAdministration(base: string, maintenant = 
   }
   return res;
 }
+
+export interface CompteReinitialise {
+  espace: CompteInstalle["espace"];
+  section: string | null;
+  code: string | null;
+  email: string;
+  motDePasse: string;
+}
+
+/**
+ * Réinitialisation des 9 comptes d'administration EXISTANTS (aucune création, aucun autre rôle) :
+ * nouveau mot de passe temporaire unique (changement obligatoire à la connexion suivante),
+ * sessions et jetons en cours révoqués, compteurs d'échecs de connexion remis à zéro, trace au journal.
+ * Échoue sans rien modifier si l'un des 9 comptes est absent, en double, inactif ou mal rattaché.
+ */
+export async function reinitialiserComptesAdministration(base: string, maintenant = new Date()): Promise<CompteReinitialise[]> {
+  const cibles: { espace: CompteInstalle["espace"]; code: string | null; email: string; role: "SECRETARIAT_ACADEMIQUE" | "SECTION_RESPONSABLE" }[] = [
+    { espace: "Secrétariat académique", code: null, email: adresseDerivee(base, "secretariat"), role: "SECRETARIAT_ACADEMIQUE" },
+    ...SECTIONS_OFFICIELLES.map((o) => ({ espace: "Section" as const, code: o.code, email: adresseDerivee(base, `section-${o.code.toLowerCase()}`), role: "SECTION_RESPONSABLE" as const })),
+  ];
+  const prets: (CompteReinitialise & { id: string; empreinte: string; sectionId: string | null })[] = [];
+  const vus = new Set<string>();
+  for (const c of cibles) {
+    const u = await db.utilisateur.findMany({
+      where: { email: { equals: c.email, mode: "insensitive" } },
+      select: { id: true, email: true, role: true, statut: true, archiveLe: true, nom: true, prenom: true, rattachements: { where: { statut: "ACTIF" }, select: { section: { select: { id: true, code: true, nom: true } } } } },
+    });
+    if (u.length !== 1) throw new Error(`${c.email} : ${u.length} compte(s) trouvé(s), 1 attendu`);
+    const x = u[0];
+    if (x.role !== c.role || x.statut !== "ACTIF" || x.archiveLe) throw new Error(`${c.email} : rôle/statut inattendu (${x.role}/${x.statut})`);
+    const sections = x.rattachements.map((r) => r.section);
+    if (c.code ? sections.length !== 1 || sections[0].code !== c.code : sections.length !== 0) throw new Error(`${c.email} : rattachement inattendu`);
+    let mdp: string;
+    do mdp = motDePasseTemporaire(); while (vus.has(mdp) || verifierPolitique(mdp, { email: x.email, nom: x.nom, prenom: x.prenom }));
+    vus.add(mdp);
+    prets.push({ id: x.id, espace: c.espace, code: c.code, section: sections[0]?.nom ?? null, sectionId: sections[0]?.id ?? null, email: x.email, motDePasse: mdp, empreinte: await hacherMotDePasse(mdp) });
+  }
+  await db.$transaction(async (tx) => {
+    for (const p of prets) {
+      await tx.utilisateur.update({ where: { id: p.id }, data: { motDePasseHash: p.empreinte, motDePasseTemporaire: true } });
+      await tx.session.deleteMany({ where: { utilisateurId: p.id } });
+      await tx.jetonUtilisateur.updateMany({ where: { utilisateurId: p.id, utiliseLe: null }, data: { utiliseLe: maintenant } });
+      await tx.tentativeLimitee.deleteMany({ where: { cle: `connexion:compte:${p.email.toLowerCase()}` } });
+      await journal(tx, { acteurId: null, sectionId: p.sectionId, action: "MOT_DE_PASSE_ADMIN_REINITIALISE", entite: "Utilisateur", entiteId: p.id, apres: { motDePasseTemporaire: true, sessionsRevoquees: true } });
+    }
+  }, { timeout: 120_000, maxWait: 20_000 });
+  return prets.map(({ espace, section, code, email, motDePasse }) => ({ espace, section, code, email, motDePasse }));
+}
