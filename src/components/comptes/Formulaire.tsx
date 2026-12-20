@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/ui/Icon";
+import { MotDePasse } from "@/components/ui/MotDePasse";
 
 export interface EtatClient {
   erreur?: string;
@@ -26,10 +27,12 @@ export function Champ({ nom, label, etat, type = "text", requis, aide, autoCompl
   return (
     <div className={`field${erreur ? " is-invalid" : ""}${className ? ` ${className}` : ""}`}>
       <label htmlFor={id}>{label}{requis && <span className="req"> *</span>}</label>
-      {children ?? (
+      {children ?? (type === "password" ? (
+        <MotDePasse id={id} name={nom} required={requis} autoComplete={autoComplete} maxLength={maxLength} aria-invalid={!!erreur} aria-describedby={erreur ? `${id}-err` : undefined} />
+      ) : (
         <input className={`input${nom === "code" ? " code-input" : ""}`} id={id} name={nom} type={type} required={requis} autoComplete={autoComplete}
           defaultValue={etat.valeurs?.[nom] ?? defaut} inputMode={inputMode} maxLength={maxLength} aria-invalid={!!erreur} aria-describedby={erreur ? `${id}-err` : undefined} />
-      )}
+      ))}
       {aide && <span className="hint">{aide}</span>}
       {erreur && <span className="field-error" id={`${id}-err`} role="alert">{t.has(erreur) ? t(erreur) : t("requis")}</span>}
     </div>

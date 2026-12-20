@@ -55,7 +55,7 @@ export function restaurerSaisie(f: HTMLFormElement | null, etat: EtatClient) {
   const parNom = new Map<string, number>();
   for (const el of elements) if (el.name) parNom.set(el.name, (parNom.get(el.name) ?? 0) + 1);
   for (const el of elements) {
-    if (!el.name || el.type === "file" || el.type === "hidden" || el.type === "password" || el.type === "submit") continue;
+    if (!el.name || "secret" in el.dataset || el.type === "file" || el.type === "hidden" || el.type === "password" || el.type === "submit") continue;
     const val = v[el.name];
     if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) el.checked = val !== undefined && val.split(",").includes(el.value);
     else if (val !== undefined && parNom.get(el.name) === 1) el.value = val;

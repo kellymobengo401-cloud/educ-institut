@@ -24,7 +24,9 @@
     "testData": "TEST DATA",
     "testDataHint": "All displayed data is fictitious",
     "languageSwitch": "Language selection",
-    "comingInLot": "Screen planned for lot {lot}."
+    "comingInLot": "Screen planned for lot {lot}.",
+    "afficherMotDePasse": "Show password",
+    "masquerMotDePasse": "Hide password"
   },
   "publicNav": {
     "home": "Home",

@@ -24,7 +24,9 @@
     "testData": "DONNÉES DE TEST",
     "testDataHint": "Toutes les données affichées sont fictives",
     "languageSwitch": "Choix de la langue",
-    "comingInLot": "Écran prévu au lot {lot}."
+    "comingInLot": "Écran prévu au lot {lot}.",
+    "afficherMotDePasse": "Afficher le mot de passe",
+    "masquerMotDePasse": "Masquer le mot de passe"
   },
   "publicNav": {
     "home": "Accueil",

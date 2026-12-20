@@ -144,3 +144,13 @@ details.card[open] > summary::after { content: "－"; }
 .cal-jour h3 { font-size: 13.5px; margin: 0 0 8px; color: var(--navy); }
 .cal-creneau { font-size: 13px; padding: 6px 8px; border-radius: 8px; background: var(--blue-50); margin-bottom: 6px; }
 .notes-saisie input.input { max-width: 110px; }
+
+/* Champ mot de passe avec bouton « œil » (afficher / masquer). */
+.input-mdp { position: relative; }
+.input-mdp .input { padding-right: 48px; }
+.input-mdp__oeil {
+  position: absolute; top: 0; right: 0; height: 44px; width: 44px; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--muted); cursor: pointer;
+}
+.input-mdp__oeil:hover { color: var(--navy); }
+.input-mdp__oeil:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }

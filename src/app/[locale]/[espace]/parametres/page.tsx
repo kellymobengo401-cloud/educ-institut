@@ -4,6 +4,7 @@ import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Envoyer, FormAction } from "@/components/pedagogie/Formulaires";
 import { Carte } from "@/components/pedagogie/Vues";
 import { EnTete } from "@/components/ui/EnTete";
+import { MotDePasse } from "@/components/ui/MotDePasse";
 import { pageEspace } from "@/lib/auth/page";
 import { db } from "@/lib/db";
 import { CATEGORIES, categoriesDesactivees } from "@/lib/pedagogie/notifications";
@@ -18,10 +19,10 @@ export default async function Page({ params }: PageProps<"/[locale]/[espace]/par
       <EnTete titre={t("parametres.titre")} />
       <Carte titre={t("parametres.motDePasse")} sousTitre={t("parametres.motDePasseAide")}>
         <FormAction action={actionChangerMotDePasse} succes={t("parametres.motDePasseChange")} reinitialiser>
-          <div className="field"><label htmlFor="m-a">{t("champs.actuel")}</label><input id="m-a" className="input" type="password" name="actuel" required autoComplete="current-password" /></div>
+          <div className="field"><label htmlFor="m-a">{t("champs.actuel")}</label><MotDePasse id="m-a" name="actuel" required autoComplete="current-password" /></div>
           <div className="form-grid">
-            <div className="field"><label htmlFor="m-n">{t("champs.nouveau")}</label><input id="m-n" className="input" type="password" name="nouveau" required autoComplete="new-password" minLength={10} /></div>
-            <div className="field"><label htmlFor="m-c">{t("champs.confirmation")}</label><input id="m-c" className="input" type="password" name="confirmation" required autoComplete="new-password" /></div>
+            <div className="field"><label htmlFor="m-n">{t("champs.nouveau")}</label><MotDePasse id="m-n" name="nouveau" required autoComplete="new-password" minLength={10} /></div>
+            <div className="field"><label htmlFor="m-c">{t("champs.confirmation")}</label><MotDePasse id="m-c" name="confirmation" required autoComplete="new-password" /></div>
           </div>
           <div><Envoyer>{t("parametres.changer")}</Envoyer></div>
         </FormAction>

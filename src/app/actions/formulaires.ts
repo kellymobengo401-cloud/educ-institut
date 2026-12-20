@@ -18,7 +18,7 @@ export const ETAT_INITIAL: EtatFormulaire = {};
 export function valeursSaisies(fd: FormData): Record<string, string> {
   const v: Record<string, string> = {};
   for (const [k, x] of fd.entries()) {
-    if (typeof x === "string" && !/mot|mdp|password|code|^\$/i.test(k)) v[k] = k in v ? `${v[k]},${x}` : x;
+    if (typeof x === "string" && !/mot|mdp|password|code|^actuel$|^nouveau$|^confirmation$|^\$/i.test(k)) v[k] = k in v ? `${v[k]},${x}` : x;
   }
   return v;
 }
